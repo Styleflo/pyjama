@@ -7,7 +7,7 @@ import java.util.Scanner;
 
 
 public class token_list{
-    public static ArrayList<String> tokens;
+    public ArrayList<String> tokens;
     public token_list(){
         tokens = new ArrayList<>();
         try {
@@ -16,6 +16,7 @@ public class token_list{
             while (Reader.hasNextLine()) {
                 String token = Reader.nextLine();
                 tokens.add(token);
+
             }
             Reader.close();
         } catch (FileNotFoundException e) {
