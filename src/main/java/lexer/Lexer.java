@@ -2,23 +2,24 @@ package lexer;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 
 public class Lexer {
     public String test_directory;
-    public String lexed_text;
+    public ArrayList<String> lexed_text;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
     public Lexer(){
         test_directory = "examples/programs/";
-        lexed_text = "";
+        lexed_text = new ArrayList<>();
         char_number = 0;
         line_number = 0;
         n = 0;
     }
-    public String read_program(String file_name){
+    public ArrayList<String> read_program(String file_name){
         token_list tokens= new token_list();
         try {
             File test_program = new File(test_directory+file_name);
@@ -41,20 +42,20 @@ public class Lexer {
     public void read_new_line(String ligne){ // s'execute a chaque nouvelle ligne
         if(!ligne.isEmpty()){// si la ligne est vide, on la passe
             int spaces = 0; // nombre d'espaces
-            this.lexed_text += "NEWLINE ";
+            this.lexed_text.add("NEWLINE");
             while (Character.isWhitespace(ligne.charAt(char_number))) {
                 spaces++;
                 char_number++;
             }
             int m = spaces / 4;
             if (this.n < m) {
-                this.lexed_text += "BEGIN ";
+                this.lexed_text.add("BEGIN");
                 this.n++;
             }
             if (this.n > m) {
                 int difference = this.n - m;
                 for (int i = 0; i < difference; i++) {
-                    this.lexed_text += "END ";
+                    this.lexed_text.add("END");
                     this.n--;
                 }
             }
@@ -62,10 +63,10 @@ public class Lexer {
     }
     public void end_of_program(){ // permet d'afficher EOF et les END manquants si necessaire
         while(this.n!=0){
-            this.lexed_text += "END ";
+            this.lexed_text.add("END");
             n--;
         }
-        this.lexed_text += "EOF ";
+        this.lexed_text.add("EOF");
     }
     public void read_line(String ligne){
         String word = "";
@@ -95,23 +96,21 @@ public class Lexer {
                 token+=word.charAt(pos);
                 pos++;
             }
-            this.lexed_text += token;
-            this.lexed_text += " "; // pour plus de lisibilité, sinon on s'emmerde
+            this.lexed_text.add(token);
         }
         else {
             if (tokens.tokens.contains(word)) {
-                this.lexed_text += word;
-                this.lexed_text += " "; // pour plus de lisibilité, sinon on s'emmerde
+                this.lexed_text.add(word);
                 pos += word.length();
             } else {
-                while (pos < word.length() - 1 && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
+                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
                 if (token.matches("\\d+")) {
-                    this.lexed_text += " <INTEGER , " + token + "> ";
+                    this.lexed_text.add(" <INTEGER , " + token + ">");
                 } else {
-                    this.lexed_text += " <IDENT , " + token + "> ";
+                    this.lexed_text.add(" <IDENT , " + token + ">");
                 }
             }
         }
@@ -137,6 +136,11 @@ public class Lexer {
         }
         else{
             return 0;
+        }
+    }
+    public static void display_lexed_test(ArrayList<String> lexed_text){
+        for(int i=0;i<lexed_text.size();i++){
+            System.out.println(lexed_text.get(i));
         }
     }
 }
