@@ -103,8 +103,22 @@ public class Lexer {
                     pos++;
                 }
                 this.lexed_text.add(token);
-            }
-            else {
+            } else if (word.charAt(pos)=='"') {
+                while(pos<word.length()&&word.charAt(pos)!='"'){
+                    if(word.charAt(pos)=='\\'){
+                        if(pos<word.length()-1&&word.charAt(pos)=='"'){
+                            token += word.charAt(pos);
+                            pos++;
+                            token+=word.charAt(pos);
+                            pos++;
+                        }
+                    }
+                    else {
+                        token += word.charAt(pos);
+                        pos++;
+                    }
+                }
+            } else {
                 while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
@@ -132,15 +146,7 @@ public class Lexer {
             return 0;
         }
     }
-    public int is_multiple_operator(char c1,char c2){
-        String word= String.valueOf(c1+c2);
-        if(word=="<="||word==">="||word=="=="||word=="!="){
-            return 1;
-        }
-        else{
-            return 0;
-        }
-    }
+
     public void display_lexed_test(ArrayList<String> lexed_text){
         if(this.error_log.size()==0) {
             for (int i = 0; i < lexed_text.size(); i++) {
