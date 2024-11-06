@@ -12,12 +12,14 @@ public class Lexer {
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
+    public ArrayList<String> error_log;
     public Lexer(){
         test_directory = "examples/programs/";
         lexed_text = new ArrayList<>();
         char_number = 0;
         line_number = 0;
         n = 0;
+        error_log = new ArrayList<>();
     }
     public ArrayList<String> read_program(String file_name){
         token_list tokens= new token_list();
@@ -88,21 +90,21 @@ public class Lexer {
         token_list tokens= new token_list();
         int pos=0; // position au sein du mot
         String token="";
-
-        if(is_operator(word.charAt(pos))==1){ //
-            token+=word.charAt(pos);
-            pos++;
-            if(is_multiple_operator(token.charAt(0),word.charAt(pos))==1) { // a corriger , ici == est reconnu en = =
+        if (tokens.tokens.contains(word)) {
+            this.lexed_text.add(word);
+            pos += word.length();
+        } else {
+            if(is_operator(word.charAt(pos))==1){
                 token+=word.charAt(pos);
                 pos++;
+                if(pos<word.length()&&tokens.tokens.contains(token+word.charAt(pos))) {
+                    System.out.println(token);
+                    token += word.charAt(pos);
+                    pos++;
+                }
+                this.lexed_text.add(token);
             }
-            this.lexed_text.add(token);
-        }
-        else {
-            if (tokens.tokens.contains(word)) {
-                this.lexed_text.add(word);
-                pos += word.length();
-            } else {
+            else {
                 while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
@@ -118,6 +120,7 @@ public class Lexer {
             read_word(word.substring(pos));
         }
     }
+
 
 
 
@@ -138,9 +141,16 @@ public class Lexer {
             return 0;
         }
     }
-    public static void display_lexed_test(ArrayList<String> lexed_text){
-        for(int i=0;i<lexed_text.size();i++){
-            System.out.println(lexed_text.get(i));
+    public void display_lexed_test(ArrayList<String> lexed_text){
+        if(this.error_log.size()==0) {
+            for (int i = 0; i < lexed_text.size(); i++) {
+                System.out.println(lexed_text.get(i));
+            }
+        }
+        else{
+            for(int i = 0; i<error_log.size(); i++){
+                System.out.println(error_log.get(i));
+            }
         }
     }
 }
