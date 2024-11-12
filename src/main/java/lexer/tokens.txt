@@ -1,5 +1,8 @@
 and
 def
+return
+None
+print
 else
 for
 if

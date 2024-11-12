@@ -23,7 +23,4 @@ public class token_list{
             System.out.println("liste des tokens non trouvée");
         }
     }
-    public static void inserer_table(String token){
-        
-    }
 }

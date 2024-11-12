@@ -2,34 +2,38 @@ package lexer;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 
 public class Lexer {
     public String test_directory;
-    public String lexed_text;
+    public ArrayList<String> lexed_text;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
+    public ArrayList<String> error_log;
     public Lexer(){
         test_directory = "examples/programs/";
-        lexed_text = "";
+        lexed_text = new ArrayList<>();
         char_number = 0;
         line_number = 0;
         n = 0;
+        error_log = new ArrayList<>();
     }
-    public String read_program(String file_name){
+    public ArrayList<String> read_program(String file_name){
         token_list tokens= new token_list();
         try {
             File test_program = new File(test_directory+file_name);
             Scanner Reader = new Scanner(test_program);
             while (Reader.hasNextLine()) {
                 String ligne = Reader.nextLine();
-                read_new_line(ligne);
-                read_line(ligne);
-                this.line_number++;
-                this.char_number=0;
-
+                if(is_ASCII(ligne,line_number)==1) {
+                    read_new_line(ligne);
+                    read_line(ligne);
+                    this.line_number++;
+                    this.char_number = 0;
+                }
             }
             end_of_program();
             Reader.close();
@@ -41,20 +45,20 @@ public class Lexer {
     public void read_new_line(String ligne){ // s'execute a chaque nouvelle ligne
         if(!ligne.isEmpty()){// si la ligne est vide, on la passe
             int spaces = 0; // nombre d'espaces
-            this.lexed_text += "NEWLINE ";
+            this.lexed_text.add("NEWLINE");
             while (Character.isWhitespace(ligne.charAt(char_number))) {
                 spaces++;
                 char_number++;
             }
             int m = spaces / 4;
             if (this.n < m) {
-                this.lexed_text += "BEGIN ";
+                this.lexed_text.add("BEGIN");
                 this.n++;
             }
             if (this.n > m) {
                 int difference = this.n - m;
                 for (int i = 0; i < difference; i++) {
-                    this.lexed_text += "END ";
+                    this.lexed_text.add("END");
                     this.n--;
                 }
             }
@@ -62,10 +66,10 @@ public class Lexer {
     }
     public void end_of_program(){ // permet d'afficher EOF et les END manquants si necessaire
         while(this.n!=0){
-            this.lexed_text += "END ";
+            this.lexed_text.add("END");
             n--;
         }
-        this.lexed_text += "EOF ";
+        this.lexed_text.add("EOF");
     }
     public void read_line(String ligne){
         String word = "";
@@ -85,42 +89,61 @@ public class Lexer {
     }
     public void read_word(String word){
         token_list tokens= new token_list();
+        System.out.println(word);
         int pos=0; // position au sein du mot
         String token="";
-
-        if(is_operator(word.charAt(pos))==1){ //
-            token+=word.charAt(pos);
-            pos++;
-            if(is_multiple_operator(token.charAt(0),word.charAt(pos))==1) { // a corriger , ici == est reconnu en = =
+        if (tokens.tokens.contains(word)) {
+            this.lexed_text.add(word);
+            pos += word.length();
+        } else {
+            if(is_operator(word.charAt(pos))==1){
                 token+=word.charAt(pos);
                 pos++;
-            }
-            this.lexed_text += token;
-            this.lexed_text += " "; // pour plus de lisibilité, sinon on s'emmerde
-        }
-        else {
-            if (tokens.tokens.contains(word)) {
-                this.lexed_text += word;
-                this.lexed_text += " "; // pour plus de lisibilité, sinon on s'emmerde
-                pos += word.length();
+                if(pos<word.length()&&tokens.tokens.contains(token+word.charAt(pos))) {
+                    token += word.charAt(pos);
+                    pos++;
+                }
+                this.lexed_text.add(token);
+            } else if (word.charAt(pos)=='"') {
+                pos++;
+                while(pos<word.length()&&word.charAt(pos)!='"'){
+                    if(word.charAt(pos)=='\\'){
+                        if(pos<word.length()-1&&word.charAt(pos+1)=='"'){
+
+                            token += word.charAt(pos);
+                            pos++;
+                            token+=word.charAt(pos);
+                            pos++;
+                        }
+                        else{
+                            token += word.charAt(pos);
+                            pos++;
+                        }
+                    }
+                    else {
+                        token += word.charAt(pos);
+                        pos++;
+                    }
+                }
+                pos++;
+                this.lexed_text.add("< STRING , " +token+ ">");
             } else {
-                while (pos < word.length() - 1 && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
+                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
                 if (token.matches("\\d+")) {
-                    this.lexed_text += " <INTEGER , " + token + "> ";
+                    this.lexed_text.add(" <INTEGER , " + token + ">");
                 } else {
-                    this.lexed_text += " <IDENT , " + token + "> ";
+                    this.lexed_text.add(" <IDENT , " + token + ">");
                 }
             }
         }
-        if(pos<word.length()-1){
+        if(pos<word.length()){
+            //System.out.println(word.substring(pos));
             read_word(word.substring(pos));
         }
     }
-
-
 
     public int is_operator(char c){
         if(c=='<'||c=='>'||c=='='||c=='+'||c=='-'||c=='*'||c=='/'||c=='!'||c==':'||c==';'||c=='%'||c=='('||c==')'||c=='['||c==']'||c==','){
@@ -130,13 +153,32 @@ public class Lexer {
             return 0;
         }
     }
-    public int is_multiple_operator(char c1,char c2){
-        String word= String.valueOf(c1+c2);
-        if(word=="<="||word==">="||word=="=="||word=="!="){
-            return 1;
+
+    public void display_lexed_test(ArrayList<String> lexed_text){
+        if(this.error_log.size()==0) {
+            for (int i = 0; i < lexed_text.size(); i++) {
+                System.out.println(lexed_text.get(i));
+            }
         }
         else{
+            for(int i = 0; i<error_log.size(); i++){
+                System.out.println(error_log.get(i));
+            }
+        }
+    }
+    public int is_ASCII(String ligne,int num_ligne){
+        int a=1;
+        for(int i=0;i<ligne.length();i++){
+            if((int) ligne.charAt(i)>128) {
+                a=0;
+            }
+        }
+        if(a==0){
+            this.error_log.add("error line " + num_ligne +" Non ASCII character detected");
             return 0;
+        }
+        else{
+            return 1;
         }
     }
 }
