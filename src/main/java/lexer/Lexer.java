@@ -89,7 +89,6 @@ public class Lexer {
     }
     public void read_word(String word){
         token_list tokens= new token_list();
-        System.out.println(word);
         int pos=0; // position au sein du mot
         String token="";
         if (tokens.tokens.contains(word)) {
@@ -126,16 +125,16 @@ public class Lexer {
                     }
                 }
                 pos++;
-                this.lexed_text.add("< STRING , " +token+ ">");
+                this.lexed_text.add("<STRING , " +token+ ">");
             } else {
                 while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
                 if (token.matches("\\d+")) {
-                    this.lexed_text.add(" <INTEGER , " + token + ">");
+                    this.lexed_text.add("<INTEGER , " + token + ">");
                 } else {
-                    this.lexed_text.add(" <IDENT , " + token + ">");
+                    this.lexed_text.add("<IDENT , " + token + ">");
                 }
             }
         }
