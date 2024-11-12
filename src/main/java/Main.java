@@ -1,14 +1,13 @@
-
-
-
-import lexer.Lexer;
-
-import java.util.ArrayList;
+import parser.Tree;
+import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
-        Lexer lexer = new Lexer();
-        ArrayList<String> a=lexer.read_program("test_pas_ascii.py");
-        lexer.display_lexed_test(a);
+        Tree t1 = new Tree("1");
+        Tree t2 = new Tree("2");
+        Tree t3 = new Tree("3", Arrays.asList(t1, t2));
+        Tree t4 = new Tree("4");
+        Tree t5 = new Tree("5", Arrays.asList(t3, t4));
+        t5.print();
     }
 }
