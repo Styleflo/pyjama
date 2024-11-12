@@ -2,7 +2,7 @@
 
 
 import lexer.Lexer;
-
+import parser.Table;
 import java.util.ArrayList;
 
 public class Main {
@@ -10,5 +10,8 @@ public class Main {
         Lexer lexer = new Lexer();
         ArrayList<String> a=lexer.read_program("test1.py");
         lexer.display_lexed_test(a);
+        Table table = new Table();
+        ArrayList<ArrayList<String>> b= table.read_table();
+        table.display_table(b);
     }
 }

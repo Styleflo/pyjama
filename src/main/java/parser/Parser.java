@@ -15,7 +15,7 @@ public class Parser {
     public Parser(String test_program){
         this.lexer=new Lexer();
         lexer.read_program(test_program);
-        this.parsed_text=new Tree();
+        //this.parsed_text=new Tree();
         this.table=new Table();
         this.error_log=new ArrayList<>();
         for(int i=0;i<lexer.lexed_text.size();i++){
