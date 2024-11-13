@@ -9,11 +9,13 @@ public class Table {
     public String table_directory;
     public ArrayList<ArrayList<String>> table;
     public ArrayList<String> line;
+    public ArrayList<String> error_log;
 
     public Table() {
         table_directory = "src/main/java/parser/Table_LL1.tsv";
         table = new ArrayList<ArrayList<String>>();
         line = new ArrayList<String>();
+        error_log = new ArrayList<>();
     }
 
     public ArrayList<ArrayList<String>> read_table() {
@@ -22,6 +24,7 @@ public class Table {
             Scanner Reader = new Scanner(table_ll1);
             while (Reader.hasNextLine()) {
                 table.add(getReadLine(Reader.nextLine()));
+                //ajoute chacune des lignes du tableau dans la matrice
             }
             Reader.close();
 
@@ -33,19 +36,25 @@ public class Table {
     private ArrayList<String> getReadLine(String line) {
         ArrayList<String> elements = new ArrayList<String>();
         try (Scanner lineReader = new Scanner(line)) {
-            lineReader.useDelimiter("\t");
+            lineReader.useDelimiter("\t"); //utilise les tabulation en séparateur
             while (lineReader.hasNext()) {
                 elements.add(lineReader.next());
+                //construit une ligne du tableau
             }
         }
         return elements;
     }
 
     public void display_table(ArrayList<ArrayList<String>> table){
-
-        for(int i = 0; i < table.size(); i++) {
-            System.out.println(table.get(i));
+        if(this.error_log.size()==0) {
+            for (int i = 0; i < table.size(); i++) {
+                System.out.println(table.get(i));
+            }
         }
-
+        else{
+            for (int i = 0; i<error_log.size(); i++){
+                System.out.println(error_log.get(i));
+            }
+        }
     }
 }

@@ -1,20 +1,20 @@
 	EOF	newline	def	ident	(	)	:	,	begin	end	if	for	in	else	print	return	=	[	]	const	-	not	=+	*	//	%	<=	>=	>	<	!=	==	and	or	$
-File	File -> New MoreFun MoreStatement EOF	File -> New MoreFun MoreStatement EOF	File -> New MoreFun MoreStatement EOF	File -> New MoreFun MoreStatement EOF							File -> New MoreFun MoreStatement EOF	File -> New MoreFun MoreStatement EOF			File -> New MoreFun MoreStatement EOF	File -> New MoreFun MoreStatement EOF																			
-New	New -> epsilon	New -> newline	New -> epsilon	New -> epsilon							New -> epsilon	New -> epsilon			New -> epsilon	New -> epsilon																			
-MoreFun	MoreFun -> epsilon		MoreFun -> Fun MoreFun	MoreFun -> epsilon						MoreFun -> epsilon	MoreFun -> epsilon	MoreFun -> epsilon			MoreFun -> epsilon	MoreFun -> epsilon																			
-Fun			Fun -> def ident ( Idents ) : Suite																																
-Idents				Idents -> ident MoreIdents		Idents -> epsilon																													
-MoreIdents						MoreIdents -> epsilon		MoreIdents -> , ident MoreIdents																											
-Suite		Suite -> newline begin MoreStatement end		Suite -> Oneliner newline											Suite -> Oneliner newline	Suite -> Oneliner newline																			
-MoreStatement	MoreStatement -> epsilon			MoreStatement -> Statement newline MoreFun						MoreStatement -> epsilon	MoreStatement -> Statement newline MoreFun	MoreStatement -> Statement newline MoreFun			MoreStatement -> Statement newline MoreFun	MoreStatement -> Statement newline MoreFun																			
-Statement				Statement -> Oneliner							Statement -> if Expr : Suite Else	Statement -> for ident in Expr : Suite			Statement -> Oneliner	Statement -> Oneliner																			
-Else		Else -> epsilon												Else -> else : Suite																					
-Oneliner				Oneliner -> ident CallOrDefOrList											Oneliner -> print ( Expr )	Oneliner -> return Expr																			
-CallOrDefOrList					CallOrDefOrList -> ( MultExpr ) GetOrDefOrNot												CallOrDefOrList -> = Expr	CallOrDefOrList -> [ Expr ] = Expr																	
-GetOrDefOrNot		GetOrDefOrNot -> epsilon																GetOrDefOrNot -> [ Expr ] = Expr																	
-MultExpr				MultExpr -> Expr MoreExpr	MultExpr -> Expr MoreExpr	MultExpr -> epsilon												MultExpr -> Expr MoreExpr	MultExpr -> epsilon	MultExpr -> Expr MoreExpr	MultExpr -> Expr MoreExpr	MultExpr -> Expr MoreExpr													
-MoreExpr						MoreExpr -> epsilon		MoreExpr -> , Expr MoreExpr											MoreExpr -> epsilon																
-Expr				Expr -> ident CallOrNot ListOrExpr	Expr -> ( Expr ) ListOrExpr													Expr -> [ MultExpr ] ListOrExpr		Expr -> const ListOrExpr	Expr -> - Expr	Expr -> not Expr													
-ListOrExpr		ListOrExpr -> epsilon				ListOrExpr -> epsilon	ListOrExpr -> epsilon	ListOrExpr -> epsilon										ListOrExpr -> [ MultExpr ]	ListOrExpr -> epsilon		ListOrExpr -> binop Expr		ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	ListOrExpr -> binop Expr	
-CallOrNot		CallOrNot -> epsilon			CallOrNot -> ( MultExpr )	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon										CallOrNot -> epsilon	CallOrNot -> epsilon		CallOrNot -> epsilon		CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	CallOrNot -> epsilon	
-binop																					binop -> -		binop -> +	binop -> *	binop -> //	binop -> %	binop -> <=	binop -> >=	binop -> >	binop -> <	binop -> !=	binop -> ==	binop -> and	binop -> or	
+File	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF							File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF			File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF																			
+New	New ~ ^	New ~ newline	New ~ ^	New ~ ^							New ~ ^	New ~ ^			New ~ ^	New ~ ^																			
+MoreFun	MoreFun ~ ^		MoreFun ~ Fun MoreFun	MoreFun ~ ^						MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ ^			MoreFun ~ ^	MoreFun ~ ^																			
+Fun			Fun ~ def ident ( Idents ) : Suite																																
+Idents				Idents ~ ident MoreIdents		Idents ~ ^																													
+MoreIdents						MoreIdents ~ ^		MoreIdents ~ , ident MoreIdents																											
+Suite		Suite ~ newline begin MoreStatement end		Suite ~ Oneliner newline											Suite ~ Oneliner newline	Suite ~ Oneliner newline																			
+MoreStatement	MoreStatement ~ ^			MoreStatement ~ Statement newline MoreFun						MoreStatement ~ ^	MoreStatement ~ Statement newline MoreFun	MoreStatement ~ Statement newline MoreFun			MoreStatement ~ Statement newline MoreFun	MoreStatement ~ Statement newline MoreFun																			
+Statement				Statement ~ Oneliner							Statement ~ if Expr : Suite Else	Statement ~ for ident in Expr : Suite			Statement ~ Oneliner	Statement ~ Oneliner																			
+Else		Else ~ ^												Else ~ else : Suite																					
+Oneliner				Oneliner ~ ident CallOrDefOrList											Oneliner ~ print ( Expr )	Oneliner ~ return Expr																			
+CallOrDefOrList					CallOrDefOrList ~ ( MultExpr ) GetOrDefOrNot												CallOrDefOrList ~ = Expr	CallOrDefOrList ~ [ Expr ] = Expr																	
+GetOrDefOrNot		GetOrDefOrNot ~ ^																GetOrDefOrNot ~ [ Expr ] = Expr																	
+MultExpr				MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ ^												MultExpr ~ Expr MoreExpr	MultExpr ~ ^	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr													
+MoreExpr						MoreExpr ~ ^		MoreExpr ~ , Expr MoreExpr											MoreExpr ~ ^																
+Expr				Expr ~ ident CallOrNot ListOrExpr	Expr ~ ( Expr ) ListOrExpr													Expr ~ [ MultExpr ] ListOrExpr		Expr ~ const ListOrExpr	Expr ~ - Expr	Expr ~ not Expr													
+ListOrExpr		ListOrExpr ~ ^				ListOrExpr ~ ^	ListOrExpr ~ ^	ListOrExpr ~ ^										ListOrExpr ~ [ MultExpr ]	ListOrExpr ~ ^		ListOrExpr ~ binop Expr		ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	ListOrExpr ~ binop Expr	
+CallOrNot		CallOrNot ~ ^			CallOrNot ~ ( MultExpr )	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^										CallOrNot ~ ^	CallOrNot ~ ^		CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	
+binop																					binop ~ -		binop ~ +	binop ~ *	binop ~ //	binop ~ %	binop ~ <=	binop ~ >=	binop ~ >	binop ~ <	binop ~ !=	binop ~ ==	binop ~ and	binop ~ or	
