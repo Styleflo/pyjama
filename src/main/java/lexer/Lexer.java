@@ -28,11 +28,12 @@ public class Lexer {
             Scanner Reader = new Scanner(test_program);
             while (Reader.hasNextLine()) {
                 String ligne = Reader.nextLine();
-                read_new_line(ligne);
-                read_line(ligne);
-                this.line_number++;
-                this.char_number=0;
-
+                if(is_ASCII(ligne,line_number)==1) {
+                    read_new_line(ligne);
+                    read_line(ligne);
+                    this.line_number++;
+                    this.char_number = 0;
+                }
             }
             end_of_program();
             Reader.close();
@@ -44,20 +45,20 @@ public class Lexer {
     public void read_new_line(String ligne){ // s'execute a chaque nouvelle ligne
         if(!ligne.isEmpty()){// si la ligne est vide, on la passe
             int spaces = 0; // nombre d'espaces
-            this.lexed_text.add("NEWLINE");
+            this.lexed_text.add("newline");
             while (Character.isWhitespace(ligne.charAt(char_number))) {
                 spaces++;
                 char_number++;
             }
             int m = spaces / 4;
             if (this.n < m) {
-                this.lexed_text.add("BEGIN");
+                this.lexed_text.add("begin");
                 this.n++;
             }
             if (this.n > m) {
                 int difference = this.n - m;
                 for (int i = 0; i < difference; i++) {
-                    this.lexed_text.add("END");
+                    this.lexed_text.add("end");
                     this.n--;
                 }
             }
@@ -65,7 +66,7 @@ public class Lexer {
     }
     public void end_of_program(){ // permet d'afficher EOF et les END manquants si necessaire
         while(this.n!=0){
-            this.lexed_text.add("END");
+            this.lexed_text.add("end");
             n--;
         }
         this.lexed_text.add("EOF");
@@ -98,18 +99,23 @@ public class Lexer {
                 token+=word.charAt(pos);
                 pos++;
                 if(pos<word.length()&&tokens.tokens.contains(token+word.charAt(pos))) {
-                    System.out.println(token);
                     token += word.charAt(pos);
                     pos++;
                 }
                 this.lexed_text.add(token);
             } else if (word.charAt(pos)=='"') {
+                pos++;
                 while(pos<word.length()&&word.charAt(pos)!='"'){
                     if(word.charAt(pos)=='\\'){
-                        if(pos<word.length()-1&&word.charAt(pos)=='"'){
+                        if(pos<word.length()-1&&word.charAt(pos+1)=='"'){
+
                             token += word.charAt(pos);
                             pos++;
                             token+=word.charAt(pos);
+                            pos++;
+                        }
+                        else{
+                            token += word.charAt(pos);
                             pos++;
                         }
                     }
@@ -118,25 +124,25 @@ public class Lexer {
                         pos++;
                     }
                 }
+                pos++;
+                this.lexed_text.add("<string , " +token+ ">");
             } else {
                 while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
                 if (token.matches("\\d+")) {
-                    this.lexed_text.add(" <INTEGER , " + token + ">");
+                    this.lexed_text.add("<integer , " + token + ">");
                 } else {
-                    this.lexed_text.add(" <IDENT , " + token + ">");
+                    this.lexed_text.add("<ident , " + token + ">");
                 }
             }
         }
-        if(pos<word.length()-1){
+        if(pos<word.length()){
+            //System.out.println(word.substring(pos));
             read_word(word.substring(pos));
         }
     }
-
-
-
 
     public int is_operator(char c){
         if(c=='<'||c=='>'||c=='='||c=='+'||c=='-'||c=='*'||c=='/'||c=='!'||c==':'||c==';'||c=='%'||c=='('||c==')'||c=='['||c==']'||c==','){
@@ -157,6 +163,21 @@ public class Lexer {
             for(int i = 0; i<error_log.size(); i++){
                 System.out.println(error_log.get(i));
             }
+        }
+    }
+    public int is_ASCII(String ligne,int num_ligne){
+        int a=1;
+        for(int i=0;i<ligne.length();i++){
+            if((int) ligne.charAt(i)>128) {
+                a=0;
+            }
+        }
+        if(a==0){
+            this.error_log.add("error line " + num_ligne +" Non ASCII character detected");
+            return 0;
+        }
+        else{
+            return 1;
         }
     }
 }

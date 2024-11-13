@@ -1,0 +1,54 @@
+package parser;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Tree {
+    private String root;
+    private List<Tree> children;
+
+    public Tree(String root, List<Tree> children) {
+        this.root = root;
+        this.children = children != null ? children : new ArrayList<>();
+    }
+
+    public Tree(String root) {
+        this(root, null);
+    }
+
+    public String getRoot() {
+        return root;
+    }
+
+    public void setRoot(String root) {
+        this.root = root;
+    }
+
+    public List<Tree> getChildren() {
+        return children;
+    }
+
+    public void setChildren(List<Tree> children) {
+        this.children = children;
+    }
+
+    public void addChild(Tree child) {
+        this.children.add(child);
+    }
+
+    public void print() {
+        print("", true);
+    }
+
+    private void print(String prefix, boolean isTail) {
+        System.out.println(prefix + (isTail ? "└── " : "├── ") + root);
+
+        for (int i = 0; i < children.size() - 1; i++) {
+            children.get(i).print(prefix + (isTail ? "    " : "│   "), false);
+        }
+
+        if (!children.isEmpty()) {
+            children.getLast().print(prefix + (isTail ? "    " : "│   "), true);
+        }
+    }
+}

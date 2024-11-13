@@ -1,0 +1,27 @@
+	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	[	]	-	not	=+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
+File	File → New MoreFun MoreStatement EOF	File → New MoreFun MoreStatement EOF	File → New MoreFun MoreStatement EOF	File → New MoreFun MoreStatement EOF						File → New MoreFun MoreStatement EOF	File → New MoreFun MoreStatement EOF			File → New MoreFun MoreStatement EOF																									
+New	New → ε	New → newline	New → ε	New → ε						New → ε	New → ε			New → ε																									
+MoreFun	MoreFun → ε		MoreFun → Fun MoreFun	MoreFun → ε					MoreFun → ε	MoreFun → ε	MoreFun → ε			MoreFun → ε																									
+Fun			Fun → def ident ( Idents ) : FunSuite																																				
+FunSuite		FunSuite → newline begin FunMoreStatement end		FunSuite → FunOneliner newline										FunSuite → FunOneliner newline	FunSuite → FunOneliner newline																								
+FunMoreStatement				FunMoreStatement → FunStatement newline FunMoreStatement					FunMoreStatement → ε		FunMoreStatement → FunStatement newline FunMoreStatement			FunMoreStatement → FunStatement newline FunMoreStatement	FunMoreStatement → FunStatement newline FunMoreStatement																								
+FunStatement				FunStatement → FunOneliner							FunStatement → for ident in Expr : FunSuite			FunStatement → FunOneliner	FunStatement → FunOneliner																								
+FunStamement										FunStamement → if Expr : FunSuite FunElse																													
+FunElse													FunElse → else : FunSuite																										
+FunOneliner				FunOneliner → ident CallOrDefOrList										FunOneliner → print ( Expr )	FunOneliner → return Expr																								
+Idents				Idents → ident MoreIdents		Idents → ε																																	
+MoreIdents						MoreIdents → ε										MoreIdents → , ident MoreIdents																							
+Suite		Suite → newline begin MoreStatement end		Suite → Oneliner newline										Suite → Oneliner newline	Suite → return Expr newline																								
+MoreStatement	MoreStatement → ε			MoreStatement → Statement newline MoreFun					MoreStatement → ε	MoreStatement → Statement newline MoreFun	MoreStatement → Statement newline MoreFun			MoreStatement → Statement newline MoreFun																									
+Statement				Statement → Oneliner						Statement → if Expr : Suite Else	Statement → for ident in Expr : Suite			Statement → Oneliner																									
+Else		Else → ε											Else → else : Suite																										
+Oneliner				Oneliner → ident CallOrDefOrList										Oneliner → print ( Expr )																									
+CallOrDefOrList					CallOrDefOrList → ( MultExpr ) GetOrDefOrNot												CallOrDefOrList → = Expr	CallOrDefOrList → [ Expr ] = Expr																					
+GetOrDefOrNot		GetOrDefOrNot → ε																GetOrDefOrNot → [ Expr ] = Expr																					
+MultExpr				MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr	MultExpr → ε												MultExpr → Expr MoreExpr	MultExpr → ε	MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr													MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr	MultExpr → Expr MoreExpr	
+MoreExpr						MoreExpr → ε										MoreExpr → , Expr MoreExpr			MoreExpr → ε																				
+Expr				Expr → ident CallOrNot ListOrExpr	Expr → ( Expr ) ListOrExpr													Expr → [ MultExpr ] ListOrExpr		Expr → - Expr	Expr → not Expr													Expr → Const ListOrExpr	Expr → Const ListOrExpr	Expr → Const ListOrExpr	Expr → Const ListOrExpr	Expr → Const ListOrExpr	
+ListOrExpr		ListOrExpr → ε				ListOrExpr → ε	ListOrExpr → ε									ListOrExpr → ε		ListOrExpr → [ MultExpr ] ListOrExpr	ListOrExpr → ε	ListOrExpr → Binop Expr		ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr	ListOrExpr → Binop Expr						
+CallOrNot		CallOrNot → ε			CallOrNot → ( MultExpr )	CallOrNot → ε	CallOrNot → ε									CallOrNot → ε		CallOrNot → ε	CallOrNot → ε	CallOrNot → ε		CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε	CallOrNot → ε						
+Binop																				Binop → -		Binop → +	Binop → *	Binop → //	Binop → %	Binop → <=	Binop → >=	Binop → >	Binop → <	Binop → !=	Binop → ==	Binop → and	Binop → or						
+Const																																		Const → integer	Const → string	Const → True	Const → False	Const → None	
