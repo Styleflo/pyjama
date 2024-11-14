@@ -14,6 +14,6 @@ public class Main {
         Table table = new Table();
         ArrayList<ArrayList<String>> b= table.read_table();
         table.display_table(b);*/
-        Parser parser=new Parser("test_simple.py");
+        Parser parser=new Parser("test_2.py");
     }
 }

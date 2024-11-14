@@ -42,6 +42,7 @@ public class Parser {
                 token_types.add(token); // Pour Ident , Integer et String on ne peut pas directement match le token avec les non terminaux de la table
             }
         }
+        System.out.println(token_types);
         //Fin initialisations
 
         Tree test=new Tree("File");
@@ -59,27 +60,34 @@ public class Parser {
 
          */
     }
-    public void prod(Tree sommet){
+    public void prod(Tree node){
+        //System.out.println("node " +node.getRoot());
+        //System.out.println("a lire "+this.token_types.get(0));
         int ligne=0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne=0;
-        while(!(sommet.getRoot().equals(this.Table.get(ligne).getFirst()))&&ligne<Table.size()-1){
+        while(!(node.getRoot().equals(this.Table.get(ligne).getFirst()))&&ligne<Table.size()-1){
             ligne++;
         }
         while(!(this.token_types.getFirst().equals(this.Table.getFirst().get(colonne)))&&colonne<Table.getFirst().size()){
             colonne++;
         }
         String instruction=this.Table.get(ligne).get(colonne+1);
-        if(instruction.equals("")){
-            System.out.println("Oula ???");
-        }
         String[] words = instruction.split(" ");
+        String a="";
+        if(instruction.equals("")){
+            //System.out.println("Pas d'instruction !");
+            //System.out.println(this.token_types);
 
-        if(words.length>2) {
+        }
+        else {
+            a = words[2];
+        }
+        //System.out.println("instruction :"+instruction);
+        if(a.length()>1){ //pour pas que ca soit epsilon ou ^ , j'ai pas trouvé mieux mdr
             for (int i = 2; i< words.length; i++) {// on ajoute tout les fils a l'arbre
                 Tree child;
                 if (words[i].equals(this.token_types.getFirst())) {
-
-                    System.out.println("Lecture de " + this.lexer.lexed_text.getFirst());//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
+                    //System.out.println("Lecture de " + this.lexer.lexed_text.getFirst());//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
                     if(this.lexer.lexed_text.getFirst().equals(this.token_types.getFirst())){
                         child = new Tree(words[i]);
                     }
@@ -89,11 +97,26 @@ public class Parser {
                     this.lexer.lexed_text.removeFirst();
                     this.token_types.removeFirst();
                 } else {
-                    child = new Tree(words[i]);
-                    prod(child);
+                    if(is_node(words[i])==1) {
+                        //System.out.println("New node " + words[i]);
+                        child = new Tree(words[i]);
+                        prod(child);
+                    }
+                    else{
+                        child = new Tree("");
+                    }
                 }
-                sommet.addChild(child);
+                node.addChild(child);
             }
         }
+    }
+    public int is_node(String node){
+        int a=0;
+        for(int i=1;i<this.Table.size()-1;i++) {
+            if(this.Table.get(i).getFirst().equals(node)) {
+                a=1;
+            }
+        }
+        return a;
     }
 }
