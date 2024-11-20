@@ -66,6 +66,7 @@ public class Lexer {
     }
     public void end_of_program(){ // permet d'afficher EOF et les END manquants si necessaire
         while(this.n!=0){
+            this.lexed_text.add("newline");
             this.lexed_text.add("end");
             n--;
         }
@@ -135,7 +136,12 @@ public class Lexer {
                 if (token.matches("\\d+")) {
                     this.lexed_text.add("<integer , " + token + ">");
                 } else {
-                    this.lexed_text.add("<ident , " + token + ">");
+                    if (tokens.tokens.contains(token)) {
+                        this.lexed_text.add(token);
+                    }
+                    else {
+                        this.lexed_text.add("<ident , " + token + ">");
+                    }
                 }
             }
         }
