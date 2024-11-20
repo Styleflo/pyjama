@@ -13,6 +13,16 @@ import javafx.stage.Stage;
 public class TreeVisualizer extends Application {
     private static Tree tree;
 
+    public static void visualize_as_tree(Tree tree) {
+        TreeVisualizer.tree = tree;
+        launch("--method=tree");
+    }
+
+    public static void visualize_as_graph(Tree tree) {
+        TreeVisualizer.tree = tree;
+        launch("--method=graph");
+    }
+
     @Override
     public void start(Stage primaryStage) {
         Parameters params = getParameters();
@@ -60,15 +70,5 @@ public class TreeVisualizer extends Application {
             drawGraph(gc, child, childX, y + vGap, hGap / 2, vGap);
             childX += hGap;
         }
-    }
-
-    public static void visualize_as_tree(Tree tree) {
-        TreeVisualizer.tree = tree;
-        launch("--method=tree");
-    }
-
-    public static void visualize_as_graph(Tree tree) {
-        TreeVisualizer.tree = tree;
-        launch("--method=graph");
     }
 }
