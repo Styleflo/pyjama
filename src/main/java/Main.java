@@ -1,14 +1,19 @@
-import parser.Tree;
-import parser.TreeVisualizer;
-import java.util.Arrays;
+
+
+
+import lexer.Lexer;
+import parser.Table;
+import java.util.ArrayList;
+import parser.Parser;
 
 public class Main {
     public static void main(String[] args) {
-        Tree t1 = new Tree("1");
-        Tree t2 = new Tree("2");
-        Tree t3 = new Tree("3", Arrays.asList(t1, t2));
-        Tree t4 = new Tree("4");
-        Tree t5 = new Tree("5", Arrays.asList(t3, t4));
-        TreeVisualizer.visualize_as_tree(t5);
+        //Lexer lexer = new Lexer();
+        //ArrayList<String> a=lexer.read_program("test_if.py");
+        //lexer.display_lexed_test(a);
+        //Table table = new Table();
+        //ArrayList<ArrayList<String>> b= table.read_table();
+        //table.display_table(b);*/
+        Parser parser=new Parser("test_string.py");
     }
 }
