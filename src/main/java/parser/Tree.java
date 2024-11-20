@@ -51,4 +51,6 @@ public class Tree {
             children.getLast().print(prefix + (isTail ? "    " : "│   "), true);
         }
     }
+
+    // TODO : élagage
 }

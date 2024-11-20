@@ -1,4 +1,5 @@
 import parser.Tree;
+import parser.TreeVisualizer;
 import java.util.Arrays;
 
 public class Main {
@@ -8,6 +9,6 @@ public class Main {
         Tree t3 = new Tree("3", Arrays.asList(t1, t2));
         Tree t4 = new Tree("4");
         Tree t5 = new Tree("5", Arrays.asList(t3, t4));
-        t5.print();
+        TreeVisualizer.visualize_as_tree(t5);
     }
 }
