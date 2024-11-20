@@ -1,5 +1,6 @@
 import parser.Parser;
-
+import parser.TreeVisualizer;
+import parser.Tree;
 public class Main {
     public static void main(String[] args) {
         //Lexer lexer = new Lexer();
@@ -9,5 +10,7 @@ public class Main {
         //ArrayList<ArrayList<String>> b= table.read_table();
         //table.display_table(b);*/
         Parser parser = new Parser("test_string.py");
+        Tree t=parser.parsed_text;
+        TreeVisualizer.visualize_as_tree(t);
     }
 }

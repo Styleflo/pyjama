@@ -52,6 +52,7 @@ public class Parser {
 
         Tree test = new Tree("File");
         prod(test);
+        parsed_text=test;
         test.print();
     }
 
