@@ -69,6 +69,7 @@ public class Lexer {
             this.lexed_text.add("end");
             n--;
         }
+        this.lexed_text.add("newline");
         this.lexed_text.add("EOF");
     }
     public void read_line(String ligne){
