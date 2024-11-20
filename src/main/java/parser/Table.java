@@ -12,7 +12,7 @@ public class Table {
     public ArrayList<String> error_log;
 
     public Table() {
-        table_directory = "src/main/java/parser/Table_LL1_old.tsv";
+        table_directory = "src/main/java/parser/Table_LL1.tsv";
         table = new ArrayList<ArrayList<String>>();
         line = new ArrayList<String>();
         error_log = new ArrayList<>();
