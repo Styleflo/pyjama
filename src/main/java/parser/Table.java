@@ -33,6 +33,7 @@ public class Table {
         }
         return table;
     }
+
     private ArrayList<String> getReadLine(String line) {
         ArrayList<String> elements = new ArrayList<String>();
         try (Scanner lineReader = new Scanner(line)) {
@@ -45,14 +46,13 @@ public class Table {
         return elements;
     }
 
-    public void display_table(ArrayList<ArrayList<String>> table){
-        if(this.error_log.size()==0) {
+    public void display_table(ArrayList<ArrayList<String>> table) {
+        if (this.error_log.size() == 0) {
             for (int i = 0; i < table.size(); i++) {
                 System.out.println(table.get(i));
             }
-        }
-        else{
-            for (int i = 0; i<error_log.size(); i++){
+        } else {
+            for (int i = 0; i < error_log.size(); i++) {
                 System.out.println(error_log.get(i));
             }
         }

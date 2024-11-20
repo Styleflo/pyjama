@@ -1,14 +1,15 @@
 package lexer;
 
-import java.util.ArrayList;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 
-public class token_list{
+public class token_list {
     public ArrayList<String> tokens;
-    public token_list(){
+
+    public token_list() {
         tokens = new ArrayList<>();
         try {
             File tokens_list = new File("src/main/java/lexer/tokens.txt");

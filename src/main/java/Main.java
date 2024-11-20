@@ -1,9 +1,3 @@
-
-
-
-import lexer.Lexer;
-import parser.Table;
-import java.util.ArrayList;
 import parser.Parser;
 
 public class Main {
@@ -14,6 +8,6 @@ public class Main {
         //Table table = new Table();
         //ArrayList<ArrayList<String>> b= table.read_table();
         //table.display_table(b);*/
-        Parser parser=new Parser("test_string.py");
+        Parser parser = new Parser("test_string.py");
     }
 }
