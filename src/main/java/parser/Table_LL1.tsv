@@ -1,29 +1,31 @@
-	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	MultExpr	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
-File	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF						File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF			File ~ New MoreFun MoreStatement EOF																										
-New	New ~ ^	New ~ newline	New ~ ^	New ~ ^						New ~ ^	New ~ ^			New ~ ^																										
-MoreFun	MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ Fun newline MoreFun	MoreFun ~ ^					MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ ^			MoreFun ~ ^																										
-Fun			Fun ~ def ident ( Idents ) : FunSuite																																					
-FunSuite		FunSuite ~ newline begin FunMoreStatement end		FunSuite ~ FunOneliner newline										FunSuite ~ FunOneliner newline	FunSuite ~ FunOneliner newline																									
-FunMoreStatement		FunMoreStatement ~ ^		FunMoreStatement ~ FunStatement newline FunMoreStatement					FunMoreStatement ~ ^	FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement			FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement																									
-FunStatement				FunStatement ~ FunOneliner						FunStatement ~ if Expr : FunSuite FunElse FunMoreStatement	FunStatement ~ for ident in Expr : FunSuite FunMoreStatement			FunStatement ~ FunOneliner	FunStatement ~ FunOneliner																									
-FunElse		FunElse ~ ^		FunElse ~ ^						FunElse ~ ^	FunElse ~ ^		FunElse ~ else : FunSuite	FunElse ~ ^	FunElse ~ ^																									
-FunOneliner				FunOneliner ~ ident CallOrDefOrList										FunOneliner ~ print ( Expr )	FunOneliner ~ return Expr																									
-Idents				Idents ~ ident MoreIdents		Idents ~ ^																																		
-MoreIdents						MoreIdents ~ ^										MoreIdents ~ , ident MoreIdents																								
-Suite		Suite ~ newline begin MoreStatement end		Suite ~ Oneliner newline										Suite ~ Oneliner newline	Suite ~ return Expr newline																									
-MoreStatement	MoreStatement ~ ^	MoreStatement ~ ^		MoreStatement ~ Statement newline MoreFun					MoreStatement ~ ^	MoreStatement ~ Statement newline MoreFun	MoreStatement ~ Statement newline MoreFun			MoreStatement ~ Statement newline MoreFun																										
-Statement				Statement ~ Oneliner						Statement ~ if Expr : Suite Else MoreStatement	Statement ~ for ident in Expr : Suite MoreStatement			Statement ~ Oneliner																										
-Else		Else ~ ^		Else ~ ^						Else ~ ^	Else ~ ^		Else ~ else : Suite	Else ~ ^																										
-Oneliner				Oneliner ~ ident CallOrDefOrList										Oneliner ~ print ( Expr )																										
-CallOrDefOrList					CallOrDefOrList ~ ( MultExpr ) GetOrDefOrNot												CallOrDefOrList ~ = Expr		CallOrDefOrList ~ [ Expr ] = Expr																					
-GetOrDefOrNot		GetOrDefOrNot ~ ^																	GetOrDefOrNot ~ [ Expr ] = Expr																					
-Expr				Expr ~ ident CallOrNot ListOrExpr	Expr ~ ( Expr ) ListOrExpr														Expr ~ [ MultExpr ] ListOrExpr		Expr ~ - Expr	Expr ~ not Expr													Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	
-ListOrExpr		ListOrExpr ~ Math				ListOrExpr ~ Math	ListOrExpr ~ Math												ListOrExpr ~ [ MultExpr ] ListOrExpr	ListOrExpr ~ Math	ListOrExpr ~ Math		ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr						
-Math		Math ~ Prod Sum				Math ~ Prod Sum	Math ~ Prod Sum													Math ~ Prod Sum	Math ~ Prod Sum		Math ~ Prod Sum	Math ~ Prod Sum	Math ~ Prod Sum	Math ~ Prod Sum														
-Sum		Sum ~ ^				Sum ~ ^	Sum ~ ^													Sum ~ ^	Sum ~ - ProdOrBetter Sum		Sum ~ + ProdOrBetter Sum																	
-ProdOrBetter				ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod																														ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	
-Prod		Prod ~ ^				Prod ~ ^	Prod ~ ^													Prod ~ ^	Prod ~ ^		Prod ~ ^	Prod ~ * MathExpr Prod	Prod ~ // MathExpr Prod	Prod ~ % MathExpr Prod														
-MathExpr				MathExpr ~ ident	MathExpr ~ ( Expr )																														MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	
-CallOrNot		CallOrNot ~ ^			CallOrNot ~ ( MultExpr )	CallOrNot ~ ^	CallOrNot ~ ^												CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^						
-Binop																											Binop ~ <=	Binop ~ >=	Binop ~ >	Binop ~ <	Binop ~ !=	Binop ~ ==	Binop ~ and	Binop ~ or						
-Const																																			Const ~ integer	Const ~ string	Const ~ True	Const ~ False	Const ~ None	
+	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
+File	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF						File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF			File ~ New MoreFun MoreStatement EOF																									
+New	New ~ ^	New ~ newline	New ~ ^	New ~ ^						New ~ ^	New ~ ^			New ~ ^																									
+MoreFun	MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ Fun newline MoreFun	MoreFun ~ ^					MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ ^			MoreFun ~ ^																									
+Fun			Fun ~ def ident ( Idents ) : FunSuite																																				
+FunSuite		FunSuite ~ newline begin FunMoreStatement end		FunSuite ~ FunOneliner newline										FunSuite ~ FunOneliner newline	FunSuite ~ FunOneliner newline																								
+FunMoreStatement		FunMoreStatement ~ ^		FunMoreStatement ~ FunStatement newline FunMoreStatement					FunMoreStatement ~ ^	FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement			FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement																								
+FunStatement				FunStatement ~ FunOneliner						FunStatement ~ if Expr : FunSuite FunElse FunMoreStatement	FunStatement ~ for ident in Expr : FunSuite FunMoreStatement			FunStatement ~ FunOneliner	FunStatement ~ FunOneliner																								
+FunElse		FunElse ~ ^		FunElse ~ ^						FunElse ~ ^	FunElse ~ ^		FunElse ~ else : FunSuite	FunElse ~ ^	FunElse ~ ^																								
+FunOneliner				FunOneliner ~ ident CallOrDefOrList										FunOneliner ~ print ( Expr )	FunOneliner ~ return Expr																								
+Idents				Idents ~ ident MoreIdents		Idents ~ ^																																	
+MoreIdents						MoreIdents ~ ^										MoreIdents ~ , ident MoreIdents																							
+Suite		Suite ~ newline begin MoreStatement end		Suite ~ Oneliner newline										Suite ~ Oneliner newline	Suite ~ return Expr newline																								
+MoreStatement	MoreStatement ~ ^	MoreStatement ~ ^		MoreStatement ~ Statement newline MoreFun					MoreStatement ~ ^	MoreStatement ~ Statement newline MoreFun	MoreStatement ~ Statement newline MoreFun			MoreStatement ~ Statement newline MoreFun																									
+Statement				Statement ~ Oneliner						Statement ~ if Expr : Suite Else MoreStatement	Statement ~ for ident in Expr : Suite MoreStatement			Statement ~ Oneliner																									
+Else		Else ~ ^		Else ~ ^						Else ~ ^	Else ~ ^		Else ~ else : Suite	Else ~ ^																									
+Oneliner				Oneliner ~ ident CallOrDefOrList										Oneliner ~ print ( Expr )																									
+CallOrDefOrList					CallOrDefOrList ~ ( MultExpr ) GetOrDefOrNot												CallOrDefOrList ~ = Expr	CallOrDefOrList ~ [ Expr ] = Expr																					
+GetOrDefOrNot		GetOrDefOrNot ~ ^																GetOrDefOrNot ~ [ Expr ] = Expr																					
+MultExpr				MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ ^												MultExpr ~ Expr MoreExpr	MultExpr ~ ^	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr													MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	
+MoreExpr						MoreExpr ~ ^										MoreExpr ~ , Expr MoreExpr			MoreExpr ~ ^																				
+Expr				Expr ~ ident CallOrNot MathOrNot ListOrExpr	Expr ~ ( Expr ) MathOrNot ListOrExpr													Expr ~ [ MultExpr ] MathOrNot ListOrExpr		Expr ~ - Expr	Expr ~ not Expr													Expr ~ Const MathOrNot ListOrExpr	Expr ~ Const MathOrNot ListOrExpr	Expr ~ Const MathOrNot ListOrExpr	Expr ~ Const MathOrNot ListOrExpr	Expr ~ Const MathOrNot ListOrExpr	
+ListOrExpr		ListOrExpr ~ ^				ListOrExpr ~ ^	ListOrExpr ~ ^									ListOrExpr ~ ^		ListOrExpr ~ [ MultExpr ] ListOrExpr	ListOrExpr ~ ^							ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr						
+MathOrNot		MathOrNot ~ Prod Sum				MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum									MathOrNot ~ Prod Sum		MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum		MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum	MathOrNot ~ Prod Sum						
+Sum		Sum ~ ^				Sum ~ ^	Sum ~ ^									Sum ~ ^		Sum ~ ^	Sum ~ ^	Sum ~ - ProdOrBetter Sum		Sum ~ + ProdOrBetter Sum				Sum ~ ^	Sum ~ ^	Sum ~ ^	Sum ~ ^	Sum ~ ^	Sum ~ ^	Sum ~ ^	Sum ~ ^						
+ProdOrBetter				ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod																													ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	
+Prod		Prod ~ ^				Prod ~ ^	Prod ~ ^									Prod ~ ^		Prod ~ ^	Prod ~ ^	Prod ~ ^		Prod ~ ^	Prod ~ * MathExpr Prod	Prod ~ // MathExpr Prod	Prod ~ % MathExpr Prod	Prod ~ ^	Prod ~ ^	Prod ~ ^	Prod ~ ^	Prod ~ ^	Prod ~ ^	Prod ~ ^	Prod ~ ^						
+MathExpr				MathExpr ~ ident	MathExpr ~ ( Expr )																													MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	
+CallOrNot		CallOrNot ~ ^			CallOrNot ~ ( MultExpr )	CallOrNot ~ ^	CallOrNot ~ ^									CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^						
+Binop																										Binop ~ <=	Binop ~ >=	Binop ~ >	Binop ~ <	Binop ~ !=	Binop ~ ==	Binop ~ and	Binop ~ or						
+Const																																		Const ~ integer	Const ~ string	Const ~ True	Const ~ False	Const ~ None	
