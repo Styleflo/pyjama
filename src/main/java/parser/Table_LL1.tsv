@@ -1,4 +1,4 @@
-	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$	$
+	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	MultExpr	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
 File	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF						File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF			File ~ New MoreFun MoreStatement EOF																										
 New	New ~ ^	New ~ newline	New ~ ^	New ~ ^						New ~ ^	New ~ ^			New ~ ^																										
 MoreFun	MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ Fun newline MoreFun	MoreFun ~ ^					MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ ^			MoreFun ~ ^																										
@@ -15,13 +15,15 @@ MoreStatement	MoreStatement ~ ^	MoreStatement ~ ^		MoreStatement ~ Statement new
 Statement				Statement ~ Oneliner						Statement ~ if Expr : Suite Else MoreStatement	Statement ~ for ident in Expr : Suite MoreStatement			Statement ~ Oneliner																										
 Else		Else ~ ^		Else ~ ^						Else ~ ^	Else ~ ^		Else ~ else : Suite	Else ~ ^																										
 Oneliner				Oneliner ~ ident CallOrDefOrList										Oneliner ~ print ( Expr )																										
-CallOrDefOrList					CallOrDefOrList ~ ( MultExpr ) GetOrDefOrNot												CallOrDefOrList ~ = Expr	CallOrDefOrList ~ [ Expr ] = Expr																						
-GetOrDefOrNot		GetOrDefOrNot ~ ^																GetOrDefOrNot ~ [ Expr ] = Expr																						
-MultExpr				MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ ^												MultExpr ~ Expr MoreExpr	MultExpr ~ ^	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr													MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr	MultExpr ~ Expr MoreExpr		
-MoreExpr						MoreExpr ~ ^										MoreExpr ~ , Expr MoreExpr			MoreExpr ~ ^																					
-Expr				Expr ~ ident CallOrNot ListOrExpr	Expr ~ ( Expr ) ListOrExpr													Expr ~ [ MultExpr ] ListOrExpr		Expr ~ - Expr	Expr ~ not Expr													Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr		
-ListOrExpr		ListOrExpr ~ ^				ListOrExpr ~ ^	ListOrExpr ~ ^									ListOrExpr ~ ^		ListOrExpr ~ [ MultExpr ] ListOrExpr	ListOrExpr ~ ^	ListOrExpr ~ Binop Expr		ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr							
-CallOrNot		CallOrNot ~ ^			CallOrNot ~ ( MultExpr )	CallOrNot ~ ^	CallOrNot ~ ^									CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^							
-Binop																				Binop ~ -		Binop ~ +	Binop ~ *	Binop ~ //	Binop ~ %	Binop ~ <=	Binop ~ >=	Binop ~ >	Binop ~ <	Binop ~ !=	Binop ~ ==	Binop ~ and	Binop ~ or							
-Const																																		Const ~ integer	Const ~ string	Const ~ True	Const ~ False	Const ~ None		
-Const																																		Const ~ integer	Const ~ string	Const ~ True	Const ~ False	Const ~ None		
+CallOrDefOrList					CallOrDefOrList ~ ( MultExpr ) GetOrDefOrNot												CallOrDefOrList ~ = Expr		CallOrDefOrList ~ [ Expr ] = Expr																					
+GetOrDefOrNot		GetOrDefOrNot ~ ^																	GetOrDefOrNot ~ [ Expr ] = Expr																					
+Expr				Expr ~ ident CallOrNot ListOrExpr	Expr ~ ( Expr ) ListOrExpr														Expr ~ [ MultExpr ] ListOrExpr		Expr ~ - Expr	Expr ~ not Expr													Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	Expr ~ Const ListOrExpr	
+ListOrExpr		ListOrExpr ~ Math				ListOrExpr ~ Math	ListOrExpr ~ Math												ListOrExpr ~ [ MultExpr ] ListOrExpr	ListOrExpr ~ Math	ListOrExpr ~ Math		ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Math	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr	ListOrExpr ~ Binop Expr						
+Math		Math ~ Prod Sum				Math ~ Prod Sum	Math ~ Prod Sum													Math ~ Prod Sum	Math ~ Prod Sum		Math ~ Prod Sum	Math ~ Prod Sum	Math ~ Prod Sum	Math ~ Prod Sum														
+Sum		Sum ~ ^				Sum ~ ^	Sum ~ ^													Sum ~ ^	Sum ~ - ProdOrBetter Sum		Sum ~ + ProdOrBetter Sum																	
+ProdOrBetter				ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod																														ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	ProdOrBetter ~ MathExpr Prod	
+Prod		Prod ~ ^				Prod ~ ^	Prod ~ ^													Prod ~ ^	Prod ~ ^		Prod ~ ^	Prod ~ * MathExpr Prod	Prod ~ // MathExpr Prod	Prod ~ % MathExpr Prod														
+MathExpr				MathExpr ~ ident	MathExpr ~ ( Expr )																														MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	MathExpr ~ Const	
+CallOrNot		CallOrNot ~ ^			CallOrNot ~ ( MultExpr )	CallOrNot ~ ^	CallOrNot ~ ^												CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^		CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^	CallOrNot ~ ^						
+Binop																											Binop ~ <=	Binop ~ >=	Binop ~ >	Binop ~ <	Binop ~ !=	Binop ~ ==	Binop ~ and	Binop ~ or						
+Const																																			Const ~ integer	Const ~ string	Const ~ True	Const ~ False	Const ~ None	
