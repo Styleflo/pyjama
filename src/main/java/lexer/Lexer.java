@@ -81,6 +81,14 @@ public class Lexer {
     public void read_line(String ligne) {
         String word = "";
         while (this.char_number < ligne.length() && ligne.charAt(this.char_number) != '#') { // on s'arrete a la fin de la ligne
+            if (ligne.charAt(this.char_number) == '"') {
+                word=skip_to_end_string(ligne,word);
+                System.out.println("word " +word);
+
+            }
+            if(this.char_number == ligne.length()){
+                break;
+            }
             if (!Character.isWhitespace(ligne.charAt(char_number))) {
                 word += ligne.charAt(this.char_number);
             } else {
@@ -88,6 +96,7 @@ public class Lexer {
                 word = "";
             }
             this.char_number++;
+
         }
         if (!word.isEmpty()) {
             read_word(word);
@@ -95,6 +104,7 @@ public class Lexer {
     }
 
     public void read_word(String word) {
+        //System.out.println("word " + word);
         token_list tokens = new token_list();
         int pos = 0; // position au sein du mot
         String token = "";
@@ -116,7 +126,7 @@ public class Lexer {
                     if (word.charAt(pos) == '\\') {
                         if (pos < word.length() - 1 && word.charAt(pos + 1) == '"') {
 
-                            token += word.charAt(pos);
+                            //token += word.charAt(pos);
                             pos++;
                             token += word.charAt(pos);
                             pos++;
@@ -132,7 +142,7 @@ public class Lexer {
                 pos++;
                 this.lexed_text.add("<string , " + token + ">");
             } else {
-                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)))) {
+                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos))|| word.charAt(pos) == '_' || Character.isWhitespace(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
@@ -187,5 +197,45 @@ public class Lexer {
         } else {
             return 1;
         }
+    }
+    public String skip_to_end_string(String line,String word){
+
+        word += line.charAt(this.char_number);
+        this.char_number++;
+        while(this.char_number<line.length()-1&&line.charAt(this.char_number)!='"'){
+            if(line.charAt(this.char_number)=='\\'){
+                if(line.charAt(this.char_number+1)=='"'){
+                    word += line.charAt(this.char_number);
+                    this.char_number++;
+                    word += line.charAt(this.char_number);
+                    this.char_number++;
+                }
+                else{
+                    word += line.charAt(this.char_number);
+                    this.char_number++;
+                }
+            }
+            else {
+                word += line.charAt(this.char_number);
+                this.char_number++;
+            }
+        }
+        if(word.length()!=1){
+            word += line.charAt(this.char_number);
+            this.char_number++;
+        }
+        else if(char_number!=line.length()-1){
+            if(line.charAt(char_number)=='"'){
+                word += line.charAt(char_number);
+                this.char_number++;
+            }
+        }
+        else{
+            System.out.println("mot defectueux ta mere la pute "+word);
+            System.out.println(line.length());
+            System.out.println(char_number);
+            error_log.add("Lexical error, isolated \"");
+        }
+        return word;
     }
 }

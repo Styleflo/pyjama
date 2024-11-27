@@ -47,8 +47,11 @@ public class Parser {
                 token_types.add(token); // Pour Ident , Integer et String on ne peut pas directement match le token avec les non terminaux de la table
             }
         }
-        System.out.println(token_types);
+
+        System.out.println(lexer.lexed_text);
         //Fin initialisations
+        this.token_types.add("pppp");
+        this.lexer.lexed_text.add("pppp");
         if (this.lexer.error_log.isEmpty()) {
             Tree test = new Tree("File");
             prod(test);
@@ -69,8 +72,8 @@ public class Parser {
     }
 
     public void prod(Tree node) {
-        //System.out.println("node " + node.getRoot());
-        //System.out.println("a lire " + this.token_types.getFirst());
+        System.out.println("node " + node.getRoot());
+        System.out.println("a lire " + this.token_types.getFirst());
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
         while (!(node.getRoot().equals(this.Table.get(ligne).getFirst())) && ligne < Table.size() - 1) {
@@ -84,7 +87,7 @@ public class Parser {
         }
         String instruction = this.Table.get(ligne).get(colonne + 1);
         String[] words = instruction.split(" ");
-        //System.out.println("instruction :" + instruction);
+        System.out.println("instruction :" + instruction);
         if ((instruction.length() > 1)) {
             if (!words[2].equals("^")) {
                 for (int i = 2; i < words.length; i++) {// on ajoute tout les fils a l'arbre
@@ -113,7 +116,7 @@ public class Parser {
                 }
             }
         } else {
-            this.error_log.add("Ligne : "+ this.ligne + " syntax error (je crois ?) " );
+            this.error_log.add("Ligne : "+ this.ligne + " syntax error" );
             this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.lexed_text.getFirst());
         }
     }
