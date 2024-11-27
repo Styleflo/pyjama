@@ -1,7 +1,7 @@
 	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
-File	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF						File ~ New MoreFun MoreStatement EOF	File ~ New MoreFun MoreStatement EOF			File ~ New MoreFun MoreStatement EOF																									
+File	File ~ New MoreFun EOF	File ~ New MoreFun EOF	File ~ New MoreFun EOF	File ~ New MoreFun EOF						File ~ New MoreFun EOF	File ~ New MoreFun EOF			File ~ New MoreFun EOF																									
 New	New ~ ^	New ~ newline	New ~ ^	New ~ ^						New ~ ^	New ~ ^			New ~ ^																									
-MoreFun	MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ Fun newline MoreFun	MoreFun ~ ^					MoreFun ~ ^	MoreFun ~ ^	MoreFun ~ ^			MoreFun ~ ^																									
+MoreFun	MoreFun ~ MoreStatement	MoreFun ~ MoreStatement	MoreFun ~ Fun newline MoreFun	MoreFun ~ MoreStatement					MoreFun ~ MoreStatement	MoreFun ~ MoreStatement	MoreFun ~ MoreStatement			MoreFun ~ MoreStatement																									
 Fun			Fun ~ def ident ( Idents ) : FunSuite																																				
 FunSuite		FunSuite ~ newline begin FunMoreStatement end		FunSuite ~ FunOneliner newline										FunSuite ~ FunOneliner newline	FunSuite ~ FunOneliner newline																								
 FunMoreStatement		FunMoreStatement ~ ^		FunMoreStatement ~ FunStatement newline FunMoreStatement					FunMoreStatement ~ ^	FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement			FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement																								
