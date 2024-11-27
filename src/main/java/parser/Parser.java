@@ -50,8 +50,8 @@ public class Parser {
 
         System.out.println(lexer.lexed_text);
         //Fin initialisations
-        this.token_types.add("pppp");
-        this.lexer.lexed_text.add("pppp");
+        this.token_types.add("fin");
+        this.lexer.lexed_text.add("fin");
         if (this.lexer.error_log.isEmpty()) {
             Tree test = new Tree("File");
             prod(test);

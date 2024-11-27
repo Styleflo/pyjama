@@ -203,6 +203,7 @@ public class Lexer {
     public String skip_to_end_string(String line,String word){
 
         word += line.charAt(this.char_number);
+        System.out.println(word);
         this.char_number++;
         while(this.char_number<line.length()-1&&line.charAt(this.char_number)!='"'){
             if(line.charAt(this.char_number)=='\\'){
@@ -226,7 +227,7 @@ public class Lexer {
             word += line.charAt(this.char_number);
             this.char_number++;
         }
-        else if(char_number!=line.length()-1){
+        else if(char_number==line.length()-1){
             if(line.charAt(char_number)=='"'){
                 word += line.charAt(char_number);
                 this.char_number++;
