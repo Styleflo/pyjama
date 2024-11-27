@@ -9,7 +9,7 @@ public class Main {
         //Table table = new Table();
         //ArrayList<ArrayList<String>> b= table.read_table();
         //table.display_table(b);*/
-        Parser parser = new Parser("test_string.py");
+        Parser parser = new Parser("test_moins_long.py");
         Tree t=parser.parsed_text;
         //TreeVisualizer.visualize_as_tree(t);
     }

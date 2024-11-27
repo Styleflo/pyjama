@@ -5,7 +5,7 @@ def funa(a,b,c,d):
         str="coucou!"
     return 0
 
-def fun_b():
+def funb(p):
     if(1==2):
         if(2==2):
             if(3==2):
