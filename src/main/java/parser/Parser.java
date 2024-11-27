@@ -53,7 +53,7 @@ public class Parser {
         Tree test = new Tree("File");
         prod(test);
         test.print();
-
+        parsed_text = test;
     }
 
     public void prod(Tree node) {
