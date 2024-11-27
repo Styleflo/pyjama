@@ -4,7 +4,7 @@ New -> .
 MoreFun -> Fun newline MoreFun .
 MoreFun -> .
 Fun -> def ident '(' Idents ')' ':' FunSuite .
-FunSuite -> FunOneliner newline.
+FunSuite -> FunOneliner newline .
 FunSuite -> newline begin FunMoreStatement end .
 FunMoreStatement -> FunStatement newline FunMoreStatement .
 FunMoreStatement -> .
@@ -60,14 +60,14 @@ MathExpr -> ident .
 MathExpr -> Const .
 CallOrNot -> '(' MultExpr ')' .
 CallOrNot -> .
-Binop -> '<='.
-Binop -> '>='.
-Binop -> '>'.
-Binop -> '<'.
-Binop -> '!='.
-Binop -> '=='.
-Binop -> and.
-Binop -> or.
+Binop -> '<=' .
+Binop -> '>=' .
+Binop -> '>' .
+Binop -> '<' .
+Binop -> '!=' .
+Binop -> '==' .
+Binop -> and .
+Binop -> or .
 Const -> integer .
 Const -> string .
 Const -> True .

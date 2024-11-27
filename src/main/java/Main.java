@@ -12,12 +12,12 @@ public class Main {
         //Table table = new Table();
         //ArrayList<ArrayList<String>> b= table.read_table();
         //table.display_table(b);*/
-        Parser parser = new Parser("test_string.py");
+        //Parser parser = new Parser("test_string.py");
         //Tree t=parser.parsed_text;
         //TreeVisualizer.visualize_as_tree(t);
-        //LL1_Table_builder builder = new LL1_Table_builder();
-        //ArrayList<String> a=builder.get_premiers("MoreFun");
-        //System.out.println(a);
+        LL1_Table_builder builder = new LL1_Table_builder();
+        ArrayList<String> a=builder.get_suivants("File");
+        System.out.println(a);
         //System.out.println(builder.grammar);
         //System.out.println(builder.suivants);
     }
