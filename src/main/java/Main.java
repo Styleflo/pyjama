@@ -11,12 +11,12 @@ public class Main {
         //lexer.display_lexed_test(a);
         //Table table = new Table();
         //ArrayList<ArrayList<String>> b= table.read_table();
-        //table.display_table(b);*/
+        //table.display_table(b);*/<
         //Parser parser = new Parser("test_string.py");
         //Tree t=parser.parsed_text;
         //TreeVisualizer.visualize_as_tree(t);
         LL1_Table_builder builder = new LL1_Table_builder();
-        ArrayList<String> a=builder.get_suivants("File");
+        ArrayList<String> a=builder.get_suivants2("Suite");
         System.out.println(a);
         //System.out.println(builder.grammar);
         //System.out.println(builder.suivants);

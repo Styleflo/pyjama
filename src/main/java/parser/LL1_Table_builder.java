@@ -15,6 +15,8 @@ public class LL1_Table_builder {
     public ArrayList<String> non_terminal_list;
     public ArrayList<String> terminal_list;
     public int grammar_size;
+    public ArrayList<Integer> grammar_index;
+    public ArrayList<ArrayList<String>> symboles_directeurs;
     public LL1_Table_builder() {
         grammar_directory = "src/main/java/parser/grammar.txt";
         grammar=new ArrayList();
@@ -27,6 +29,10 @@ public class LL1_Table_builder {
         System.out.println(terminal_list);
         System.out.println(non_terminal_list);
         System.out.println(grammar);
+        grammar_index=new ArrayList();
+        for(int i=0;i<grammar_size;i++){
+            this.grammar_index.add(0);
+        }
     }
 
     public void read_grammar() {
@@ -58,85 +64,6 @@ public class LL1_Table_builder {
         }
     }
 
-    public ArrayList<String> get_premiers(String non_terminal){
-        ArrayList<String> premiers = new ArrayList();
-        if(this.non_terminal_list.contains(non_terminal)) {
-            System.out.println("entrant premier " + non_terminal);
-            for (int line = 0; line < grammar_size; line++) {
-                if (grammar.get(line).size() > 2) {
-                    if (non_terminal.equals(grammar.get(line).get(0))) {
-                        int can_be_firstable = 2;
-                        for (int i = 2; i < grammar.get(line).size(); i++) {
-                            if (i == can_be_firstable) {
-                                String ex = grammar.get(line).get(i);
-                                System.out.println("examiné premier " + ex);
-                                if (this.terminal_list.contains(ex)) {
-                                    if (!premiers.contains(grammar.get(line).get(i))) {
-                                        System.out.println("ajout "+grammar.get(line).get(i));
-                                        premiers.add(grammar.get(line).get(i));
-                                    }
-                                } else if (this.non_terminal_list.contains(ex)) {
-                                    ArrayList<String> p = get_premiers(grammar.get(line).get(2));
-                                    for (int b = 0; b < p.size(); b++) {
-                                        if (!premiers.contains(p.get(b))) {
-                                            premiers.add(p.get(b));
-                                            System.out.println("ajout "+p.get(b));
-                                        }
-                                    }
-                                    can_be_firstable = is_epsilon_able(ex, can_be_firstable);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        else{
-            premiers.add(non_terminal);
-            System.out.println("ajout " + non_terminal);
-        }
-
-        return premiers;
-    }
-
-    public ArrayList<String> get_suivants(String non_terminal){
-        ArrayList<String> suivants = new ArrayList<>();
-        System.out.println("entrant suivant " + non_terminal);
-        for(int line=0;line<grammar_size;line++){
-            ArrayList<String> ex=grammar.get(line);
-            int index=get_index(ex,non_terminal);
-
-            if(index!=-1&&ex.get(index).equals(ex.getLast())){
-                if(!ex.getFirst().equals(non_terminal)) {
-                    System.out.println("examfginé suivant " + ex.get(index));
-                    ArrayList<String> p = get_suivants(ex.getFirst());
-                    //System.out.println("examiné suivant " + ex.get(index));
-                    for (int b = 0; b < p.size(); b++) {
-                        if (!suivants.contains(p.get(b))) {
-                            suivants.add(p.get(b));
-                        }
-                    }
-                }
-            }
-            else if(index!=-1){
-                ArrayList<String> p = get_premiers(ex.get((index+1)));
-                if(is_epsilon_able(ex.get(index+1))){
-                    System.out.println("ajzrrt " +ex.get(index+1));
-                    ArrayList<String> p1 = get_suivants(ex.get((index+1)));
-                    p.addAll(p1);
-                }
-                for (int b = 0; b < p.size(); b++) {
-                    if (!suivants.contains(p.get(b))) {
-                        suivants.add(p.get(b));
-                    }
-                }
-            }
-        }
-        if(non_terminal.equals("File")) { //changer si on change d'axiome
-            suivants.add("$");
-        }
-        return suivants;
-    }
     public void build_non_terminal_list(){
         non_terminal_list=new ArrayList();
         for(int line=0;line<grammar_size;line++){
@@ -178,18 +105,8 @@ public class LL1_Table_builder {
         terminal_list.add("f");
 
     }
-    public int is_epsilon_able(String ex,int can_be_firstable){
-        for(int line=0;line<grammar_size;line++){
-            if(grammar.get(line).getFirst().equals(ex)){
-                if(grammar.get(line).size()==2){
-                    System.out.println("bwaaah "  +can_be_firstable);
-                    can_be_firstable++;
-                }
-            }
-        }
-        return can_be_firstable;
-    }
-    public Boolean is_epsilon_able(String ex){
+
+    public Boolean is_nullable(String ex){
         Boolean b=false;
         for(int line=0;line<grammar_size;line++){
             if(grammar.get(line).getFirst().equals(ex)){
@@ -224,5 +141,73 @@ public class LL1_Table_builder {
                 }
             }
         }
+    }
+    public ArrayList<String> get_premiers2(String non_terminal){
+        ArrayList<String> premiers=new ArrayList();
+        if(terminal_list.contains(non_terminal)){
+            premiers.add(non_terminal);
+        }
+        for(int line=0;line<grammar_size;line++){
+            if(this.grammar.get(line).getFirst().equals(non_terminal)){
+                if(grammar.get(line).size()!=2){
+                    String ex=grammar.get(line).get(2);
+                    System.out.println("ex " +ex);
+                    if(this.terminal_list.contains(ex)){
+                        premiers.add(grammar.get(line).get(2));
+                    }
+                    else if(is_nullable(ex)&&2<grammar.get(line).size()-1){
+                        int a=2;
+                        for(int i=2;i<grammar.get(line).size();i++){
+                            premiers.addAll(get_premiers2(grammar.get(line).get(i)));
+                            if(is_nullable(grammar.get(line).get(i))){
+                                a++;
+                            }
+
+                        }
+                        premiers.addAll(get_premiers2(grammar.get(line).get(a-1)));
+                    }
+                    else{
+                        ArrayList<String> p1=new ArrayList();
+                        p1=get_premiers2(grammar.get(line).get(2));
+                        premiers.addAll(p1);
+                    }
+                }
+            }
+        }
+        return premiers;
+    }
+    public ArrayList<String> get_suivants2(String non_terminal){
+        System.out.println("non_terminal "+non_terminal);
+        ArrayList<String> suivants=new ArrayList();
+        for(int line=0;line<grammar_size;line++){
+            for(int j=1;j<grammar.get(line).size();j++){
+                if(grammar.get(line).get(j).equals(non_terminal)&&this.grammar_index.get(line)==0){
+                    this.grammar_index.set(line,1);
+                    if(j==grammar.get(line).size()-1){
+                        suivants.addAll(get_suivants2(grammar.get(line).get(0)));
+                    }
+                    else if(is_nullable(grammar.get(line).get(j+1))){
+                        Boolean is_finished=false;
+                        for(int k =j+1;k<grammar.get(line).size();k++){
+                            if(is_nullable(grammar.get(line).get(k))&&!is_finished){
+                                System.out.println("b");
+                                suivants.addAll(get_premiers2(grammar.get(line).get(k)));
+                            }
+                            else{
+                                is_finished=true;
+                            }
+                        }
+                        if(!is_finished){
+                            System.out.print("c " + grammar.get(line).get(0) );
+                            suivants.addAll(get_suivants2(grammar.get(line).get(0)));
+                        }
+                    }
+                    else{
+                        suivants.addAll(get_premiers2(grammar.get(line).get(j+1)));
+                    }
+                }
+            }
+        }
+        return suivants;
     }
 }
