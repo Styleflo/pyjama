@@ -26,13 +26,11 @@ public class LL1_Table_builder {
         build_terminal_list();
         build_non_terminal_list();
         remove_single_quotes(this.grammar);
-        System.out.println(terminal_list);
-        System.out.println(non_terminal_list);
-        System.out.println(grammar);
         grammar_index=new ArrayList();
         for(int i=0;i<grammar_size;i++){
             this.grammar_index.add(0);
         }
+        build_symboles_directeurs();
     }
 
     public void read_grammar() {
@@ -208,6 +206,61 @@ public class LL1_Table_builder {
                 }
             }
         }
+
         return suivants;
+    }
+    public void build_symboles_directeurs(){
+        this.symboles_directeurs=new ArrayList();
+        for(int line=0;line<grammar_size;line++){
+            ArrayList<String> symbole_directeur=new ArrayList();
+            if(is_nullable_multiple(grammar.get(line))) {
+                symbole_directeur.addAll(get_suivants2(grammar.get(line).get(0)));
+                reset_index();
+            }
+            Boolean is_finished=false;
+            for(int i=2;i<grammar.get(line).size();i++){
+                if(is_nullable(grammar.get(line).get(i))&&!is_finished){
+                    symbole_directeur.addAll(get_premiers2(grammar.get(line).get(i)));
+                    reset_index();
+                }
+                else{
+                    is_finished=true;
+                }
+            }
+            this.symboles_directeurs.add(symbole_directeur);
+        }
+
+    }
+    public Boolean is_nullable_multiple(ArrayList<String> ex){
+        Boolean is_nullable=true;
+        for(int i=2;i<ex.size();i++){
+            if(!is_nullable(ex.get(i))){
+                is_nullable=false;
+            }
+        }
+        return is_nullable;
+    }
+    public void reset_index(){
+        for(int i=0;i<grammar.size();i++){
+            grammar_index.set(i,0);
+        }
+    }
+    public Boolean isLL1(){
+        Boolean isLL1=true;
+        for(int i=0;i<this.non_terminal_list.size();i++){
+            ArrayList<String> liste_termminaux;
+            ArrayList<Integer> occurences=nombre_occurences(this.non_terminal_list.get(i));
+
+        }
+        return isLL1;
+    }
+    public ArrayList<Integer> nombre_occurences(String non_terminal){
+        ArrayList<Integer> occurences=new ArrayList();
+        for(int line=0;line<grammar_size;line++){
+            if(this.grammar.get(line).getFirst().equals(non_terminal)){
+                occurences.add(line);
+            }
+        }
+        return occurences;
     }
 }
