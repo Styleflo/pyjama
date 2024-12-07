@@ -17,9 +17,8 @@ public class Main {
         //TreeVisualizer.visualize_as_tree(t);
         LL1_Table_builder builder = new LL1_Table_builder();
         ArrayList<String> a=builder.get_suivants2("Sum");
-        System.out.println(a);
-        System.out.println(builder.symboles_directeurs);
+        //System.out.println(a);
+        //System.out.println(builder.symboles_directeurs);
         //System.out.println(builder.grammar);
-        //System.out.println(builder.suivants);
     }
 }
