@@ -8,7 +8,6 @@ import javafx.stage.Stage;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import java.util.Random;
 
 
@@ -24,27 +23,6 @@ public class TreeVisualizer extends Application {
     public static void print_mermaid_code(Tree tree) {
         System.out.println("graph TD");
         printMermaidCode(tree, "0");
-    }
-
-    @Override
-    public void start(Stage primaryStage) {
-        TreeItem<String> rootItem = createTreeItem(tree);
-        TreeView<String> treeView = new TreeView<>(rootItem);
-
-        Scene scene = new Scene(treeView, 800, 600);
-        primaryStage.setScene(scene);
-        primaryStage.setTitle("Tree Visualizer");
-        primaryStage.show();
-    }
-
-    private TreeItem<String> createTreeItem(Tree tree) {
-        TreeItem<String> item = new TreeItem<>(tree.getRoot());
-
-        for (Tree child : tree.getChildren()) {
-            item.getChildren().add(createTreeItem(child));
-        }
-
-        return item;
     }
 
     private static String generateValidMermaidLink(String root, String root_id, String child, String child_id) {
@@ -110,5 +88,26 @@ public class TreeVisualizer extends Application {
                 printMermaidCode(child, child_id);
             }
         }
+    }
+
+    @Override
+    public void start(Stage primaryStage) {
+        TreeItem<String> rootItem = createTreeItem(tree);
+        TreeView<String> treeView = new TreeView<>(rootItem);
+
+        Scene scene = new Scene(treeView, 800, 600);
+        primaryStage.setScene(scene);
+        primaryStage.setTitle("Tree Visualizer");
+        primaryStage.show();
+    }
+
+    private TreeItem<String> createTreeItem(Tree tree) {
+        TreeItem<String> item = new TreeItem<>(tree.getRoot());
+
+        for (Tree child : tree.getChildren()) {
+            item.getChildren().add(createTreeItem(child));
+        }
+
+        return item;
     }
 }

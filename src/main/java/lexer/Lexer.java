@@ -84,11 +84,11 @@ public class Lexer {
         String word = "";
         while (this.char_number < ligne.length() && ligne.charAt(this.char_number) != '#') { // on s'arrete a la fin de la ligne
             if (ligne.charAt(this.char_number) == '"') {
-                word=skip_to_end_string(ligne,word);
+                word = skip_to_end_string(ligne, word);
                 //System.out.println("word " +word);
 
             }
-            if(this.char_number == ligne.length()){
+            if (this.char_number == ligne.length()) {
                 break;
             }
             if (!Character.isWhitespace(ligne.charAt(char_number))) {
@@ -144,7 +144,7 @@ public class Lexer {
                 pos++;
                 this.lexed_text.add("<string , " + token + ">");
             } else {
-                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos))|| word.charAt(pos) == '_' || Character.isWhitespace(word.charAt(pos)))) {
+                while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)) || word.charAt(pos) == '_' || Character.isWhitespace(word.charAt(pos)))) {
                     token += word.charAt(pos);
                     pos++;
                 }
@@ -200,41 +200,38 @@ public class Lexer {
             return 1;
         }
     }
-    public String skip_to_end_string(String line,String word){
+
+    public String skip_to_end_string(String line, String word) {
 
         word += line.charAt(this.char_number);
         System.out.println(word);
         this.char_number++;
-        while(this.char_number<line.length()-1&&line.charAt(this.char_number)!='"'){
-            if(line.charAt(this.char_number)=='\\'){
-                if(line.charAt(this.char_number+1)=='"'){
+        while (this.char_number < line.length() - 1 && line.charAt(this.char_number) != '"') {
+            if (line.charAt(this.char_number) == '\\') {
+                if (line.charAt(this.char_number + 1) == '"') {
                     word += line.charAt(this.char_number);
                     this.char_number++;
+                    word += line.charAt(this.char_number);
+                    this.char_number++;
+                } else {
                     word += line.charAt(this.char_number);
                     this.char_number++;
                 }
-                else{
-                    word += line.charAt(this.char_number);
-                    this.char_number++;
-                }
-            }
-            else {
+            } else {
                 word += line.charAt(this.char_number);
                 this.char_number++;
             }
         }
-        if(word.length()!=1){
+        if (word.length() != 1) {
             word += line.charAt(this.char_number);
             this.char_number++;
-        }
-        else if(char_number==line.length()-1){
-            if(line.charAt(char_number)=='"'){
+        } else if (char_number == line.length() - 1) {
+            if (line.charAt(char_number) == '"') {
                 word += line.charAt(char_number);
                 this.char_number++;
             }
-        }
-        else{
-            System.out.println("mot defectueux ta mere la pute "+word);
+        } else {
+            System.out.println("mot defectueux ta mere la pute " + word);
             System.out.println(line.length());
             System.out.println(char_number);
             error_log.add("Lexical error, isolated \"");

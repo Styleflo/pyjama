@@ -52,5 +52,6 @@ public class Tree {
         }
     }
 
-    // TODO : élagage
+    private void elagate() {
+    }
 }

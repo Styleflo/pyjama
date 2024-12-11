@@ -16,7 +16,6 @@ public class Parser {
     public int ligne;
 
     public Parser(String test_program) {
-
         //Initialisations
         this.lexer = new Lexer();
         lexer.read_program(test_program);
@@ -27,7 +26,7 @@ public class Parser {
         this.token_types = new ArrayList<>();
         build_non_terminal_list();
         build_terminal_list();
-        this.ligne=0;
+        this.ligne = 0;
 
         Tree axiome = new Tree(Table.get(1).getFirst()); // on va chercher l'axiome
         this.nodes = new ArrayList<>();
@@ -56,16 +55,14 @@ public class Parser {
             Tree test = new Tree("File");
             prod(test);
             parsed_text = test;
-            if(this.error_log.isEmpty()){
+            if (this.error_log.isEmpty()) {
                 test.print();
-            }
-            else{
-                for(int i=0;i<this.error_log.size();i++){
+            } else {
+                for (int i = 0; i < this.error_log.size(); i++) {
                     System.out.println(this.error_log.get(i));
                 }
             }
-        }
-        else{
+        } else {
             lexer.display_lexed_test(lexer.lexed_text);
         }
 
@@ -99,7 +96,7 @@ public class Parser {
                         } else {
                             child = new Tree(lexer.lexed_text.getFirst());
                         }
-                        if(words[i].equals("newline")){
+                        if (words[i].equals("newline")) {
                             this.ligne++;
                         }
                         this.lexer.lexed_text.removeFirst();
@@ -111,12 +108,12 @@ public class Parser {
                         prod(child);
                         node.addChild(child);
                     } else {
-                        this.error_log.add("Ligne : "+ this.ligne + " erreur on connait pas ");
+                        this.error_log.add("Ligne : " + this.ligne + " erreur on connait pas ");
                     }
                 }
             }
         } else {
-            this.error_log.add("Ligne : "+ this.ligne + " syntax error" );
+            this.error_log.add("Ligne : " + this.ligne + " syntax error");
             this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.lexed_text.getFirst());
         }
     }
