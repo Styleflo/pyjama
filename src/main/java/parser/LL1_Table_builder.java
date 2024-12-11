@@ -36,7 +36,7 @@ public class LL1_Table_builder {
         Boolean isll1 = isLL1();
         init_LL1_table();
         build_LL1_table();
-        System.out.println(this.tableLL1);
+        display_LL1_table();
     }
 
     public void read_grammar() {
@@ -226,6 +226,7 @@ public class LL1_Table_builder {
                 }
                 else{
                     is_finished=true;
+                    symbole_directeur.addAll(get_premiers2(grammar.get(line).get(i)));
                 }
             }
             this.symboles_directeurs.add(symbole_directeur);
@@ -260,8 +261,6 @@ public class LL1_Table_builder {
                     }
                 }
                 if(is_always_there&&occurences.size()!=1){
-                    System.out.println(occurences);
-                    System.out.println(terminal);
                     isLL1=false;
                 }
             }
@@ -295,6 +294,15 @@ public class LL1_Table_builder {
         }
         this.tableLL1=table;
     }
+    /*
+    public void build_LL1_table(){
+        System.out.println(this.symboles_directeurs);
+        for(int line=0;line<grammar_size;line++){
+
+        }
+    }
+    */
+
     public void build_LL1_table(){
         for(int line=0;line<grammar_size;line++){
             String regle="";
@@ -310,23 +318,19 @@ public class LL1_Table_builder {
                     String r=symboles_directeur.get(k);
                     ArrayList<String> bwaah=this.tableLL1.get(get_r_indice(A));
                     bwaah.set(get_A_indice(r),regle);
-                    System.out.println(bwaah);
                     this.tableLL1.set(get_r_indice(A),bwaah);
                 }
             }
         }
     }
+
     public int get_A_indice(String A){
         int indice=1;
         for(int i=1;i<this.tableLL1.get(0).size();i++){
-            System.out.println(this.tableLL1.get(0).get(i));
-            System.out.println(A);
             if(A.equals(this.tableLL1.get(0).get(i))){
                 indice=i;
             }
         }
-        System.out.println(A);
-        System.out.println(indice);
         return indice;
     }
     public int get_r_indice(String r){
@@ -337,5 +341,14 @@ public class LL1_Table_builder {
             }
         }
         return indice;
+    }
+    public void display_LL1_table(){
+        ArrayList<ArrayList<String>> matrix=this.tableLL1;
+        for (int i = 0; i < matrix.size(); i++) {
+            for (int j = 0; j < matrix.get(i).size(); j++) {
+                System.out.print(matrix.get(i).get(j) + " ");
+            }
+            System.out.println();
+        }
     }
 }
