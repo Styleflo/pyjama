@@ -37,6 +37,7 @@ public class LL1_Table_builder {
         init_LL1_table();
         build_LL1_table();
         display_LL1_table();
+        System.out.println(this.symboles_directeurs);
     }
 
     public void read_grammar() {
@@ -219,6 +220,7 @@ public class LL1_Table_builder {
                 reset_index();
             }
             Boolean is_finished=false;
+
             for(int i=2;i<grammar.get(line).size();i++){
                 if(is_nullable(grammar.get(line).get(i))&&!is_finished){
                     symbole_directeur.addAll(get_premiers2(grammar.get(line).get(i)));
@@ -227,6 +229,7 @@ public class LL1_Table_builder {
                 else{
                     is_finished=true;
                     symbole_directeur.addAll(get_premiers2(grammar.get(line).get(i)));
+                    reset_index();
                 }
             }
             this.symboles_directeurs.add(symbole_directeur);
@@ -309,6 +312,7 @@ public class LL1_Table_builder {
             ArrayList<String> R=grammar.get(line);
             for(int j=0;j<R.size();j++){
                 regle+=R.get(j);
+                regle+=" ";
             }
             String A=this.grammar.get(line).get(0);
             ArrayList<Integer> occurences=nombre_occurences(A);
@@ -318,6 +322,7 @@ public class LL1_Table_builder {
                     String r=symboles_directeur.get(k);
                     ArrayList<String> bwaah=this.tableLL1.get(get_r_indice(A));
                     bwaah.set(get_A_indice(r),regle);
+                    //System.out.println(regle);
                     this.tableLL1.set(get_r_indice(A),bwaah);
                 }
             }
@@ -346,7 +351,7 @@ public class LL1_Table_builder {
         ArrayList<ArrayList<String>> matrix=this.tableLL1;
         for (int i = 0; i < matrix.size(); i++) {
             for (int j = 0; j < matrix.get(i).size(); j++) {
-                System.out.print(matrix.get(i).get(j) + " ");
+                System.out.print(matrix.get(i).get(j) + "\t");
             }
             System.out.println();
         }
