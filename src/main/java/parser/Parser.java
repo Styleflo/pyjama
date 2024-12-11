@@ -13,6 +13,7 @@ public class Parser {
     public ArrayList<Tree> nodes; // noeuds a traiter, parcours en profondeur donc FIFO  je crois ???
     public ArrayList<String> non_terminal_list; //liste des non terminaux
     public ArrayList<String> terminal_list; // liste des terminaux
+    public int ligne;
 
     public Parser(String test_program) {
 
@@ -26,6 +27,7 @@ public class Parser {
         this.token_types = new ArrayList<>();
         build_non_terminal_list();
         build_terminal_list();
+        this.ligne=0;
 
         Tree axiome = new Tree(Table.get(1).getFirst()); // on va chercher l'axiome
         this.nodes = new ArrayList<>();
@@ -45,20 +47,33 @@ public class Parser {
                 token_types.add(token); // Pour Ident , Integer et String on ne peut pas directement match le token avec les non terminaux de la table
             }
         }
-        System.out.println(token_types);
-        token_types.add("pppppp");
-        lexer.lexed_text.add("pppppp");
-        //Fin initialisations
 
-        Tree test = new Tree("File");
-        prod(test);
-        test.print();
-        parsed_text = test;
+        System.out.println(lexer.lexed_text);
+        //Fin initialisations
+        this.token_types.add("fin");
+        this.lexer.lexed_text.add("fin");
+        if (this.lexer.error_log.isEmpty()) {
+            Tree test = new Tree("File");
+            prod(test);
+            parsed_text = test;
+            if(this.error_log.isEmpty()){
+                test.print();
+            }
+            else{
+                for(int i=0;i<this.error_log.size();i++){
+                    System.out.println(this.error_log.get(i));
+                }
+            }
+        }
+        else{
+            lexer.display_lexed_test(lexer.lexed_text);
+        }
+
     }
 
     public void prod(Tree node) {
         System.out.println("node " + node.getRoot());
-        System.out.println("a lire " + this.token_types.get(0));
+        System.out.println("a lire " + this.token_types.getFirst());
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
         while (!(node.getRoot().equals(this.Table.get(ligne).getFirst())) && ligne < Table.size() - 1) {
@@ -84,6 +99,9 @@ public class Parser {
                         } else {
                             child = new Tree(lexer.lexed_text.getFirst());
                         }
+                        if(words[i].equals("newline")){
+                            this.ligne++;
+                        }
                         this.lexer.lexed_text.removeFirst();
                         this.token_types.removeFirst();
                         node.addChild(child);
@@ -93,12 +111,13 @@ public class Parser {
                         prod(child);
                         node.addChild(child);
                     } else {
-                        System.out.println("erreur on connait pas");
+                        this.error_log.add("Ligne : "+ this.ligne + " erreur on connait pas ");
                     }
                 }
             }
         } else {
-            System.out.println("erreur");
+            this.error_log.add("Ligne : "+ this.ligne + " syntax error" );
+            this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.lexed_text.getFirst());
         }
     }
 

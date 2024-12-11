@@ -1,0 +1,75 @@
+File -> New MoreFun MoreStatement EOF .
+New -> newline .
+New -> .
+MoreFun -> Fun newline MoreFun .
+MoreFun -> .
+Fun -> def ident '(' Idents ')' ':' FunSuite .
+FunSuite -> FunOneliner newline .
+FunSuite -> newline begin FunMoreStatement end .
+FunMoreStatement -> FunStatement newline FunMoreStatement .
+FunMoreStatement -> .
+FunStatement -> FunOneliner .
+FunStatement -> if Expr ':' FunSuite FunElse FunMoreStatement .
+FunStatement -> for ident in Expr ':' FunSuite FunMoreStatement .
+FunElse -> else ':' FunSuite .
+FunElse -> .
+FunOneliner -> ident CallOrDefOrList .
+FunOneliner -> print '(' Expr ')' .
+FunOneliner -> return Expr .
+Idents -> ident MoreIdents .
+Idents -> .
+MoreIdents -> ',' ident MoreIdents .
+MoreIdents -> .
+Suite -> Oneliner newline .
+Suite -> newline begin MoreStatement end .
+Suite -> return Expr newline .
+MoreStatement -> Statement newline MoreFun .
+MoreStatement -> .
+Statement -> Oneliner .
+Statement -> if Expr ':' Suite Else MoreStatement .
+Statement -> for ident in Expr ':' Suite MoreStatement .
+Else -> else ':' Suite .
+Else -> .
+Oneliner -> ident CallOrDefOrList .
+Oneliner -> print '(' Expr ')' .
+CallOrDefOrList -> '=' Expr .
+CallOrDefOrList -> '(' MultExpr ')' GetOrDefOrNot .
+CallOrDefOrList -> '[' Expr ']' '=' Expr .
+GetOrDefOrNot -> '[' Expr ']' '=' Expr .
+GetOrDefOrNot -> .
+Expr -> Const ListOrExpr .
+Expr -> ident CallOrNot ListOrExpr .
+Expr -> '-' Expr .
+Expr -> not Expr .
+Expr -> '[' MultExpr ']' ListOrExpr .
+Expr -> '(' Expr ')' ListOrExpr .
+ListOrExpr -> '[' MultExpr ']' ListOrExpr .
+ListOrExpr -> Binop Expr .
+ListOrExpr -> Math .
+Math -> Prod Sum .
+Sum -> '+' ProdOrBetter Sum .
+Sum -> '-' ProdOrBetter Sum .
+Sum -> .
+ProdOrBetter -> MathExpr Prod .
+Prod -> '*' MathExpr Prod .
+Prod -> '//' MathExpr Prod .
+Prod -> '%' MathExpr Prod .
+Prod -> .
+MathExpr -> '(' Expr ')' .
+MathExpr -> ident .
+MathExpr -> Const .
+CallOrNot -> '(' MultExpr ')' .
+CallOrNot -> .
+Binop -> '<=' .
+Binop -> '>=' .
+Binop -> '>' .
+Binop -> '<' .
+Binop -> '!=' .
+Binop -> '==' .
+Binop -> and .
+Binop -> or .
+Const -> integer .
+Const -> string .
+Const -> True .
+Const -> False .
+Const -> None .
