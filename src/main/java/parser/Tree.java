@@ -37,22 +37,21 @@ public class Tree {
     }
 
     public void elagate() {
+        if (children.isEmpty()) { return; }
+
         for (int i = 0; i < getChildren().size(); i++) {
             Tree child = getChildren().get(i);
 
             if (child.getChildren().isEmpty()) {
-                return;
+                continue;
             }
 
             while (child.getChildren().size() == 1) {
                 child = child.getChildren().getFirst();
             }
 
-            if (child.getChildren().isEmpty()) {
-                getChildren().set(i, child);
-            } else {
-                getChildren().get(i).elagate();
-            }
+            children.set(i, child);
+            child.elagate();
         }
     }
 
