@@ -10,6 +10,9 @@ public class Tree {
     public Tree(String root, List<Tree> children) {
         this.root = root;
         this.children = children != null ? children : new ArrayList<>();
+        for (Tree child : this.children) {
+            child.setParent(this);
+        }
         this.parent = null;
     }
 
