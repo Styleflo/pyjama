@@ -1,7 +1,7 @@
 	EOF	newline	def	ident	(	)	:	begin	end	if	for	in	else	print	return	,	=	[	]	-	not	+	*	//	%	<=	>=	>	<	!=	==	and	or	integer	string	True	False	None	$
-File	File ~ New MoreFun EOF	File ~ New MoreFun EOF	File ~ New MoreFun EOF	File ~ New MoreFun EOF						File ~ New MoreFun EOF	File ~ New MoreFun EOF			File ~ New MoreFun EOF																									
+File	File ~ New MoreFunOrStatement EOF	File ~ New MoreFunOrStatement EOF	File ~ New MoreFunOrStatement EOF	File ~ New MoreFunOrStatement EOF						File ~ New MoreFunOrStatement EOF	File ~ New MoreFunOrStatement EOF			File ~ New MoreFunOrStatement EOF																									
 New	New ~ ^	New ~ newline	New ~ ^	New ~ ^						New ~ ^	New ~ ^			New ~ ^																									
-MoreFun	MoreFun ~ MoreStatement		MoreFun ~ Fun newline MoreFun	MoreFun ~ MoreStatement					MoreFun ~ MoreStatement	MoreFun ~ MoreStatement	MoreFun ~ MoreStatement			MoreFun ~ MoreStatement																									
+MoreFunOrStatement	MoreFunOrStatement ~ MoreStatement		MoreFunOrStatement ~ Fun newline MoreFunOrStatement	MoreFunOrStatement ~ MoreStatement					MoreFunOrStatement ~ MoreStatement	MoreFunOrStatement ~ MoreStatement	MoreFunOrStatement ~ MoreStatement			MoreFunOrStatement ~ MoreStatement																									
 Fun			Fun ~ def ident ( Idents ) : FunSuite																																				
 FunSuite		FunSuite ~ newline begin FunMoreStatement end		FunSuite ~ FunOneliner newline										FunSuite ~ FunOneliner newline	FunSuite ~ FunOneliner newline																								
 FunMoreStatement				FunMoreStatement ~ FunStatement newline FunMoreStatement					FunMoreStatement ~ ^	FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement			FunMoreStatement ~ FunStatement newline FunMoreStatement	FunMoreStatement ~ FunStatement newline FunMoreStatement																								
@@ -12,7 +12,7 @@ FunOneliner				FunOneliner ~ ident CallOrDefOrList										FunOneliner ~ print 
 Idents				Idents ~ ident MoreIdents		Idents ~ ^																																	
 MoreIdents						MoreIdents ~ ^										MoreIdents ~ , ident MoreIdents																							
 Suite		Suite ~ newline begin MoreStatement end		Suite ~ Oneliner newline										Suite ~ Oneliner newline	Suite ~ return Expr newline																								
-MoreStatement	MoreStatement ~ ^			MoreStatement ~ Statement newline MoreFun					MoreStatement ~ ^	MoreStatement ~ Statement newline MoreFun	MoreStatement ~ Statement newline MoreFun			MoreStatement ~ Statement newline MoreFun																									
+MoreStatement	MoreStatement ~ ^			MoreStatement ~ Statement newline MoreFunOrStatement					MoreStatement ~ ^	MoreStatement ~ Statement newline MoreFunOrStatement	MoreStatement ~ Statement newline MoreFunOrStatement			MoreStatement ~ Statement newline MoreFunOrStatement																									
 Statement				Statement ~ Oneliner						Statement ~ if Expr : Suite Else StatementOrNot	Statement ~ for ident in Expr : Suite StatementOrNot			Statement ~ Oneliner																									
 StatementOrNot		StatementOrNot ~ ^		StatementOrNot ~ Statement						StatementOrNot ~ Statement	StatementOrNot ~ Statement			StatementOrNot ~ Statement																									
 Else		Else ~ ^		Else ~ ^						Else ~ ^	Else ~ ^		Else ~ else : Suite	Else ~ ^																									
