@@ -6,10 +6,22 @@ import java.util.List;
 public class Tree {
     private String root;
     private List<Tree> children;
-
+    private Tree parent;
     public Tree(String root, List<Tree> children) {
         this.root = root;
         this.children = children != null ? children : new ArrayList<>();
+        for (Tree child : this.children) {
+            child.setParent(this);
+        }
+        this.parent = null;
+    }
+
+    public Tree getParent() {
+        return parent;
+    }
+
+    public void setParent(Tree parent) {
+        this.parent = parent;
     }
 
     public Tree(String root) {
