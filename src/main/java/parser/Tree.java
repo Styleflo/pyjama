@@ -10,10 +10,11 @@ public class Tree {
     public Tree(String root, List<Tree> children) {
         this.root = root;
         this.children = children != null ? children : new ArrayList<>();
-        for (Tree child : this.children) {
-            child.setParent(this);
+        if (children != null) {
+            for (Tree child : this.children) {
+                child.setParent(this);
+            }
         }
-        this.parent = null;
     }
 
     public Tree getParent() {
@@ -63,8 +64,16 @@ public class Tree {
             while (child.getChildren().size() == 1) {
                 child = child.getChildren().getFirst();
             }
-
             children.set(i, child);
+
+            child = getChildren().get(i);
+
+            if (child.getRoot().equals(this.getRoot()) && (child.getRoot().equals("Sum") || child.getRoot().equals("Prod"))) {
+                for (Tree grandchild : child.children) {
+                    this.addChild(grandchild);
+                }
+            }
+
             child.elagate();
         }
     }
