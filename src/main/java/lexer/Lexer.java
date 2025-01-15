@@ -112,6 +112,7 @@ public class Lexer {
         String token = "";
         if (tokens.tokens.contains(word)) {
             this.lexed_text.add(word);
+            System.out.println("word"+ word);
             pos += word.length();
         } else {
             if (is_operator(word.charAt(pos)) == 1) {
@@ -121,7 +122,13 @@ public class Lexer {
                     token += word.charAt(pos);
                     pos++;
                 }
-                this.lexed_text.add(token);
+                System.out.println("token"+ token);
+                if(tokens.tokens.contains(token)) {
+                    this.lexed_text.add(token);
+                }
+                else{
+                    this.lexed_text.add("<ident , " + token + ">");
+                }
             } else if (word.charAt(pos) == '"') {
                 pos++;
                 while (pos < word.length() && word.charAt(pos) != '"') {
@@ -166,7 +173,7 @@ public class Lexer {
     }
 
     public int is_operator(char c) {
-        if (c == '<' || c == '>' || c == '=' || c == '+' || c == '-' || c == '*' || c == '/' || c == '!' || c == ':' || c == ';' || c == '%' || c == '(' || c == ')' || c == '[' || c == ']' || c == ',') {
+        if (c == '<' || c == '>' || c == '=' || c == '+' || c == '-' || c == '*' || c == '/' || c == '!' || c == ':' || c == ';' || c == '%' || c == '(' || c == ')' || c == '[' || c == ']' || c == ',' || c == '}' || c == '{') {
             return 1;
         } else {
             return 0;
