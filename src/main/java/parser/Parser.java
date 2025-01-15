@@ -16,7 +16,7 @@ public class Parser {
     public int ligne;
 
     public Parser(String test_program) {
-        //Initialisations
+        // Initialisations
         this.lexer = new Lexer();
         lexer.read_program(test_program);
         Table t = new Table();

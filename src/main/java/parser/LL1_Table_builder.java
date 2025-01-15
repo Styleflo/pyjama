@@ -258,6 +258,7 @@ public class LL1_Table_builder {
                 for (int k = 0; k < occurences.size(); k++) {
                     if (!symboles_directeurs.get(occurences.get(k)).contains(terminal)) {
                         is_always_there = false;
+                        break;
                     }
                 }
                 if (is_always_there && occurences.size() != 1) {
