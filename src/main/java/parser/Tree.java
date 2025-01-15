@@ -46,7 +46,9 @@ public class Tree {
     }
 
     public void elagate() {
-        if (children.isEmpty()) { return; }
+        if (children.isEmpty()) {
+            return;
+        }
 
         for (int i = 0; i < getChildren().size(); i++) {
             Tree child = getChildren().get(i);
