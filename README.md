@@ -5,7 +5,7 @@
 
     1. Replace [Project Name] with your compiler's name.
     1. Fill in placeholders like [language], [tool version], and other details specific to your project.
-    1. You can expand on the sections, such as providing detailed usage instructions or more examples.
+    1. You can expand on the sections, such AS providing detailed usage instructions or more examples.
 
     Feel free to modify this based on your project's requirements!
 

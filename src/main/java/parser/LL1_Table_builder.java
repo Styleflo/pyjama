@@ -339,7 +339,7 @@ public class LL1_Table_builder {
     public int get_r_indice(String r) {
         int indice = 1;
         for (int i = 1; i < this.tableLL1.size(); i++) {
-            if (r.equals(this.tableLL1.get(i).get(0))) {
+            if (r.equals(this.tableLL1.get(i).getFirst())) {
                 indice = i;
             }
         }

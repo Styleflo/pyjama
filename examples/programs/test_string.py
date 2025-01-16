@@ -6,3 +6,4 @@ def fact(n,k): # tests a completer plus tard
     else :
         return 0
 
+fact(1, 2)
