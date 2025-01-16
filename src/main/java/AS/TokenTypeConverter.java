@@ -1,7 +1,5 @@
 package AS;
 
-import com.sun.javafx.css.parser.Token;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,7 +28,31 @@ public class TokenTypeConverter {
         symbolMap.put("=", TokenType.EQUAL);
     }
 
-    public static TokenType convert(String value) {
+    private static final Map<TokenType, String> tokenMap = new HashMap<>();
+
+    static {
+        tokenMap.put(TokenType.LEFT_PAREN, "(");
+        tokenMap.put(TokenType.RIGHT_PAREN, ")");
+        tokenMap.put(TokenType.LEFT_BRACE, "{");
+        tokenMap.put(TokenType.RIGHT_BRACE, "}");
+        tokenMap.put(TokenType.PLUS, "+");
+        tokenMap.put(TokenType.MINUS, "-");
+        tokenMap.put(TokenType.STAR, "*");
+        tokenMap.put(TokenType.DOUBLE_SLASH, "//");
+        tokenMap.put(TokenType.MOD, "%");
+        tokenMap.put(TokenType.BANG_EQUAL, "!=");
+        tokenMap.put(TokenType.EQUAL_EQUAL, "==");
+        tokenMap.put(TokenType.GREATER, ">");
+        tokenMap.put(TokenType.GREATER_EQUAL, ">=");
+        tokenMap.put(TokenType.LESS, "<");
+        tokenMap.put(TokenType.LESS_EQUAL, "<=");
+        tokenMap.put(TokenType.SEMICOLON, ";");
+        tokenMap.put(TokenType.COLON, ":");
+        tokenMap.put(TokenType.COMMA, ",");
+        tokenMap.put(TokenType.EQUAL, "=");
+    }
+
+    public static TokenType toToken(String value) {
         TokenType tokenType = symbolMap.get(value);
         if (tokenType != null) {
             return tokenType;
@@ -43,5 +65,15 @@ public class TokenTypeConverter {
 
         System.out.println(value);
         return null;
+    }
+
+    public static String toString(TokenType type) {
+        String res = tokenMap.get(type);
+
+        if (res == null) {
+            return type.toString();
+        } else {
+            return res;
+        }
     }
 }

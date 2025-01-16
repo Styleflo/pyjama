@@ -22,7 +22,7 @@ public class Parser {
         parser.Table t = new Table();
         this.Table = t.read_table();
         this.ligne = 0;
-        ASNode ax = new ASNode(Table.get(1).getFirst(), ligne, 0);
+        ASNode ax = new ASNode(Table.get(1).getFirst());
         this.tree = new AS(ax);
         this.error_log = new ArrayList<>();
         this.token_types = new ArrayList<>();
@@ -34,7 +34,6 @@ public class Parser {
         nodes.add(axiome);
 
         for (ASNode token : lexer.tokens) {
-            System.out.println(token.toString());
            if (token.tokenType.equals(TokenType.IDENTIFIER)) {
                 token_types.add("ident");
             } else if (token.tokenType.equals(TokenType.INTEGER)) {
@@ -42,7 +41,7 @@ public class Parser {
             } else if (token.tokenType.equals(TokenType.STRING)) {
                 token_types.add("string");
             } else {
-                token_types.add(token.getName());
+                token_types.add(TokenTypeConverter.toString(token.tokenType));
             }
         }
 
@@ -98,21 +97,26 @@ public class Parser {
                 }
             }
         } else {
-            this.error_log.add("Ligne : " + this.ligne + " syntax error");
-            this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.tokens.getFirst());
+            this.error_log.add("Ligne " + this.ligne + " : syntax error");
+            this.error_log.add("Erreur au niveau de " + this.lexer.tokens.getFirst().toStringWithPosition());
         }
     }
 
     private String getInstruction(AS node) {
+        String name = node.getRoot().getName();
+
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
-        while (!(node.getRoot().getName().equals(this.Table.get(ligne).getFirst())) && ligne < Table.size() - 1) {
+
+        while (!name.equals(this.Table.get(ligne).getFirst()) && ligne < Table.size() - 1) {
             ligne++;
         }
-        while (!(this.token_types.getFirst().equals(this.Table.getFirst().get(colonne))) && colonne < Table.getFirst().size() - 1) {
+
+        while (!this.token_types.getFirst().equals(this.Table.getFirst().get(colonne)) && colonne < Table.getFirst().size() - 1) {
             colonne++;
         }
-        if (colonne >= 39) {
+
+        if (colonne >= 38) {
             colonne = 1;
         }
         return this.Table.get(ligne).get(colonne + 1);

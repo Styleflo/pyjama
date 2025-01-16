@@ -115,7 +115,7 @@ public class Lexer {
         int pos = 0; // position au sein du mot
         StringBuilder token = new StringBuilder();
         if (tokens.tokens.contains(word)) {
-            this.tokens.add(new ASNode(TokenTypeConverter.convert(word), line_number, char_number));
+            this.tokens.add(new ASNode(TokenTypeConverter.toToken(word), line_number, char_number));
             pos += word.length();
         } else {
             if (is_operator(word.charAt(pos)) == 1) {
@@ -125,7 +125,7 @@ public class Lexer {
                     token.append(word.charAt(pos));
                     pos++;
                 }
-                this.tokens.add(new ASNode(TokenTypeConverter.convert(token.toString()), line_number, char_number));
+                this.tokens.add(new ASNode(TokenTypeConverter.toToken(token.toString()), line_number, char_number));
             } else if (word.charAt(pos) == '"') {
                 pos++;
                 while (pos < word.length() && word.charAt(pos) != '"') {
@@ -148,7 +148,7 @@ public class Lexer {
                     this.tokens.add(new ASNode(INTEGER, token.toString(), line_number, char_number));
                 } else {
                     if (tokens.tokens.contains(token.toString())) {
-                        this.tokens.add(new ASNode(TokenTypeConverter.convert(token.toString()), line_number, char_number));
+                        this.tokens.add(new ASNode(TokenTypeConverter.toToken(token.toString()), line_number, char_number));
                     } else {
                         this.tokens.add(new ASNode(IDENTIFIER, token.toString(), line_number, char_number));
                     }

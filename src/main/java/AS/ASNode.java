@@ -14,7 +14,7 @@ public class ASNode {
         nodeType = NON_TERMINAL;
         tokenType = TokenType.NON_TERMINAL;
         this.value = type;
-        this.line = line;
+        this.line = line + 1;
         this.column = column;
     }
 
@@ -26,7 +26,7 @@ public class ASNode {
         nodeType = TOKEN;
         tokenType = type;
         this.value = value;
-        this.line = line;
+        this.line = line + 1;
         this.column = column;
     }
 
@@ -35,10 +35,14 @@ public class ASNode {
     }
 
     public String toString() {
-        if (nodeType.equals(TOKEN)) {
-            return tokenType + " : " + value + " (" + line + ":" + column + ")";
-        } else {
+        if (nodeType.equals(NON_TERMINAL)) {
             return value;
+        } else {
+            if (tokenType.equals(TokenType.IDENTIFIER) || tokenType.equals(TokenType.STRING) || tokenType.equals(TokenType.INTEGER)) {
+                return tokenType + " : " + value;
+            } else {
+                return TokenTypeConverter.toString(tokenType);
+            }
         }
     }
 
@@ -50,11 +54,7 @@ public class ASNode {
         }
     }
 
-    public TokenType getTokenType() {
-        return tokenType;
-    }
-
-    public ASNodeType getNodeType() {
-        return nodeType;
+    public String toStringWithPosition() {
+        return toString() + " (" + line + ", " + column + ")";
     }
 }
