@@ -49,6 +49,10 @@ public class Tree {
         this.children.add(child);
     }
 
+    public void removeChild(Tree child) {
+        this.children.remove(child);
+    }
+
     public void elagate() {
         if (children.isEmpty()) {
             return;
@@ -72,8 +76,9 @@ public class Tree {
                 for (Tree grandchild : child.children) {
                     this.addChild(grandchild);
                 }
+                this.removeChild(child);
             }
-
+            child = getChildren().get(i);
             child.elagate();
         }
     }
