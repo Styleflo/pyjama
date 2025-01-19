@@ -3,7 +3,6 @@ package AS;
 import lexer.token_list;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,25 +28,19 @@ public class Lexer {
         error_log = new ArrayList<>();
     }
 
-    public ArrayList<ASNode> read_program(String file_name) {
-        try {
-            File test_program = new File(test_directory + file_name);
-            Scanner Reader = new Scanner(test_program);
-            while (Reader.hasNextLine()) {
-                String ligne = Reader.nextLine();
-                if (is_ASCII(ligne, line_number) == 1) {
-                    read_new_line(ligne);
-                    read_line(ligne);
-                    this.line_number++;
-                    this.char_number = 0;
-                }
+    public void read_program(String program_code) {
+        Scanner scanner = new Scanner(program_code);
+        while (scanner.hasNextLine()) {
+            String ligne = scanner.nextLine();
+            if (is_ASCII(ligne, line_number) == 1) {
+                read_new_line(ligne);
+                read_line(ligne);
+                this.line_number++;
+                this.char_number = 0;
             }
-            end_of_program();
-            Reader.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("programme non trouvé");
         }
-        return this.tokens;
+        scanner.close();
+        end_of_program();
     }
 
     public void read_new_line(String ligne) { // s'execute a chaque nouvelle ligne

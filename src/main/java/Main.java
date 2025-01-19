@@ -3,7 +3,7 @@ import parser.TreeVisualizer;
 
 public class Main {
     public static void main(String[] args) {
-        String program_path = "test_complet.py";
+        String program_path = "test_long.py";
         Parser parser = new Parser(program_path);
         parser.parsed_text.elagate();
         TreeVisualizer.print_mermaid_code(parser.parsed_text);

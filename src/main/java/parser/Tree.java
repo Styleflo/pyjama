@@ -49,7 +49,7 @@ public class Tree {
             }
 
             while (child.getChildren().size() == 1) {
-                child = child.getChildren().getFirst();
+                child = child.getChildren().get(0);
             }
 
             children.set(i, child);
@@ -69,7 +69,7 @@ public class Tree {
         }
 
         if (!children.isEmpty()) {
-            children.getLast().print(prefix + (isTail ? "    " : "│   "), true);
+            children.get(children.size() - 1).print(prefix + (isTail ? "    " : "│   "), true);
         }
     }
 }

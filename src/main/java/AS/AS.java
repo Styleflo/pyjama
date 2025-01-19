@@ -49,27 +49,11 @@ public class AS {
             }
 
             while (child.getChildren().size() == 1) {
-                child = child.getChildren().getFirst();
+                child = child.getChildren().get(0);
             }
 
             children.set(i, child);
             child.elagate();
-        }
-    }
-
-    public void print() {
-        print("", true);
-    }
-
-    private void print(String prefix, boolean isTail) {
-        System.out.println(prefix + (isTail ? "└── " : "├── ") + root);
-
-        for (int i = 0; i < children.size() - 1; i++) {
-            children.get(i).print(prefix + (isTail ? "    " : "│   "), false);
-        }
-
-        if (!children.isEmpty()) {
-            children.getLast().print(prefix + (isTail ? "    " : "│   "), true);
         }
     }
 }

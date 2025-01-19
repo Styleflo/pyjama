@@ -1,20 +1,17 @@
 package AS;
 
-import parser.Tree;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-
 public class ASVisualizer {
     private static final Random random = new Random();
 
-    public static void print_mermaid_code(AS tree) {
-        System.out.println("------ MERMAID CODE ------");
-        System.out.println("graph TD");
-        printMermaidCode(tree, "0");
-        System.out.println("--------------------------");
+    public static String generateMermaidCode(AS tree) {
+        StringBuilder mermaidCode = new StringBuilder();
+        mermaidCode.append("graph TD\n");
+        generateMermaidCode(tree, "0", mermaidCode);
+        return mermaidCode.toString();
     }
 
     private static String generateValidMermaidLink(String root, String root_id, String child, String child_id) {
@@ -70,14 +67,18 @@ public class ASVisualizer {
         return escapedString.toString();
     }
 
-    private static void printMermaidCode(AS tree, String root_id) {
+    private static void generateMermaidCode(AS tree, String root_id, StringBuilder mermaidCode) {
         if (!tree.getChildren().isEmpty()) {
             for (AS child : tree.getChildren()) {
-                String child_id = Integer.toHexString(random.nextInt());  // flemme de faire mieux
+                String child_id = Integer.toHexString(random.nextInt());
                 String name = generateValidMermaidLink(tree.getRoot().toString(), root_id, child.getRoot().toString(), child_id);
-                System.out.println(name);
-                printMermaidCode(child, child_id);
+                mermaidCode.append(name).append("\n");
+                generateMermaidCode(child, child_id, mermaidCode);
             }
         }
+    }
+
+    public static void printMermaidCode(AS tree) {
+        System.out.println(generateMermaidCode(tree));
     }
 }

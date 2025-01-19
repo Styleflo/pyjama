@@ -69,8 +69,8 @@ public class LL1_Table_builder {
     public void build_non_terminal_list() {
         non_terminal_list = new ArrayList();
         for (int line = 0; line < grammar_size; line++) {
-            if (!non_terminal_list.contains(grammar.get(line).getFirst())) {
-                non_terminal_list.add(grammar.get(line).getFirst());
+            if (!non_terminal_list.contains(grammar.get(line).get(0))) {
+                non_terminal_list.add(grammar.get(line).get(0));
             }
         }
     }
@@ -107,7 +107,7 @@ public class LL1_Table_builder {
     public Boolean is_nullable(String ex) {
         Boolean b = false;
         for (int line = 0; line < grammar_size; line++) {
-            if (grammar.get(line).getFirst().equals(ex)) {
+            if (grammar.get(line).get(0).equals(ex)) {
                 if (grammar.get(line).size() == 2) {
                     b = true;
                 }
@@ -149,7 +149,7 @@ public class LL1_Table_builder {
             premiers.add(non_terminal);
         }
         for (int line = 0; line < grammar_size; line++) {
-            if (this.grammar.get(line).getFirst().equals(non_terminal)) {
+            if (this.grammar.get(line).get(0).equals(non_terminal)) {
                 if (grammar.get(line).size() != 2) {
                     String ex = grammar.get(line).get(2);
                     //System.out.println("ex " +ex);
@@ -275,7 +275,7 @@ public class LL1_Table_builder {
     public ArrayList<Integer> nombre_occurences(String non_terminal) {
         ArrayList<Integer> occurences = new ArrayList();
         for (int line = 0; line < grammar_size; line++) {
-            if (this.grammar.get(line).getFirst().equals(non_terminal)) {
+            if (this.grammar.get(line).get(0).equals(non_terminal)) {
                 occurences.add(line);
             }
         }
@@ -339,7 +339,7 @@ public class LL1_Table_builder {
     public int get_r_indice(String r) {
         int indice = 1;
         for (int i = 1; i < this.tableLL1.size(); i++) {
-            if (r.equals(this.tableLL1.get(i).getFirst())) {
+            if (r.equals(this.tableLL1.get(i).get(0))) {
                 indice = i;
             }
         }
