@@ -89,8 +89,6 @@ public class Lexer {
         while (this.char_number < ligne.length() && ligne.charAt(this.char_number) != '#') { // on s'arrete a la fin de la ligne
             if (ligne.charAt(this.char_number) == '"') {
                 word = skip_to_end_string(ligne, word);
-                //System.out.println("word " +word);
-
             }
             if (this.char_number == ligne.length()) {
                 break;
@@ -102,7 +100,6 @@ public class Lexer {
                 word = "";
             }
             this.char_number++;
-
         }
         if (!word.isEmpty()) {
             read_word(word);
