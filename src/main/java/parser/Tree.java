@@ -57,8 +57,8 @@ public class Tree {
         if (children.isEmpty()) {
             return;
         }
-
-        for (int i = 0; i < getChildren().size(); i++) {
+        int nb_enfants = getChildren().size() ;
+        for (int i = 0; i < nb_enfants; i++) {
             Tree child = getChildren().get(i);
 
             if (child.getChildren().isEmpty()) {
@@ -77,8 +77,10 @@ public class Tree {
                     this.addChild(grandchild);
                 }
                 this.removeChild(child);
+                child = getChildren().get(i);
             }
-            child = getChildren().get(i);
+
+            nb_enfants = getChildren().size() ;
             child.elagate();
         }
     }
