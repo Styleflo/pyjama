@@ -231,9 +231,6 @@ public class Lexer {
                 this.char_number++;
             }
         } else {
-            System.out.println("mot defectueux ta mere la pute " + word);
-            System.out.println(line.length());
-            System.out.println(char_number);
             error_log.add("Lexical error, isolated \"");
         }
         return word;
