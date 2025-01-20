@@ -106,10 +106,11 @@ public class Lexer {
     }
 
     public void read_word(String word) {
-        //System.out.println("word " + word);
+        System.out.println("word " + word);
         token_list tokens = new token_list();
         int pos = 0; // position au sein du mot
         String token = "";
+        if(word.length()==0)return;
         if (tokens.tokens.contains(word)) {
             this.lexed_text.add(word);
             System.out.println("word"+ word);
@@ -122,7 +123,7 @@ public class Lexer {
                     token += word.charAt(pos);
                     pos++;
                 }
-                System.out.println("token"+ token);
+                //System.out.println("token"+ token); 
                 if(tokens.tokens.contains(token)) {
                     this.lexed_text.add(token);
                 }
