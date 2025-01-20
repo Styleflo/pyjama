@@ -2,31 +2,165 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>MiniPython AST</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniPython AST Visualizer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>
-        mermaid.initialize({startOnLoad: true});
-
-        function updateAST() {
-            const code = document.getElementById('code').value;
-            fetch('/api/parse', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({code: code})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    document.getElementById('ast').innerHTML = data.ast;
-                    mermaid.init(undefined, document.querySelectorAll('.mermaid'));
-                });
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    </script>
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .editor-container, .visualization-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .CodeMirror {
+            height: 500px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .visualization-container {
+            overflow: auto;
+            max-height: 500px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
 </head>
 <body>
-<h1>MiniPython AST</h1>
-<textarea cols="50" id="code" oninput="updateAST()" rows="10"></textarea>
-<div class="mermaid" id="ast"></div>
+<div class="container">
+    <header class="header">
+        <h1>AST MiniPython</h1>
+        <p class="subtitle">Visionneur en direct de l'AST</p>
+    </header>
+
+    <main class="content">
+        <div class="editor-container">
+            <h2 class="section-title">Code MiniPython</h2>
+            <textarea id="code"></textarea>
+        </div>
+
+        <div class="visualization-container">
+            <h2 class="section-title">Arbre</h2>
+            <div class="mermaid" id="data"></div>
+        </div>
+    </main>
+</div>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        securityLevel: 'loose',
+    });
+
+    const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
+        mode: 'python',
+        theme: 'dracula',
+        lineNumbers: true,
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: true,
+        autofocus: true
+    });
+
+    editor.on('change', debounce(updateAST, 500));
+
+    function updateAST() {
+        const code = editor.getValue();
+        fetch('/api/parse', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({code: code})
+        })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('data').innerHTML = data.data;
+                mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+            });
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+</script>
 </body>
 </html>

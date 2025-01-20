@@ -10,7 +10,8 @@ public class ASTResponse {
         if (!parserResult.isSuccess()) {
             this.data = "<div class=\"error\">" + parserResult.getError() + "</div>";
         } else {
-            this.data = "<div class=\"mermaid\">" + ASVisualizer.generateMermaidCode(parserResult.getAST()) + "</div>";
+            String mermaidCode = ASVisualizer.generateMermaidCode(parserResult.getAST());
+            this.data = "<div class=\"mermaid\">" + mermaidCode + "</div>";
         }
     }
 
