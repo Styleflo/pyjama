@@ -79,6 +79,8 @@ public class ASVisualizer {
     }
 
     public static void printMermaidCode(AS tree) {
+        System.out.println("----- MERMAID CODE -----");
         System.out.println(generateMermaidCode(tree));
+        System.out.println("------------------------");
     }
 }

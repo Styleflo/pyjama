@@ -7,6 +7,7 @@ import static AS.TokenType.*;
 
 public class TokenTypeConverter {
     private static final Map<String, TokenType> symbolMap = new HashMap<>();
+    private static final Map<TokenType, String> tokenMap = new HashMap<>();
 
     static {
         symbolMap.put("(", LEFT_PAREN);
@@ -29,8 +30,6 @@ public class TokenTypeConverter {
         symbolMap.put(",", COMMA);
         symbolMap.put("=", EQUAL);
     }
-
-    private static final Map<TokenType, String> tokenMap = new HashMap<>();
 
     static {
         tokenMap.put(LEFT_PAREN, "(");

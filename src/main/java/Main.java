@@ -1,14 +1,17 @@
 import parser.Parser;
 import parser.TreeVisualizer;
 
+import java.io.IOException;
+
 public class Main {
-    public static void main(String[] args) {
-        String program_path = "test_long.py";
-        Parser parser = new Parser(program_path);
+    public static void main(String[] args) throws IOException {
+//        String program_path = "examples/programs/test_complet.py";
+//        String program_code = new String(Files.readAllBytes(Paths.get(program_path)));
+//        AS.Parser parser = new AS.Parser(program_code);
+//        parser.tree.elagate();
+//        AS.ASVisualizer.printMermaidCode(parser.tree);
+        Parser parser = new Parser("test_complet.py");
         parser.parsed_text.elagate();
         TreeVisualizer.print_mermaid_code(parser.parsed_text);
-//        AS.Parser parser2 = new AS.Parser(program_path);
-//        parser2.tree.elagate();
-//        AS.ASVisualizer.print_mermaid_code(parser2.tree);
     }
 }

@@ -7,6 +7,7 @@ public class Tree {
     private String root;
     private List<Tree> children;
     private Tree parent;
+
     public Tree(String root, List<Tree> children) {
         this.root = root;
         this.children = children != null ? children : new ArrayList<>();
@@ -17,16 +18,16 @@ public class Tree {
         }
     }
 
+    public Tree(String root) {
+        this(root, null);
+    }
+
     public Tree getParent() {
         return parent;
     }
 
     public void setParent(Tree parent) {
         this.parent = parent;
-    }
-
-    public Tree(String root) {
-        this(root, null);
     }
 
     public String getRoot() {
@@ -57,7 +58,7 @@ public class Tree {
         if (children.isEmpty()) {
             return;
         }
-        int nb_enfants = getChildren().size() ;
+        int nb_enfants = getChildren().size();
         for (int i = 0; i < nb_enfants; i++) {
             Tree child = getChildren().get(i);
 
@@ -80,7 +81,7 @@ public class Tree {
                 child = getChildren().get(i);
             }
 
-            nb_enfants = getChildren().size() ;
+            nb_enfants = getChildren().size();
             child.elagate();
         }
     }

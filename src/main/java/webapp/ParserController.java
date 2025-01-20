@@ -20,4 +20,3 @@ public class ParserController {
         return new ASTResponse(result);
     }
 }
-

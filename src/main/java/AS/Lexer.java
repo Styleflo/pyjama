@@ -2,7 +2,6 @@ package AS;
 
 import lexer.token_list;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +11,21 @@ import static AS.TokenType.*;
 
 
 public class Lexer {
+    private static final Map<String, TokenType> symbolMap = new HashMap<>();
+
+    static {
+        symbolMap.put("(", TokenType.LEFT_PAREN);
+        symbolMap.put(")", TokenType.RIGHT_PAREN);
+        symbolMap.put("{", TokenType.LEFT_BRACE);
+        symbolMap.put("}", TokenType.RIGHT_BRACE);
+        symbolMap.put("+", TokenType.PLUS);
+        symbolMap.put("-", TokenType.MINUS);
+        symbolMap.put("*", TokenType.STAR);
+        symbolMap.put("//", TokenType.DOUBLE_SLASH);
+        symbolMap.put("%", TokenType.MOD);
+        // Add other symbols as needed
+    }
+
     public String test_directory;
     public ArrayList<ASNode> tokens;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
@@ -26,6 +40,19 @@ public class Lexer {
         line_number = 0;
         n = 0;
         error_log = new ArrayList<>();
+    }
+
+    public static TokenType convertToTokenType(String value) {
+        TokenType tokenType = symbolMap.get(value);
+        if (tokenType != null) {
+            return tokenType;
+        }
+        for (TokenType type : TokenType.values()) {
+            if (type.name().equalsIgnoreCase(value)) {
+                return type;
+            }
+        }
+        return null; // or throw an exception if preferred
     }
 
     public void read_program(String program_code) {
@@ -100,7 +127,10 @@ public class Lexer {
     }
 
     public void read_word(String word) {
-        //System.out.println("word " + word);
+        if (word.isEmpty()) {
+            return;
+        }
+
         token_list tokens = new token_list();
         int pos = 0; // position au sein du mot
         StringBuilder token = new StringBuilder();
@@ -225,33 +255,5 @@ public class Lexer {
             error_log.add("Lexical error, isolated \"");
         }
         return word;
-    }
-
-    private static final Map<String, TokenType> symbolMap = new HashMap<>();
-
-    static {
-        symbolMap.put("(", TokenType.LEFT_PAREN);
-        symbolMap.put(")", TokenType.RIGHT_PAREN);
-        symbolMap.put("{", TokenType.LEFT_BRACE);
-        symbolMap.put("}", TokenType.RIGHT_BRACE);
-        symbolMap.put("+", TokenType.PLUS);
-        symbolMap.put("-", TokenType.MINUS);
-        symbolMap.put("*", TokenType.STAR);
-        symbolMap.put("//", TokenType.DOUBLE_SLASH);
-        symbolMap.put("%", TokenType.MOD);
-        // Add other symbols as needed
-    }
-
-    public static TokenType convertToTokenType(String value) {
-        TokenType tokenType = symbolMap.get(value);
-        if (tokenType != null) {
-            return tokenType;
-        }
-        for (TokenType type : TokenType.values()) {
-            if (type.name().equalsIgnoreCase(value)) {
-                return type;
-            }
-        }
-        return null; // or throw an exception if preferred
     }
 }

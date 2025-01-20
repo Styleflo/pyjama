@@ -1,8 +1,8 @@
 package webapp;
 
+import AS.Parser;
 import AS.ParserResult;
 import org.springframework.stereotype.Service;
-import AS.Parser;
 
 @Service
 public class ParserService {

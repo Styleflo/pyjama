@@ -35,7 +35,7 @@ public class Parser {
         nodes.add(axiome);
 
         for (ASNode token : lexer.tokens) {
-           if (token.tokenType.equals(TokenType.IDENTIFIER)) {
+            if (token.tokenType.equals(TokenType.IDENTIFIER)) {
                 token_types.add("ident");
             } else if (token.tokenType.equals(TokenType.INTEGER)) {
                 token_types.add("integer");
@@ -46,10 +46,9 @@ public class Parser {
             }
         }
 
-        //Fin initialisations
+        // Fin initialisations
         this.token_types.add("fin");
         this.lexer.tokens.add(new ASNode("fin"));
-
 
         if (this.lexer.error_log.isEmpty()) {
             tree = new AS(new ASNode("File"));
@@ -63,7 +62,6 @@ public class Parser {
         } else {
             result = new ParserResult(lexer.error_log.toString());
         }
-
     }
 
     public void prod(AS node) {

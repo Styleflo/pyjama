@@ -110,10 +110,10 @@ public class Lexer {
         token_list tokens = new token_list();
         int pos = 0; // position au sein du mot
         String token = "";
-        if(word.length()==0)return;
+        if (word.length() == 0) return;
         if (tokens.tokens.contains(word)) {
             this.lexed_text.add(word);
-            System.out.println("word"+ word);
+            System.out.println("word" + word);
             pos += word.length();
         } else {
             if (is_operator(word.charAt(pos)) == 1) {
@@ -124,10 +124,9 @@ public class Lexer {
                     pos++;
                 }
                 //System.out.println("token"+ token); 
-                if(tokens.tokens.contains(token)) {
+                if (tokens.tokens.contains(token)) {
                     this.lexed_text.add(token);
-                }
-                else{
+                } else {
                     this.lexed_text.add("<ident , " + token + ">");
                 }
             } else if (word.charAt(pos) == '"') {
