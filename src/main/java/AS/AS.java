@@ -1,7 +1,6 @@
 package AS;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 public class AS {
@@ -37,16 +36,18 @@ public class AS {
         this.children.add(child);
     }
 
-    private ArrayList<AS> getAllChildren() {
+    private ArrayList<AS> getAllChildrenAndSelf() {
+        ArrayList<AS> res = new ArrayList<>();
+        res.add(this);
+
         if (children.isEmpty()) {
-            return new ArrayList<>();
+            return res;
         } else {
-            ArrayList<AS> allChildren = new ArrayList<>();
             for (AS child : children) {
-                allChildren.add(child);
-                allChildren.addAll(child.getAllChildren());
+                res.add(child);
+                res.addAll(child.getAllChildrenAndSelf());
             }
-            return allChildren;
+            return res;
         }
     }
 
@@ -56,21 +57,26 @@ public class AS {
         }
 
         // Suppression des sous-arbres avec des feuilles non-terminales
-        getChildren().removeIf(child -> child.getAllChildren().stream().allMatch(c -> c.getRoot().isNonTerminal()));
+        getChildren().removeIf(child -> child.getAllChildrenAndSelf().stream().allMatch(c -> c.getRoot().isNonTerminal()));
 
         // Suppression des relations unaires
+//        for (int i = 0; i < getChildren().size(); i++) {
+//            AS child = getChildren().get(i);
+//
+//            if (child.getChildren().isEmpty()) {
+//                continue;
+//            }
+//
+//            while (child.getChildren().size() == 1) {
+//                child = child.getChildren().getFirst();
+//            }
+//
+//            children.set(i, child);
+//            child.elagate();
+//        }
+
         for (int i = 0; i < getChildren().size(); i++) {
             AS child = getChildren().get(i);
-
-            if (child.getChildren().isEmpty()) {
-                continue;
-            }
-
-            while (child.getChildren().size() == 1) {
-                child = child.getChildren().getFirst();
-            }
-
-            children.set(i, child);
             child.elagate();
         }
     }
