@@ -54,7 +54,17 @@ public class ASNode {
         }
     }
 
+    public String getValue() { return value; }
+
     public String toStringWithPosition() {
         return this + " (" + line + ", " + column + ")";
+    }
+
+    public boolean isTerminal() {
+        return nodeType.equals(TOKEN);
+    }
+
+    public boolean isNonTerminal() {
+        return nodeType.equals(NON_TERMINAL);
     }
 }

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 public class Parser {
     public final Lexer lexer; // importation du lexer
-    public final ArrayList<String> token_types; // voir ligne 43
+    public final ArrayList<TokenType> token_types; // voir ligne 43
     public final ArrayList<ArrayList<String>> tableLL1; //importation de la table ll(1)
     public final ParserResult result; // resultat du parser
     public final ArrayList<String> error_log;
@@ -35,19 +35,11 @@ public class Parser {
         nodes.add(axiome);
 
         for (ASNode token : lexer.tokens) {
-            if (token.tokenType.equals(TokenType.IDENTIFIER)) {
-                token_types.add("ident");
-            } else if (token.tokenType.equals(TokenType.INTEGER)) {
-                token_types.add("integer");
-            } else if (token.tokenType.equals(TokenType.STRING)) {
-                token_types.add("string");
-            } else {
-                token_types.add(TokenTypeConverter.toString(token.tokenType));
-            }
+            token_types.add(token.tokenType);
         }
 
         // Fin initialisations
-        this.token_types.add("fin");
+        this.token_types.add(TokenType.EOF);
         this.lexer.tokens.add(new ASNode("fin"));
 
         if (this.lexer.error_log.isEmpty()) {
@@ -67,18 +59,15 @@ public class Parser {
     public void prod(AS node) {
         String instruction = getInstruction(node);
         String[] words = instruction.split(" ");
-//        System.out.println("instruction :" + instruction);
         if ((instruction.length() > 1)) {
             if (!words[2].equals("^")) {
-                for (int i = 2; i < words.length; i++) {// on ajoute tout les fils a l'arbre
+                for (int i = 2; i < words.length; i++) {
+                    // on ajoute tous les fils à l'arbre
                     AS child;
-                    // System.out.println("mot " + words[i]);
-                    if (this.terminal_list.contains(words[i])) {//System.out.println("Lecture de " + this.lexer.tokens.get(0));//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
-                        if (this.lexer.tokens.getFirst().equals(this.token_types.getFirst())) {
-                            child = new AS(new ASNode(words[i], ligne, 0));
-                        } else {
-                            child = new AS(new ASNode(lexer.tokens.getFirst().toString(), ligne, 0));
-                        }
+                    if (this.terminal_list.contains(words[i])) {
+                        // si on a lu un mot de la phrase a lire on actualise la liste de la phrase a lire
+                        ASNode first = this.lexer.tokens.getFirst();
+                        child = new AS(first);
                         if (words[i].equals("newline")) {
                             this.ligne++;
                         }
@@ -86,7 +75,6 @@ public class Parser {
                         this.token_types.removeFirst();
                         node.addChild(child);
                     } else if (this.non_terminal_list.contains(words[i])) {
-                        //System.out.println("added node " + words[i]);
                         child = new AS(new ASNode(words[i], ligne, 0));
                         prod(child);
                         node.addChild(child);
@@ -96,8 +84,9 @@ public class Parser {
                 }
             }
         } else {
+            ASNode first = this.lexer.tokens.getFirst();
             this.error_log.add("Ligne " + this.ligne + " : syntax error");
-            this.error_log.add("Erreur au niveau de " + this.lexer.tokens.getFirst().toStringWithPosition());
+            this.error_log.add("Erreur au niveau de " + first.toStringWithPosition());
         }
     }
 
@@ -107,29 +96,20 @@ public class Parser {
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
 
-        while (!name.equals(this.tableLL1.get(ligne).getFirst()) && ligne < tableLL1.size() - 1) {
+        while (!name.equals(tableLL1.get(ligne).getFirst()) && ligne < tableLL1.size() - 1) {
             ligne++;
         }
 
-        while (!this.token_types.getFirst().equals(this.tableLL1.getFirst().get(colonne)) && colonne < tableLL1.getFirst().size() - 1) {
+        while (!TokenTypeConverter.toString(token_types.getFirst()).equals(tableLL1.getFirst().get(colonne))
+                && colonne < tableLL1.getFirst().size() - 1) {
             colonne++;
         }
 
         if (colonne >= 38) {
             colonne = 1;
         }
-        return this.tableLL1.get(ligne).get(colonne + 1);
-    }
 
-    public int is_node(String node) {
-        int a = 0;
-        for (int i = 1; i < this.tableLL1.size() - 1; i++) {
-            if (this.tableLL1.get(i).getFirst().equals(node)) {
-                a = 1;
-                break;
-            }
-        }
-        return a;
+        return tableLL1.get(ligne).get(colonne + 1);
     }
 
     public void build_non_terminal_list() {

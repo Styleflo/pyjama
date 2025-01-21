@@ -29,6 +29,7 @@ public class TokenTypeConverter {
         symbolMap.put(":", COLON);
         symbolMap.put(",", COMMA);
         symbolMap.put("=", EQUAL);
+        symbolMap.put("ident", IDENTIFIER);
     }
 
     static {
@@ -55,6 +56,7 @@ public class TokenTypeConverter {
         tokenMap.put(TRUE, "TRUE");
         tokenMap.put(FALSE, "FALSE");
         tokenMap.put(NONE, "None");
+        tokenMap.put(IDENTIFIER, "ident");
     }
 
     public static TokenType toToken(String value) {
@@ -68,7 +70,7 @@ public class TokenTypeConverter {
             }
         }
 
-        System.out.println(value);
+        System.out.println("Unable to convert : " + value);
         return null;
     }
 

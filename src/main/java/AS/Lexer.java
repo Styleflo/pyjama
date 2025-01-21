@@ -3,29 +3,12 @@ package AS;
 import lexer.token_list;
 
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Scanner;
 
 import static AS.TokenType.*;
 
 
 public class Lexer {
-    private static final Map<String, TokenType> symbolMap = new HashMap<>();
-
-    static {
-        symbolMap.put("(", TokenType.LEFT_PAREN);
-        symbolMap.put(")", TokenType.RIGHT_PAREN);
-        symbolMap.put("{", TokenType.LEFT_BRACE);
-        symbolMap.put("}", TokenType.RIGHT_BRACE);
-        symbolMap.put("+", TokenType.PLUS);
-        symbolMap.put("-", TokenType.MINUS);
-        symbolMap.put("*", TokenType.STAR);
-        symbolMap.put("//", TokenType.DOUBLE_SLASH);
-        symbolMap.put("%", TokenType.MOD);
-        // Add other symbols as needed
-    }
-
     public String test_directory;
     public ArrayList<ASNode> tokens;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
@@ -40,19 +23,6 @@ public class Lexer {
         line_number = 0;
         n = 0;
         error_log = new ArrayList<>();
-    }
-
-    public static TokenType convertToTokenType(String value) {
-        TokenType tokenType = symbolMap.get(value);
-        if (tokenType != null) {
-            return tokenType;
-        }
-        for (TokenType type : TokenType.values()) {
-            if (type.name().equalsIgnoreCase(value)) {
-                return type;
-            }
-        }
-        return null; // or throw an exception if preferred
     }
 
     public void read_program(String program_code) {
@@ -71,8 +41,7 @@ public class Lexer {
     }
 
     public void read_new_line(String ligne) { // s'execute a chaque nouvelle ligne
-        if (!ligne.isEmpty()) {// si la ligne est vide, on la passe
-            //System.out.println("ligne "+ligne);
+        if (!ligne.trim().isEmpty()) {// si la ligne est vide, on la passe
             int spaces = 0; // nombre d'espaces
             this.tokens.add(new ASNode(NEWLINE, line_number, char_number));
             while (Character.isWhitespace(ligne.charAt(char_number))) {
@@ -218,9 +187,7 @@ public class Lexer {
     }
 
     public String skip_to_end_string(String line, String word) {
-
         word += line.charAt(this.char_number);
-        System.out.println(word);
         this.char_number++;
         StringBuilder wordBuilder = new StringBuilder(word);
         while (this.char_number < line.length() - 1 && line.charAt(this.char_number) != '"') {

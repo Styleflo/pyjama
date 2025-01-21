@@ -1,6 +1,7 @@
 package AS;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class AS {
@@ -36,11 +37,28 @@ public class AS {
         this.children.add(child);
     }
 
+    private ArrayList<AS> getAllChildren() {
+        if (children.isEmpty()) {
+            return new ArrayList<>();
+        } else {
+            ArrayList<AS> allChildren = new ArrayList<>();
+            for (AS child : children) {
+                allChildren.add(child);
+                allChildren.addAll(child.getAllChildren());
+            }
+            return allChildren;
+        }
+    }
+
     public void elagate() {
         if (children.isEmpty()) {
             return;
         }
 
+        // Suppression des sous-arbres avec des feuilles non-terminales
+        getChildren().removeIf(child -> child.getAllChildren().stream().allMatch(c -> c.getRoot().isNonTerminal()));
+
+        // Suppression des relations unaires
         for (int i = 0; i < getChildren().size(); i++) {
             AS child = getChildren().get(i);
 
