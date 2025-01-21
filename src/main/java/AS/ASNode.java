@@ -65,7 +65,6 @@ public class ASNode {
     }
 
     public boolean isNonTerminal() {
-        System.out.println(this + " " + nodeType);
         return nodeType.equals(NON_TERMINAL);
     }
 }

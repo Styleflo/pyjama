@@ -60,21 +60,21 @@ public class AS {
         getChildren().removeIf(child -> child.getAllChildrenAndSelf().stream().allMatch(c -> c.getRoot().isNonTerminal()));
 
         // Suppression des relations unaires
-//        for (int i = 0; i < getChildren().size(); i++) {
-//            AS child = getChildren().get(i);
-//
-//            if (child.getChildren().isEmpty()) {
-//                continue;
-//            }
-//
-//            while (child.getChildren().size() == 1) {
-//                child = child.getChildren().getFirst();
-//            }
-//
-//            children.set(i, child);
-//            child.elagate();
-//        }
+        for (int i = 0; i < getChildren().size(); i++) {
+            AS child = getChildren().get(i);
 
+            if (child.getChildren().isEmpty()) {
+                continue;
+            }
+
+            while (child.getChildren().size() == 1) {
+                child = child.getChildren().getFirst();
+            }
+
+            children.set(i, child);
+        }
+
+        // Elagage des fils
         for (int i = 0; i < getChildren().size(); i++) {
             AS child = getChildren().get(i);
             child.elagate();
