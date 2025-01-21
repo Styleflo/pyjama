@@ -5,12 +5,12 @@ import lexer.Lexer;
 import java.util.ArrayList;
 
 public class Parser {
-    public Lexer lexer; // importation du lexer
-    public ArrayList<String> token_types; // voir ligne 43
-    public ArrayList<ArrayList<String>> Table; //importation de la table ll(1)
+    public final Lexer lexer; // importation du lexer
+    public final ArrayList<String> token_types; // voir ligne 43
+    public final ArrayList<ArrayList<String>> Table; //importation de la table ll(1)
+    public final ArrayList<String> error_log;
+    public final ArrayList<Tree> nodes; // noeuds a traiter, parcours en profondeur donc FIFO  je crois ???
     public Tree parsed_text; // arbre de retour
-    public ArrayList<String> error_log;
-    public ArrayList<Tree> nodes; // noeuds a traiter, parcours en profondeur donc FIFO  je crois ???
     public ArrayList<String> non_terminal_list; //liste des non terminaux
     public ArrayList<String> terminal_list; // liste des terminaux
     public int ligne;
@@ -21,14 +21,14 @@ public class Parser {
         lexer.read_program(test_program);
         Table t = new Table();
         this.Table = t.read_table();
-        this.parsed_text = new Tree(Table.get(1).get(0));
+        this.parsed_text = new Tree(Table.get(1).getFirst());
         this.error_log = new ArrayList<>();
         this.token_types = new ArrayList<>();
         build_non_terminal_list();
         build_terminal_list();
         this.ligne = 0;
 
-        Tree axiome = new Tree(Table.get(1).get(0)); // on va chercher l'axiome
+        Tree axiome = new Tree(Table.get(1).getFirst()); // on va chercher l'axiome
         this.nodes = new ArrayList<>();
         nodes.add(axiome);
 
@@ -66,14 +66,12 @@ public class Parser {
     }
 
     public void prod(Tree node) {
-//        System.out.println("node " + node.getRoot());
-//        System.out.println("a lire " + this.token_types.get(0));
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
-        while (!(node.getRoot().equals(this.Table.get(ligne).get(0))) && ligne < Table.size() - 1) {
+        while (!(node.getRoot().equals(this.Table.get(ligne).getFirst())) && ligne < Table.size() - 1) {
             ligne++;
         }
-        while (!(this.token_types.get(0).equals(this.Table.get(0).get(colonne))) && colonne < Table.get(0).size() - 1) {
+        while (!(this.token_types.getFirst().equals(this.Table.getFirst().get(colonne))) && colonne < Table.getFirst().size() - 1) {
             colonne++;
         }
         if (colonne >= 39) {
@@ -88,16 +86,16 @@ public class Parser {
                     Tree child;
                     // System.out.println("mot " + words[i]);
                     if (this.terminal_list.contains(words[i])) {//System.out.println("Lecture de " + this.lexer.lexed_text.get(0));//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
-                        if (this.lexer.lexed_text.get(0).equals(this.token_types.get(0))) {
+                        if (this.lexer.lexed_text.getFirst().equals(this.token_types.getFirst())) {
                             child = new Tree(words[i]);
                         } else {
-                            child = new Tree(lexer.lexed_text.get(0));
+                            child = new Tree(lexer.lexed_text.getFirst());
                         }
                         if (words[i].equals("newline")) {
                             this.ligne++;
                         }
-                        this.lexer.lexed_text.remove(0);
-                        this.token_types.remove(0);
+                        this.lexer.lexed_text.removeFirst();
+                        this.token_types.removeFirst();
                         node.addChild(child);
                     } else if (this.non_terminal_list.contains(words[i])) {
                         //System.out.println("added node " + words[i]);
@@ -111,15 +109,16 @@ public class Parser {
             }
         } else {
             this.error_log.add("Ligne : " + this.ligne + " syntax error");
-            this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.lexed_text.get(0));
+            this.error_log.add("Détails sur l'erreur au niveau de : " + this.lexer.lexed_text.getFirst());
         }
     }
 
     public int is_node(String node) {
         int a = 0;
         for (int i = 1; i < this.Table.size() - 1; i++) {
-            if (this.Table.get(i).get(0).equals(node)) {
+            if (this.Table.get(i).getFirst().equals(node)) {
                 a = 1;
+                break;
             }
         }
         return a;
@@ -129,7 +128,7 @@ public class Parser {
         ArrayList<String> non_terminal_list = new ArrayList<>();
         int i = 1;
         while (i < Table.size()) {
-            non_terminal_list.add(Table.get(i).get(0));
+            non_terminal_list.add(Table.get(i).getFirst());
             i++;
         }
         this.non_terminal_list = non_terminal_list;
@@ -138,8 +137,8 @@ public class Parser {
     public void build_terminal_list() {
         ArrayList<String> terminal_list = new ArrayList<>();
         int i = 0;
-        while (i < Table.get(0).size()) {
-            terminal_list.add(Table.get(0).get(i));
+        while (i < Table.getFirst().size()) {
+            terminal_list.add(Table.getFirst().get(i));
             i++;
         }
         this.terminal_list = terminal_list;

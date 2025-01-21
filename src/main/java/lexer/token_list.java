@@ -7,7 +7,7 @@ import java.util.Scanner;
 
 
 public class token_list {
-    public ArrayList<String> tokens;
+    public final ArrayList<String> tokens;
 
     public token_list() {
         tokens = new ArrayList<>();

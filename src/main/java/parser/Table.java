@@ -6,15 +6,15 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Table {
-    public String table_directory;
-    public ArrayList<ArrayList<String>> table;
-    public ArrayList<String> line;
-    public ArrayList<String> error_log;
+    public final String table_directory;
+    public final ArrayList<ArrayList<String>> table;
+    public final ArrayList<String> line;
+    public final ArrayList<String> error_log;
 
     public Table() {
         table_directory = "src/main/java/parser/Table_LL1.tsv";
-        table = new ArrayList<ArrayList<String>>();
-        line = new ArrayList<String>();
+        table = new ArrayList<>();
+        line = new ArrayList<>();
         error_log = new ArrayList<>();
     }
 
@@ -35,7 +35,7 @@ public class Table {
     }
 
     private ArrayList<String> getReadLine(String line) {
-        ArrayList<String> elements = new ArrayList<String>();
+        ArrayList<String> elements = new ArrayList<>();
         try (Scanner lineReader = new Scanner(line)) {
             lineReader.useDelimiter("\t"); //utilise les tabulation en séparateur
             while (lineReader.hasNext()) {
@@ -47,13 +47,13 @@ public class Table {
     }
 
     public void display_table(ArrayList<ArrayList<String>> table) {
-        if (this.error_log.size() == 0) {
-            for (int i = 0; i < table.size(); i++) {
-                System.out.println(table.get(i));
+        if (this.error_log.isEmpty()) {
+            for (ArrayList<String> strings : table) {
+                System.out.println(strings);
             }
         } else {
-            for (int i = 0; i < error_log.size(); i++) {
-                System.out.println(error_log.get(i));
+            for (String s : error_log) {
+                System.out.println(s);
             }
         }
     }

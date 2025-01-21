@@ -55,6 +55,6 @@ public class ASNode {
     }
 
     public String toStringWithPosition() {
-        return toString() + " (" + line + ", " + column + ")";
+        return this + " (" + line + ", " + column + ")";
     }
 }

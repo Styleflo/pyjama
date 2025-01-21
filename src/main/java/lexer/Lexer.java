@@ -7,12 +7,12 @@ import java.util.Scanner;
 
 
 public class Lexer {
-    public String test_directory;
-    public ArrayList<String> lexed_text;
+    public final String test_directory;
+    public final ArrayList<String> lexed_text;
+    public final ArrayList<String> error_log;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
-    public ArrayList<String> error_log;
 
     public Lexer() {
         test_directory = "examples/programs/";
@@ -23,7 +23,7 @@ public class Lexer {
         error_log = new ArrayList<>();
     }
 
-    public ArrayList<String> read_program(String file_name) {
+    public void read_program(String file_name) {
         token_list tokens = new token_list();
         try {
             File test_program = new File(test_directory + file_name);
@@ -42,7 +42,6 @@ public class Lexer {
         } catch (FileNotFoundException e) {
             System.out.println("programme non trouvé");
         }
-        return lexed_text;
     }
 
     public void read_new_line(String ligne) { // s'execute a chaque nouvelle ligne
@@ -110,7 +109,7 @@ public class Lexer {
         token_list tokens = new token_list();
         int pos = 0; // position au sein du mot
         String token = "";
-        if (word.length() == 0) return;
+        if (word.isEmpty()) return;
         if (tokens.tokens.contains(word)) {
             this.lexed_text.add(word);
             System.out.println("word" + word);
@@ -131,30 +130,31 @@ public class Lexer {
                 }
             } else if (word.charAt(pos) == '"') {
                 pos++;
+                StringBuilder tokenBuilder = new StringBuilder();
                 while (pos < word.length() && word.charAt(pos) != '"') {
                     if (word.charAt(pos) == '\\') {
                         if (pos < word.length() - 1 && word.charAt(pos + 1) == '"') {
 
                             //token += word.charAt(pos);
                             pos++;
-                            token += word.charAt(pos);
-                            pos++;
-                        } else {
-                            token += word.charAt(pos);
-                            pos++;
                         }
+                        tokenBuilder.append(word.charAt(pos));
+                        pos++;
                     } else {
-                        token += word.charAt(pos);
+                        tokenBuilder.append(word.charAt(pos));
                         pos++;
                     }
                 }
+                token = tokenBuilder.toString();
                 pos++;
                 this.lexed_text.add("<string , " + token + ">");
             } else {
+                StringBuilder tokenBuilder = new StringBuilder();
                 while (pos < word.length() && (Character.isLetter(word.charAt(pos)) || Character.isDigit(word.charAt(pos)) || word.charAt(pos) == '_' || Character.isWhitespace(word.charAt(pos)))) {
-                    token += word.charAt(pos);
+                    tokenBuilder.append(word.charAt(pos));
                     pos++;
                 }
+                token = tokenBuilder.toString();
                 if (token.matches("\\d+")) {
                     this.lexed_text.add("<integer , " + token + ">");
                 } else {
@@ -181,13 +181,13 @@ public class Lexer {
     }
 
     public void display_lexed_test(ArrayList<String> lexed_text) {
-        if (this.error_log.size() == 0) {
-            for (int i = 0; i < lexed_text.size(); i++) {
-                System.out.println(lexed_text.get(i));
+        if (this.error_log.isEmpty()) {
+            for (String s : lexed_text) {
+                System.out.println(s);
             }
         } else {
-            for (int i = 0; i < error_log.size(); i++) {
-                System.out.println(error_log.get(i));
+            for (String s : error_log) {
+                System.out.println(s);
             }
         }
     }
@@ -213,22 +213,21 @@ public class Lexer {
         word += line.charAt(this.char_number);
         System.out.println(word);
         this.char_number++;
+        StringBuilder wordBuilder = new StringBuilder(word);
         while (this.char_number < line.length() - 1 && line.charAt(this.char_number) != '"') {
             if (line.charAt(this.char_number) == '\\') {
                 if (line.charAt(this.char_number + 1) == '"') {
-                    word += line.charAt(this.char_number);
-                    this.char_number++;
-                    word += line.charAt(this.char_number);
-                    this.char_number++;
-                } else {
-                    word += line.charAt(this.char_number);
+                    wordBuilder.append(line.charAt(this.char_number));
                     this.char_number++;
                 }
+                wordBuilder.append(line.charAt(this.char_number));
+                this.char_number++;
             } else {
-                word += line.charAt(this.char_number);
+                wordBuilder.append(line.charAt(this.char_number));
                 this.char_number++;
             }
         }
+        word = wordBuilder.toString();
         if (word.length() != 1) {
             word += line.charAt(this.char_number);
             this.char_number++;

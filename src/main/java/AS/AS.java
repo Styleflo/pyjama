@@ -49,7 +49,7 @@ public class AS {
             }
 
             while (child.getChildren().size() == 1) {
-                child = child.getChildren().get(0);
+                child = child.getChildren().getFirst();
             }
 
             children.set(i, child);

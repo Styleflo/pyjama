@@ -228,12 +228,9 @@ public class Lexer {
                 if (line.charAt(this.char_number + 1) == '"') {
                     wordBuilder.append(line.charAt(this.char_number));
                     this.char_number++;
-                    wordBuilder.append(line.charAt(this.char_number));
-                    this.char_number++;
-                } else {
-                    wordBuilder.append(line.charAt(this.char_number));
-                    this.char_number++;
                 }
+                wordBuilder.append(line.charAt(this.char_number));
+                this.char_number++;
             } else {
                 wordBuilder.append(line.charAt(this.char_number));
                 this.char_number++;
