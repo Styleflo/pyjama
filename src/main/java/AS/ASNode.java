@@ -53,7 +53,7 @@ public class ASNode {
             return value;
         }
     }
-
+    public TokenType getTokenType() { return this.tokenType; }
     public String getValue() { return value; }
 
     public String toStringWithPosition() {

@@ -1,5 +1,7 @@
 package AS;
 
+import parser.Tree;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,7 +37,7 @@ public class AS {
     public void addChild(AS child) {
         this.children.add(child);
     }
-
+    public void removeChild(AS child) { this.children.remove(child); }
     private ArrayList<AS> getAllChildrenAndSelf() {
         ArrayList<AS> res = new ArrayList<>();
         res.add(this);
@@ -60,7 +62,8 @@ public class AS {
         getChildren().removeIf(child -> child.getAllChildrenAndSelf().stream().allMatch(c -> c.getRoot().isNonTerminal()));
 
         // Suppression des relations unaires
-        for (int i = 0; i < getChildren().size(); i++) {
+        int nb_enfants = getChildren().size();
+        for (int i = 0; i < nb_enfants; i++) {
             AS child = getChildren().get(i);
 
             if (child.getChildren().isEmpty()) {
@@ -73,7 +76,20 @@ public class AS {
 
             children.set(i, child);
 
-            // todo: ajouter l'elagage d'ely
+            //Associativité
+            child = getChildren().get(i);
+
+            if ((child.getRoot().getName().equals(this.getRoot().getName())) && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
+                for (AS grandchild : child.children) {
+                    this.addChild(grandchild);
+                }
+                this.removeChild(child);
+                child = getChildren().get(i);
+                child.elagate();
+            }
+
+
+            nb_enfants = getChildren().size() ;
         }
 
         // Elagage des fils
