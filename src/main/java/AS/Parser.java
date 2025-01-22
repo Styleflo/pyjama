@@ -91,7 +91,7 @@ public class Parser {
         } else {
             ASNode first = this.lexer.tokens.getFirst();
             this.error_log.add("Ligne " + this.ligne + " : syntax error");
-            this.error_log.add("Erreur au niveau de " + first.toStringWithPosition());
+            this.error_log.add("Erreur avant " + first.toStringWithPosition());
         }
     }
 
