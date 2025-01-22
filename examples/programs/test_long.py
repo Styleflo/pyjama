@@ -6,15 +6,8 @@ def funa(a,b,c,d):
     return 0
 
 def funb(p):
-    if(1==2):
-        if(2==2):
-            if(3==2):
-                return 0
-            else:
-                return 1
-        else:
-            return 2
+    if 2==2:
+        print"pasok"
     else:
-        return 3
-
-# p="bravoatous\"!"
+        print"bien"
+    return 0
