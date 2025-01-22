@@ -9,25 +9,25 @@ import java.util.Scanner;
 
 
 public class LL1_Table_builder {
-    public String grammar_directory;
-    public ArrayList<ArrayList<String>> grammar;
+    public final String grammar_directory;
+    public final ArrayList<ArrayList<String>> grammar;
+    public final int grammar_size;
+    public final ArrayList<Integer> grammar_index;
     public ArrayList<String> non_terminal_list;
     public ArrayList<String> terminal_list;
-    public int grammar_size;
-    public ArrayList<Integer> grammar_index;
     public ArrayList<ArrayList<String>> symboles_directeurs;
     public ArrayList<ArrayList<String>> tableLL1;
 
     public LL1_Table_builder() {
         grammar_directory = "src/main/java/parser/grammar.txt";
-        grammar = new ArrayList();
+        grammar = new ArrayList<>();
         read_grammar();
 
         grammar_size = grammar.size();
         build_terminal_list();
         build_non_terminal_list();
         remove_single_quotes(this.grammar);
-        grammar_index = new ArrayList();
+        grammar_index = new ArrayList<>();
         for (int i = 0; i < grammar_size; i++) {
             this.grammar_index.add(0);
         }
@@ -44,15 +44,15 @@ public class LL1_Table_builder {
             File tokens_list = new File(this.grammar_directory);
             Scanner Reader = new Scanner(tokens_list);
             while (Reader.hasNextLine()) {
-                ArrayList<String> row = new ArrayList();
+                ArrayList<String> row = new ArrayList<>();
                 String ligne = Reader.nextLine();
-                String word = "";
+                StringBuilder word = new StringBuilder();
                 for (int pos = 0; pos < ligne.length(); pos++) {
                     if (Character.isWhitespace(ligne.charAt(pos))) {
-                        row.add(word);
-                        word = "";
+                        row.add(word.toString());
+                        word = new StringBuilder();
                     } else {
-                        word += ligne.charAt(pos);
+                        word.append(ligne.charAt(pos));
                     }
 
                 }
@@ -67,7 +67,7 @@ public class LL1_Table_builder {
     }
 
     public void build_non_terminal_list() {
-        non_terminal_list = new ArrayList();
+        non_terminal_list = new ArrayList<>();
         for (int line = 0; line < grammar_size; line++) {
             if (!non_terminal_list.contains(grammar.get(line).getFirst())) {
                 non_terminal_list.add(grammar.get(line).getFirst());
@@ -77,7 +77,7 @@ public class LL1_Table_builder {
 
     public void build_terminal_list() {
         token_list tokens = new token_list();
-        terminal_list = new ArrayList();
+        terminal_list = new ArrayList<>();
         for (int line = 0; line < grammar_size; line++) {
             for (int i = 2; i < grammar.get(line).size(); i++) {
                 if (grammar.get(line).get(i).charAt(0) == '\'') {
@@ -105,7 +105,7 @@ public class LL1_Table_builder {
     }
 
     public Boolean is_nullable(String ex) {
-        Boolean b = false;
+        boolean b = false;
         for (int line = 0; line < grammar_size; line++) {
             if (grammar.get(line).getFirst().equals(ex)) {
                 if (grammar.get(line).size() == 2) {
@@ -144,12 +144,12 @@ public class LL1_Table_builder {
     }
 
     public ArrayList<String> get_premiers2(String non_terminal) {
-        ArrayList<String> premiers = new ArrayList();
+        ArrayList<String> premiers = new ArrayList<>();
         if (terminal_list.contains(non_terminal)) {
             premiers.add(non_terminal);
         }
         for (int line = 0; line < grammar_size; line++) {
-            if (this.grammar.get(line).getFirst().equals(non_terminal)) {
+            if (this.grammar.get(line).get(0).equals(non_terminal)) {
                 if (grammar.get(line).size() != 2) {
                     String ex = grammar.get(line).get(2);
                     //System.out.println("ex " +ex);
@@ -166,7 +166,7 @@ public class LL1_Table_builder {
                         }
                         premiers.addAll(get_premiers2(grammar.get(line).get(a - 1)));
                     } else {
-                        ArrayList<String> p1 = new ArrayList();
+                        ArrayList<String> p1;
                         p1 = get_premiers2(grammar.get(line).get(2));
                         premiers.addAll(p1);
                     }
@@ -178,15 +178,15 @@ public class LL1_Table_builder {
 
     public ArrayList<String> get_suivants2(String non_terminal) {
         //System.out.println("non_terminal "+non_terminal);
-        ArrayList<String> suivants = new ArrayList();
+        ArrayList<String> suivants = new ArrayList<>();
         for (int line = 0; line < grammar_size; line++) {
             for (int j = 1; j < grammar.get(line).size(); j++) {
                 if (grammar.get(line).get(j).equals(non_terminal) && this.grammar_index.get(line) == 0) {
                     this.grammar_index.set(line, 1);
                     if (j == grammar.get(line).size() - 1) {
-                        suivants.addAll(get_suivants2(grammar.get(line).get(0)));
+                        suivants.addAll(get_suivants2(grammar.get(line).getFirst()));
                     } else if (is_nullable(grammar.get(line).get(j + 1))) {
-                        Boolean is_finished = false;
+                        boolean is_finished = false;
                         for (int k = j + 1; k < grammar.get(line).size(); k++) {
                             if (is_nullable(grammar.get(line).get(k)) && !is_finished) {
                                 //System.out.println("b");
@@ -197,7 +197,7 @@ public class LL1_Table_builder {
                         }
                         if (!is_finished) {
                             //System.out.print("c " + grammar.get(line).get(0) );
-                            suivants.addAll(get_suivants2(grammar.get(line).get(0)));
+                            suivants.addAll(get_suivants2(grammar.get(line).getFirst()));
                         }
                     } else {
                         suivants.addAll(get_premiers2(grammar.get(line).get(j + 1)));
@@ -210,14 +210,14 @@ public class LL1_Table_builder {
     }
 
     public void build_symboles_directeurs() {
-        this.symboles_directeurs = new ArrayList();
+        this.symboles_directeurs = new ArrayList<>();
         for (int line = 0; line < grammar_size; line++) {
-            ArrayList<String> symbole_directeur = new ArrayList();
+            ArrayList<String> symbole_directeur = new ArrayList<>();
             if (is_nullable_multiple(grammar.get(line))) {
-                symbole_directeur.addAll(get_suivants2(grammar.get(line).get(0)));
+                symbole_directeur.addAll(get_suivants2(grammar.get(line).getFirst()));
                 reset_index();
             }
-            Boolean is_finished = false;
+            boolean is_finished = false;
             for (int i = 2; i < grammar.get(line).size(); i++) {
                 if (is_nullable(grammar.get(line).get(i)) && !is_finished) {
                     symbole_directeur.addAll(get_premiers2(grammar.get(line).get(i)));
@@ -232,7 +232,7 @@ public class LL1_Table_builder {
     }
 
     public Boolean is_nullable_multiple(ArrayList<String> ex) {
-        Boolean is_nullable = true;
+        boolean is_nullable = true;
         for (int i = 2; i < ex.size(); i++) {
             if (!is_nullable(ex.get(i))) {
                 is_nullable = false;
@@ -248,16 +248,16 @@ public class LL1_Table_builder {
     }
 
     public Boolean isLL1() {
-        Boolean isLL1 = true;
-        for (int i = 0; i < this.non_terminal_list.size(); i++) {
-            ArrayList<Integer> occurences = nombre_occurences(this.non_terminal_list.get(i));
-            for (int j = 0; j < this.terminal_list.size(); j++) {
-                String terminal = this.terminal_list.get(j);
-                Boolean is_always_there = true;
+        boolean isLL1 = true;
+        for (String s : this.non_terminal_list) {
+            ArrayList<Integer> occurences = nombre_occurences(s);
+            for (String terminal : this.terminal_list) {
+                boolean is_always_there = true;
 
-                for (int k = 0; k < occurences.size(); k++) {
-                    if (!symboles_directeurs.get(occurences.get(k)).contains(terminal)) {
+                for (Integer occurence : occurences) {
+                    if (!symboles_directeurs.get(occurence).contains(terminal)) {
                         is_always_there = false;
+                        break;
                     }
                 }
                 if (is_always_there && occurences.size() != 1) {
@@ -272,7 +272,7 @@ public class LL1_Table_builder {
     }
 
     public ArrayList<Integer> nombre_occurences(String non_terminal) {
-        ArrayList<Integer> occurences = new ArrayList();
+        ArrayList<Integer> occurences = new ArrayList<>();
         for (int line = 0; line < grammar_size; line++) {
             if (this.grammar.get(line).getFirst().equals(non_terminal)) {
                 occurences.add(line);
@@ -282,14 +282,14 @@ public class LL1_Table_builder {
     }
 
     public void init_LL1_table() {
-        ArrayList<ArrayList<String>> table = new ArrayList();
-        ArrayList<String> terminal_list = new ArrayList();
+        ArrayList<ArrayList<String>> table = new ArrayList<>();
+        ArrayList<String> terminal_list = new ArrayList<>();
         terminal_list.add("");
         terminal_list.addAll(this.terminal_list);
         table.add(terminal_list);
-        for (int i = 0; i < this.non_terminal_list.size(); i++) {
+        for (String s : this.non_terminal_list) {
             ArrayList<String> a = new ArrayList();
-            a.add(this.non_terminal_list.get(i));
+            a.add(s);
 
             for (int j = 0; j < this.terminal_list.size(); j++) {
                 a.add("");
@@ -303,15 +303,14 @@ public class LL1_Table_builder {
         for (int line = 0; line < grammar_size; line++) {
             String regle = "";
             ArrayList<String> R = grammar.get(line);
-            for (int j = 0; j < R.size(); j++) {
-                regle += R.get(j);
+            for (String s : R) {
+                regle += s;
             }
-            String A = this.grammar.get(line).get(0);
+            String A = this.grammar.get(line).getFirst();
             ArrayList<Integer> occurences = nombre_occurences(A);
-            for (int j = 0; j < occurences.size(); j++) {
-                ArrayList<String> symboles_directeur = this.symboles_directeurs.get(occurences.get(j));
-                for (int k = 0; k < symboles_directeur.size(); k++) {
-                    String r = symboles_directeur.get(k);
+            for (Integer occurence : occurences) {
+                ArrayList<String> symboles_directeur = this.symboles_directeurs.get(occurence);
+                for (String r : symboles_directeur) {
                     ArrayList<String> bwaah = this.tableLL1.get(get_r_indice(A));
                     bwaah.set(get_A_indice(r), regle);
                     System.out.println(bwaah);
@@ -323,10 +322,10 @@ public class LL1_Table_builder {
 
     public int get_A_indice(String A) {
         int indice = 1;
-        for (int i = 1; i < this.tableLL1.get(0).size(); i++) {
-            System.out.println(this.tableLL1.get(0).get(i));
+        for (int i = 1; i < this.tableLL1.getFirst().size(); i++) {
+            System.out.println(this.tableLL1.getFirst().get(i));
             System.out.println(A);
-            if (A.equals(this.tableLL1.get(0).get(i))) {
+            if (A.equals(this.tableLL1.getFirst().get(i))) {
                 indice = i;
             }
         }
@@ -338,7 +337,7 @@ public class LL1_Table_builder {
     public int get_r_indice(String r) {
         int indice = 1;
         for (int i = 1; i < this.tableLL1.size(); i++) {
-            if (r.equals(this.tableLL1.get(i).get(0))) {
+            if (r.equals(this.tableLL1.get(i).getFirst())) {
                 indice = i;
             }
         }

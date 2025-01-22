@@ -1,28 +1,18 @@
 package parser;
 
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeView;
-import javafx.stage.Stage;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
 
-public class TreeVisualizer extends Application {
-    private static Tree tree;
-    private static Random random = new Random();
-
-    public static void visualize_as_tree(Tree tree) {
-        TreeVisualizer.tree = tree;
-        launch();
-    }
+public class TreeVisualizer {
+    private static final Random random = new Random();
 
     public static void print_mermaid_code(Tree tree) {
+        System.out.println("------ MERMAID CODE ------");
         System.out.println("graph TD");
         printMermaidCode(tree, "0");
+        System.out.println("--------------------------");
     }
 
     private static String generateValidMermaidLink(String root, String root_id, String child, String child_id) {
@@ -80,7 +70,6 @@ public class TreeVisualizer extends Application {
 
     private static void printMermaidCode(Tree tree, String root_id) {
         if (!tree.getChildren().isEmpty()) {
-
             for (Tree child : tree.getChildren()) {
                 String child_id = Integer.toHexString(random.nextInt());  // flemme de faire mieux
                 String name = generateValidMermaidLink(tree.getRoot(), root_id, child.getRoot(), child_id);
@@ -88,26 +77,5 @@ public class TreeVisualizer extends Application {
                 printMermaidCode(child, child_id);
             }
         }
-    }
-
-    @Override
-    public void start(Stage primaryStage) {
-        TreeItem<String> rootItem = createTreeItem(tree);
-        TreeView<String> treeView = new TreeView<>(rootItem);
-
-        Scene scene = new Scene(treeView, 800, 600);
-        primaryStage.setScene(scene);
-        primaryStage.setTitle("Tree Visualizer");
-        primaryStage.show();
-    }
-
-    private TreeItem<String> createTreeItem(Tree tree) {
-        TreeItem<String> item = new TreeItem<>(tree.getRoot());
-
-        for (Tree child : tree.getChildren()) {
-            item.getChildren().add(createTreeItem(child));
-        }
-
-        return item;
     }
 }
