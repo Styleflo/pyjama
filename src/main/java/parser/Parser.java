@@ -90,10 +90,10 @@ public class Parser {
             if (!words[2].equals("^")) {
                 for (int i = 2; i < words.length; i++) {// on ajoute tout les fils a l'arbre
                     Tree child;
-                    // System.out.println("mot " + words[i]);
+                    System.out.println("mot " + words[i]);
                     if (this.terminal_list.contains(words[i])) {//System.out.println("Lecture de " + this.lexer.lexed_text.get(0));//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
-                        if(token_types.size()<=1)return;
-                        if(lexer.lexed_text.size()<=1)return;
+                        if (token_types.size() <= 1) return;
+                        if (lexer.lexed_text.size() <= 1) return;
                         if (this.lexer.lexed_text.getFirst().equals(this.token_types.getFirst())) {
                             child = new Tree(words[i]);
                         } else {
@@ -102,11 +102,14 @@ public class Parser {
                         if (words[i].equals("newline")) {
                             this.ligne++;
                         }
-                        this.lexer.lexed_text.removeFirst();
-                        this.token_types.removeFirst();
+                        if (words[i].equals(lexer.lexed_text.getFirst())||words[i].equals(token_types.getFirst())) {
+                            this.lexer.lexed_text.removeFirst();
+                            this.token_types.removeFirst();
+                        }
                         node.addChild(child);
 
-                    } else if (this.non_terminal_list.contains(words[i])) {
+                    }
+                    else if (this.non_terminal_list.contains(words[i])) {
                         //System.out.println("added node " + words[i]);
                         child = new Tree(words[i]);
                         prod(child);
