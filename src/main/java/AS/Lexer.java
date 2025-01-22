@@ -145,7 +145,6 @@ public class Lexer {
             }
         }
         if (pos < word.length()) {
-            //System.out.println(word.substring(pos));
             read_word(word.substring(pos));
         }
     }

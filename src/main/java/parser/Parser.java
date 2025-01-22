@@ -85,8 +85,7 @@ public class Parser {
         }
         String instruction = this.Table.get(ligne).get(colonne + 1);
         String[] words = instruction.split(" ");
-//        System.out.println("instruction :" + instruction);
-        if ((instruction.length() > 1)) {
+        if (instruction.length() > 1) {
             if (!words[2].equals("^")) {
                 for (int i = 2; i < words.length; i++) {// on ajoute tout les fils a l'arbre
                     Tree child;
