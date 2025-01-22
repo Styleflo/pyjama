@@ -72,6 +72,8 @@ public class AS {
             }
 
             children.set(i, child);
+
+            // todo: ajouter l'elagage d'ely
         }
 
         // Elagage des fils

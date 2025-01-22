@@ -65,14 +65,19 @@ public class Parser {
                     // on ajoute tous les fils à l'arbre
                     AS child;
                     if (this.terminal_list.contains(words[i])) {
+                        if (token_types.size() <= 1) return;
+                        if (lexer.tokens.size() <= 1) return;
                         // si on a lu un mot de la phrase a lire on actualise la liste de la phrase a lire
                         ASNode first = this.lexer.tokens.getFirst();
                         child = new AS(first);
                         if (words[i].equals("newline")) {
                             this.ligne++;
                         }
-                        this.lexer.tokens.removeFirst();
-                        this.token_types.removeFirst();
+                        if (words[i].equals(TokenTypeConverter.toString(first.tokenType))
+                                || words[i].equals(TokenTypeConverter.toString(token_types.getFirst()))) {
+                            this.lexer.tokens.removeFirst();
+                            this.token_types.removeFirst();
+                        }
                         node.addChild(child);
                     } else if (this.non_terminal_list.contains(words[i])) {
                         child = new AS(new ASNode(words[i], ligne, 0));
