@@ -49,12 +49,15 @@ public class Lexer {
         if (!ligne.isEmpty()) {// si la ligne est vide, on la passe
             //System.out.println("ligne "+ligne);
             int spaces = 0; // nombre d'espaces
-            this.lexed_text.add("newline");
+
+
             while (Character.isWhitespace(ligne.charAt(char_number))) {
                 spaces++;
                 char_number++;
             }
             int m = spaces / 4;
+
+            this.lexed_text.add("newline");
             if (this.n < m) {
                 this.lexed_text.add("begin");
                 this.n++;
@@ -66,6 +69,7 @@ public class Lexer {
                     this.n--;
                 }
             }
+
         }
     }
 

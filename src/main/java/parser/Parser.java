@@ -46,7 +46,10 @@ public class Parser {
                 token_types.add(token); // Pour Ident , Integer et String on ne peut pas directement match le token avec les non terminaux de la table
             }
         }
-
+        System.out.println(lexer.lexed_text);
+        System.out.println(this.token_types);
+        System.out.println(lexer.lexed_text.size());
+        System.out.println(this.token_types.size());
         //Fin initialisations
         this.token_types.add("fin");
         this.lexer.lexed_text.add("fin");
@@ -64,8 +67,11 @@ public class Parser {
         }
 
     }
-
     public void prod(Tree node) {
+        System.out.println("node " + node.getRoot());
+        System.out.println(this.token_types);
+        System.out.println("a lire " + this.token_types.getFirst());
+
         int ligne = 0; // idée: on va chercher la case précise de l'instruction a faire dans la table ll(1)
         int colonne = 0;
         while (!(node.getRoot().equals(this.Table.get(ligne).getFirst())) && ligne < Table.size() - 1) {
@@ -86,6 +92,8 @@ public class Parser {
                     Tree child;
                     // System.out.println("mot " + words[i]);
                     if (this.terminal_list.contains(words[i])) {//System.out.println("Lecture de " + this.lexer.lexed_text.get(0));//si on a lu un mot de la phrase a lire dans ce cas on actualise la liste de la phrase a lire
+                        if(token_types.size()<=1)return;
+                        if(lexer.lexed_text.size()<=1)return;
                         if (this.lexer.lexed_text.getFirst().equals(this.token_types.getFirst())) {
                             child = new Tree(words[i]);
                         } else {
@@ -97,6 +105,7 @@ public class Parser {
                         this.lexer.lexed_text.removeFirst();
                         this.token_types.removeFirst();
                         node.addChild(child);
+
                     } else if (this.non_terminal_list.contains(words[i])) {
                         //System.out.println("added node " + words[i]);
                         child = new Tree(words[i]);

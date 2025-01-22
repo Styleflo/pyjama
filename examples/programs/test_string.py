@@ -5,5 +5,3 @@ def fact(n,k): # tests a completer plus tard
         return 0
     else :
         return 0
-
-fact(1, 2)
