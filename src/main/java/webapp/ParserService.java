@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 public class ParserService {
     public ParserResult parse(String code) {
         Parser parser = new Parser(code);
-        parser.tree.elagate();
         return parser.getResult();
     }
 }
