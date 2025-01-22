@@ -14,6 +14,8 @@ public class TokenTypeConverter {
         symbolMap.put(")", RIGHT_PAREN);
         symbolMap.put("{", LEFT_BRACE);
         symbolMap.put("}", RIGHT_BRACE);
+        symbolMap.put("[", LEFT_BRACKET);
+        symbolMap.put("]", RIGHT_BRACKET);
         symbolMap.put("+", PLUS);
         symbolMap.put("-", MINUS);
         symbolMap.put("*", STAR);
@@ -37,6 +39,8 @@ public class TokenTypeConverter {
         tokenMap.put(RIGHT_PAREN, ")");
         tokenMap.put(LEFT_BRACE, "{");
         tokenMap.put(RIGHT_BRACE, "}");
+        tokenMap.put(LEFT_BRACKET, "[");
+        tokenMap.put(RIGHT_BRACKET, "]");
         tokenMap.put(PLUS, "+");
         tokenMap.put(MINUS, "-");
         tokenMap.put(STAR, "*");
