@@ -25,7 +25,7 @@
 
 ## Introduction
 
-The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python source code into [output (e.g., machine code, bytecode, intermediate representation)] and includes optimizations for [specific features or targets].
+The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python source code into Assembly and includes optimizations for [specific features or targets].
 
 ### Team
 
