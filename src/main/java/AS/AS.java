@@ -35,7 +35,11 @@ public class AS {
     public void addChild(AS child) {
         this.children.add(child);
     }
-    public void removeChild(AS child) { this.children.remove(child); }
+
+    public void removeChild(AS child) {
+        this.children.remove(child);
+    }
+
     private ArrayList<AS> getAllChildrenAndSelf() {
         ArrayList<AS> res = new ArrayList<>();
         res.add(this);
@@ -51,15 +55,21 @@ public class AS {
         }
     }
 
-    public void elagate() {
+    public void prune() {
         if (children.isEmpty()) {
             return;
         }
 
-        // Suppression des sous-arbres avec des feuilles non-terminales
-        getChildren().removeIf(child -> child.getAllChildrenAndSelf().stream().allMatch(c -> c.getRoot().isNonTerminal()));
+        removeNonTerminalLeafSubtrees();
+        removeUnaryRelations();
+        pruneChildren();
+    }
 
-        // Suppression des relations unaires
+    private void removeNonTerminalLeafSubtrees() {
+        getChildren().removeIf(child -> child.getAllChildrenAndSelf().stream().allMatch(c -> c.getRoot().isNonTerminal()));
+    }
+
+    private void removeUnaryRelations() {
         int nb_enfants = getChildren().size();
         for (int i = 0; i < nb_enfants; i++) {
             AS child = getChildren().get(i);
@@ -74,26 +84,29 @@ public class AS {
 
             children.set(i, child);
 
-            //Associativité
-            child = getChildren().get(i);
+            handleAssociativity(i);
 
-            if ((child.getRoot().getName().equals(this.getRoot().getName())) && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
-                for (AS grandchild : child.children) {
-                    this.addChild(grandchild);
-                }
-                this.removeChild(child);
-                child = getChildren().get(i);
-                child.elagate();
-            }
-
-
-            nb_enfants = getChildren().size() ;
+            nb_enfants = getChildren().size();
         }
+    }
 
-        // Elagage des fils
+    private void handleAssociativity(int index) {
+        AS child = getChildren().get(index);
+
+        if ((child.getRoot().getName().equals(this.getRoot().getName())) && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
+            for (AS grandchild : child.children) {
+                this.addChild(grandchild);
+            }
+            this.removeChild(child);
+            child = getChildren().get(index);
+            child.prune();
+        }
+    }
+
+    private void pruneChildren() {
         for (int i = 0; i < getChildren().size(); i++) {
             AS child = getChildren().get(i);
-            child.elagate();
+            child.prune();
         }
     }
 }
