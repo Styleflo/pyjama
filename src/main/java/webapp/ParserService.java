@@ -1,8 +1,7 @@
 package webapp;
 
-import AS.ASVisualizer;
-import AS.Parser;
-import AS.ParserResult;
+import parser.Parser;
+import parser.ParserResult;
 import org.springframework.stereotype.Service;
 
 @Service

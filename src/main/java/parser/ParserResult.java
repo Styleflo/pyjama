@@ -1,4 +1,6 @@
-package AS;
+package parser;
+
+import AS.AS;
 
 public class ParserResult {
     private final boolean success;

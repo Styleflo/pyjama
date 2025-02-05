@@ -2,7 +2,7 @@ package webapp;
 
 import AS.AS;
 import AS.ASVisualizer;
-import AS.ParserResult;
+import parser.ParserResult;
 
 public class ASTResponse {
     public String data;

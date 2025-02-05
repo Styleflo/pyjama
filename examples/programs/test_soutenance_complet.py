@@ -1,6 +1,6 @@
 def f(alpha, b):
     for i in range(3):
-        b = b // alpha
+        b = b // alpha[i]
     return b
 
 x = f(1, -2)

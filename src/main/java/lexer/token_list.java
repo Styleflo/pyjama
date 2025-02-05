@@ -17,7 +17,6 @@ public class token_list {
             while (Reader.hasNextLine()) {
                 String token = Reader.nextLine();
                 tokens.add(token);
-
             }
             Reader.close();
         } catch (FileNotFoundException e) {
