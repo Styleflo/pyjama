@@ -15,7 +15,7 @@ public class ASTResponse {
             AS ast = parserResult.getAST();
             String mermaidCode = ASVisualizer.generateMermaidCode(ast);
             this.data_not_pruned = "<div class=\"mermaid\">" + mermaidCode + "</div>";
-            ast.prune();
+            ast.toAbstractSyntaxTree();
             String mermaidCode2 = ASVisualizer.generateMermaidCode(ast);
             this.data = "<div class=\"mermaid\">" + mermaidCode2 + "</div>";
         }

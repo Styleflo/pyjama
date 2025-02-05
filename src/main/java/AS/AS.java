@@ -55,14 +55,14 @@ public class AS {
         }
     }
 
-    public void prune() {
+    private void prune() {
         if (children.isEmpty()) {
             return;
         }
 
+        removeUnaryRelations();
         removeNonTerminalLeafSubtrees();
         removeDeadLeaves();
-        removeUnaryRelations();
         pruneChildren();
     }
 
@@ -90,26 +90,33 @@ public class AS {
             nb_enfants = getChildren().size();
         }
     }
+
     private void removeRedondance(int index) {
         AS child = getChildren().get(index);
 
-        if ((child.getRoot().getName().equals("MoreFunOrStatement") || child.getRoot().getName().equals("MoreIdents") || child.getRoot().getName().equals("FunMoreStatement"))) {
+        if ((child.getRoot().getName().equals("MoreFunOrStatement")
+                || child.getRoot().getName().equals("MoreIdents")
+                || child.getRoot().getName().equals("FunMoreStatement"))) {
+
             for (AS grandchild : child.children) {
-                this.addChild(grandchild);
+                addChild(grandchild);
             }
-            this.removeChild(child);
+
+            removeChild(child);
             child = getChildren().get(index);
             child.prune();
         }
     }
+
     private void handleAssociativity(int index) {
         AS child = getChildren().get(index);
 
         if ((child.getRoot().getName().equals(this.getRoot().getName())) && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
             for (AS grandchild : child.children) {
-                this.addChild(grandchild);
+                addChild(grandchild);
             }
-            this.removeChild(child);
+
+            removeChild(child);
             child = getChildren().get(index);
             child.prune();
         }
@@ -129,5 +136,42 @@ public class AS {
                     || child.getRoot().tokenType.equals(TokenType.LEFT_PAREN)
                     || child.getRoot().tokenType.equals(TokenType.COLON));
         }
+
+        if (root.getValue().equals("Idents")) {
+            getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.COMMA));
+        }
+
+//        if (root.getValue().equals("FunOneliner")) {
+//            if (getChildren().stream().anyMatch(child -> child.getRoot().tokenType.equals(TokenType.RETURN))) {
+//                getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.RETURN));
+//                root.setValue("RETURN");
+//            }
+//        }  // todo adapter pour relations unaires
+
+        getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
+                || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
+                || child.getRoot().tokenType.equals(TokenType.NEWLINE)
+                || child.getRoot().tokenType.equals(TokenType.BEGIN)
+                || child.getRoot().tokenType.equals(TokenType.END)
+                || child.getRoot().tokenType.equals(TokenType.DEF));
+    }
+
+    private void renameNodes() {
+        for (AS child : children) {
+            if (child.getRoot().getName().equals("Idents")) {
+            child.getRoot().setValue("PARAMS");
+            }
+
+            if (child.getRoot().getName().equals("Fun")) {
+                child.getRoot().setValue("FUN");
+            }
+
+            child.renameNodes();
+        }
+    }
+
+    public void toAbstractSyntaxTree() {
+        prune();
+        renameNodes();
     }
 }
