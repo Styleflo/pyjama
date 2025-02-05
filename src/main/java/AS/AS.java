@@ -85,11 +85,22 @@ public class AS {
             children.set(i, child);
 
             handleAssociativity(i);
-
+            removeRedondance(i);
             nb_enfants = getChildren().size();
         }
     }
+    private void removeRedondance(int index) {
+        AS child = getChildren().get(index);
 
+        if ((child.getRoot().getName().equals("MoreFunOrStatement") || child.getRoot().getName().equals("MoreIdents") || child.getRoot().getName().equals("FunMoreStatement"))) {
+            for (AS grandchild : child.children) {
+                this.addChild(grandchild);
+            }
+            this.removeChild(child);
+            child = getChildren().get(index);
+            child.prune();
+        }
+    }
     private void handleAssociativity(int index) {
         AS child = getChildren().get(index);
 
