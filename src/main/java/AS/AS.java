@@ -61,6 +61,7 @@ public class AS {
         }
 
         removeNonTerminalLeafSubtrees();
+        removeDeadLeaves();
         removeUnaryRelations();
         pruneChildren();
     }
@@ -107,6 +108,15 @@ public class AS {
         for (int i = 0; i < getChildren().size(); i++) {
             AS child = getChildren().get(i);
             child.prune();
+        }
+    }
+
+    private void removeDeadLeaves() {
+        if (root.getValue().equals("Fun")) {
+            getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.DEF)
+                    || child.getRoot().tokenType.equals(TokenType.RIGHT_PAREN)
+                    || child.getRoot().tokenType.equals(TokenType.LEFT_PAREN)
+                    || child.getRoot().tokenType.equals(TokenType.COLON));
         }
     }
 }
