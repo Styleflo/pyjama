@@ -67,7 +67,7 @@ public class SymbolTable {
 
 
     public void addFunctionSymbol(String name, SymbolType returnType, int line) {
-        globalSymbols.put(name, new FunctionSymbol(name, returnType, line));
+        globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line));
     }
 
     public Symbol lookup(String name) {
@@ -75,24 +75,55 @@ public class SymbolTable {
     }
 
     public void printSymbolTable() {
+        System.out.println("\n==== Global Symbol Table =====");
         for (Map.Entry<String, Symbol> entry : globalSymbols.entrySet()) {
-            System.out.println("    " + entry.getKey() + " -> " + entry.getValue());
+            if (entry.getValue().getType().equals(SymbolType.FUNCTION)) {
+                System.out.println("▶ " + entry.getKey() + " -> " + entry.getValue());
+            }
+            else {
+                printEntry(entry, 0);
+            }
         }
     }
+
+
+
+
+
+
+    public void printSymbolTable(boolean detailed) {
+        System.out.println("\n===== Global Symbol Table =====");
+        for (Map.Entry<String, Symbol> entry : globalSymbols.entrySet()) {
+            if (detailed && entry.getValue().getType().equals(SymbolType.FUNCTION)) {
+                System.out.println("▼ " + entry.getKey() + " -> " + entry.getValue());
+                FunctionSymbol functionSymbol = (FunctionSymbol) entry.getValue();
+                functionSymbol.getLocalSymbolTable().printSymbolTable(1);
+            } else {
+                printEntry(entry, 0);
+            }
+        }
+    }
+
+    private void printEntry(Map.Entry<String, Symbol> entry, int indentLevel) {
+        String indent = "    ".repeat(indentLevel);
+        System.out.println(indent + "• " + entry.getKey() + " -> " + entry.getValue());
+    }
+
+
 
     public static void main(String[] args) {
         try {
             SymbolTable symbolTable = new SymbolTable();
-            symbolTable.addSymbol("x", SymbolType.INTEGER, 1, "00" , 4);
+            symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
             symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
             symbolTable.addFunctionSymbol("fonction", SymbolType.INTEGER, 3);
-            symbolTable.printSymbolTable();
             Symbol Symbol1 = symbolTable.lookup("fonction");
-            if (Symbol1 instanceof FunctionSymbol) {
+            if (Symbol1.getType().equals(SymbolType.FUNCTION)) {
                 FunctionSymbol functionSymbol = (FunctionSymbol) Symbol1;
-                functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 1, 4);
-                functionSymbol.getLocalSymbolTable().printSymbolTable();
+                functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 4, 4);
             }
+            symbolTable.addSymbol("baba", SymbolType.BOOLEAN, 5, true);
+            symbolTable.printSymbolTable();
 
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());

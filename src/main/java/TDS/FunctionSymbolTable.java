@@ -8,10 +8,13 @@ import TDS.Symbols.SymbolType;
 import java.util.*;
 
 public class FunctionSymbolTable {
-    private Map<String, Symbol> localSymbols;
+    private LinkedHashMap<String, Symbol> localSymbols;
+    private SymbolTable globalSymbolsTable;
 
-    public FunctionSymbolTable() {
-        localSymbols = new HashMap<>();
+
+    public FunctionSymbolTable(SymbolTable globalSymbolsTable) {
+        localSymbols = new LinkedHashMap<>();
+        this.globalSymbolsTable = globalSymbolsTable;
     }
 
     public void addSymbol(String name, SymbolType type, int line, String value) throws IllegalArgumentException {
@@ -69,13 +72,25 @@ public class FunctionSymbolTable {
     }
 
     public Symbol lookup(String name) {
-        return localSymbols.get(name);
+        Symbol symbol = localSymbols.get(name);
+        if (symbol == null) {
+            symbol = globalSymbolsTable.lookup(name);
+        }
+        return symbol;
     }
 
-    public void printSymbolTable() {
+
+
+
+    public void printSymbolTable(int indentLevel) {
         for (Map.Entry<String, Symbol> entry : localSymbols.entrySet()) {
-            System.out.println("                "  + entry.getKey() + " -> " + entry.getValue());
+            printEntry(entry, indentLevel);
         }
+    }
+
+    private void printEntry(Map.Entry<String, Symbol> entry, int indentLevel) {
+        String indent = "    ".repeat(indentLevel);
+        System.out.println(indent + "• " + entry.getKey() + " -> " + entry.getValue());
     }
 
 }
