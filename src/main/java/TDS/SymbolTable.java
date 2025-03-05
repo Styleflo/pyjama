@@ -79,7 +79,9 @@ public class SymbolTable {
     }
 
     public void printSymbolTable() {
-        System.out.println("\n==== Global Symbol Table =====");
+        System.out.println("\n====Symbol Table=====");
+        System.out.println("Block number: " + block_number);
+        System.out.println("Imbrication number: " + imbrication_number);
         for (Map.Entry<String, Symbol> entry : globalSymbols.entrySet()) {
             if (entry.getValue().getType().equals(SymbolType.FUNCTION)) {
                 System.out.println("▶ " + entry.getKey() + " -> " + entry.getValue());
