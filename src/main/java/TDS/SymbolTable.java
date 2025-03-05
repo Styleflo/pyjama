@@ -1,10 +1,14 @@
 package TDS;
 
+
 import TDS.Symbols.*;
 import java.util.*;
+import AS.*;
 
 public class SymbolTable {
     private LinkedHashMap<String, Symbol> globalSymbols;
+    public int imbrication_number;
+    public int block_number;
 
 
     public SymbolTable() {
@@ -88,7 +92,10 @@ public class SymbolTable {
 
 
 
-
+    public ArrayList<SymbolTable> build_symbol_table(AS tree) {
+        ArrayList<SymbolTable> tables = new ArrayList<>();
+        return tables;
+    }
 
 
     public void printSymbolTable(boolean detailed) {
