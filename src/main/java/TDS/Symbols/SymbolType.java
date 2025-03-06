@@ -5,5 +5,4 @@ public enum SymbolType {
     STRING,
     FUNCTION,
     BOOLEAN,
-    IDENTIFIER,
 }
