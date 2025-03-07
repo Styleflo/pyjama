@@ -4,18 +4,18 @@ import AS.AS;
 import AS.ASVisualizer;
 import parser.ParserResult;
 
-public class ASTResponse {
+public class ASResponse {
     public String data;
     public String data_not_pruned;
 
-    public ASTResponse(ParserResult parserResult) {
+    public ASResponse(ParserResult parserResult) {
         if (!parserResult.isSuccess()) {
             this.data = "<div class=\"error\">" + parserResult.getError() + "</div>";
         } else {
-            AS ast = parserResult.getAST();
+            AS ast = parserResult.getAS();
             String mermaidCode = ASVisualizer.generateMermaidCode(ast);
             this.data_not_pruned = "<div class=\"mermaid\">" + mermaidCode + "</div>";
-            ast.toAbstractSyntaxTree();
+            ast.prune();
             String mermaidCode2 = ASVisualizer.generateMermaidCode(ast);
             this.data = "<div class=\"mermaid\">" + mermaidCode2 + "</div>";
         }

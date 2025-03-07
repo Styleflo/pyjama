@@ -15,8 +15,8 @@ public class ParserController {
     private ParserService parserService;
 
     @PostMapping("/parse")
-    public ASTResponse parseCode(@RequestBody CodeRequest codeRequest) {
+    public ASResponse parseCode(@RequestBody CodeRequest codeRequest) {
         ParserResult result = parserService.parse(codeRequest.getCode());
-        return new ASTResponse(result);
+        return new ASResponse(result);
     }
 }

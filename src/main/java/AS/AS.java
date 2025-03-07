@@ -55,12 +55,12 @@ public class AS {
         }
     }
 
-    private void prune() {
+    public void prune() {
         if (children.isEmpty()) {
             return;
         }
 
-        removeUnaryRelations();
+        // removeUnaryRelations();
         removeNonTerminalLeafSubtrees();
         removeDeadLeaves();
         pruneChildren();
@@ -154,24 +154,5 @@ public class AS {
                 || child.getRoot().tokenType.equals(TokenType.BEGIN)
                 || child.getRoot().tokenType.equals(TokenType.END)
                 || child.getRoot().tokenType.equals(TokenType.DEF));
-    }
-
-    private void renameNodes() {
-        for (AS child : children) {
-            if (child.getRoot().getName().equals("Idents")) {
-            child.getRoot().setValue("PARAMS");
-            }
-
-            if (child.getRoot().getName().equals("Fun")) {
-                child.getRoot().setValue("FUN");
-            }
-
-            child.renameNodes();
-        }
-    }
-
-    public void toAbstractSyntaxTree() {
-        prune();
-        renameNodes();
     }
 }
