@@ -6,7 +6,7 @@ import static AS.ASNodeType.TOKEN;
 public class ASNode {
     public final ASNodeType nodeType;
     public final TokenType tokenType;
-    private final String value;
+    private String value;
     private final int line;
     private final int column;
 
@@ -53,8 +53,18 @@ public class ASNode {
             return value;
         }
     }
-    public TokenType getTokenType() { return this.tokenType; }
-    public String getValue() { return value; }
+
+    public TokenType getTokenType() {
+        return this.tokenType;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String name) {
+        value = name;
+    }
 
     public String toStringWithPosition() {
         return this + " (" + line + ", " + column + ")";
