@@ -96,6 +96,14 @@ public class AS {
 
         if ((child.getRoot().getName().equals("MoreFunOrStatement")
                 || child.getRoot().getName().equals("MoreIdents")
+                || child.getRoot().getName().equals("MoreExpr")
+                || child.getRoot().getName().equals("Expr")
+                || child.getRoot().getName().equals("MultExpr")
+                //|| child.getRoot().getName().equals("Suite")
+                //|| child.getRoot().getName().equals("MoreExpr") //useless
+                //|| child.getRoot().getName().equals("MoreStatement")//undefined
+                || child.getRoot().getName().equals("Oneliner")
+
                 || child.getRoot().getName().equals("FunMoreStatement"))) {
 
             for (AS grandchild : child.children) {
@@ -141,6 +149,7 @@ public class AS {
             getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.COMMA));
         }
 
+
 //        if (root.getValue().equals("FunOneliner")) {
 //            if (getChildren().stream().anyMatch(child -> child.getRoot().tokenType.equals(TokenType.RETURN))) {
 //                getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.RETURN));
@@ -150,6 +159,9 @@ public class AS {
 
         getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
                 || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
+                || child.getRoot().tokenType.equals(TokenType.COMMA)
+                || child.getRoot().tokenType.equals(TokenType.LEFT_BRACKET)
+                || child.getRoot().tokenType.equals(TokenType.RIGHT_BRACKET)
                 || child.getRoot().tokenType.equals(TokenType.NEWLINE)
                 || child.getRoot().tokenType.equals(TokenType.BEGIN)
                 || child.getRoot().tokenType.equals(TokenType.END)
