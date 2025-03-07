@@ -10,9 +10,8 @@ public class FunctionSymbol extends Symbol {
     private SymbolType returnType;
     private FunctionSymbolTable localSymbolTable;
 
-    public FunctionSymbol(SymbolTable globalSymbolsTable, String name, SymbolType returnType, int line) {
+    public FunctionSymbol(SymbolTable globalSymbolsTable, String name, int line) {
         super(name, SymbolType.FUNCTION, line);
-        this.returnType = returnType;
         this.localSymbolTable = new FunctionSymbolTable(globalSymbolsTable);
     }
 
@@ -20,16 +19,12 @@ public class FunctionSymbol extends Symbol {
         return localSymbolTable;
     }
 
-    public SymbolType getReturnType() {
-        return returnType;
-    }
-
     @Override
     public String toString() {
         if (this.getAddress() == null) {
-            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", return type : " + getReturnType() + "}";
+            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + "}";
         }
-        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getAddress() + ", return type : " + getReturnType() + "}";
+        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getAddress() + "}";
     }
 
 }

@@ -71,7 +71,7 @@ public class SymbolTable {
 
 
     public void addFunctionSymbol(String name, SymbolType returnType, int line) {
-        globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line));
+        globalSymbols.put(name, new FunctionSymbol(this,name, line));
     }
 
     public Symbol lookup(String name) {
