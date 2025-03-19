@@ -6,9 +6,9 @@ import static AS.ASNodeType.TOKEN;
 public class ASNode {
     public final ASNodeType nodeType;
     public final TokenType tokenType;
-    private String value;
     private final int line;
     private final int column;
+    private String value;
 
     public ASNode(String type, int line, int column) {
         nodeType = NON_TERMINAL;

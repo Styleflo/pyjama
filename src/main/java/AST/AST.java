@@ -6,8 +6,8 @@ import static AST.ASTNodeType.*;
 
 public class AST {
     private final ASTNode root;
-    private AST parent;
     private final ArrayList<AST> children;
+    private AST parent;
 
     public AST(ASTNode root) {
         this.root = root;
@@ -25,12 +25,12 @@ public class AST {
         return root;
     }
 
-    public void setParent(AST parent) {
-        this.parent = parent;
-    }
-
     public AST getParent() {
         return parent;
+    }
+
+    public void setParent(AST parent) {
+        this.parent = parent;
     }
 
     public void addChild(AST child) {

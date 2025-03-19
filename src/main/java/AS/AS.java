@@ -5,9 +5,9 @@ import java.util.List;
 
 public class AS {
     private ASNode root;
-    private List<AS> children;
+    private ArrayList<AS> children;
 
-    public AS(ASNode root, List<AS> children) {
+    public AS(ASNode root, ArrayList<AS> children) {
         this.root = root;
         this.children = children != null ? children : new ArrayList<>();
     }
@@ -24,12 +24,8 @@ public class AS {
         this.root = root;
     }
 
-    public List<AS> getChildren() {
+    public ArrayList<AS> getChildren() {
         return children;
-    }
-
-    public void setChildren(List<AS> children) {
-        this.children = children;
     }
 
     public void addChild(AS child) {
@@ -60,7 +56,7 @@ public class AS {
             return;
         }
 
-        // removeUnaryRelations();
+        removeUnaryRelations();
         removeNonTerminalLeafSubtrees();
         removeDeadLeaves();
         pruneChildren();
@@ -73,17 +69,17 @@ public class AS {
     private void removeUnaryRelations() {
         int nb_enfants = getChildren().size();
         for (int i = 0; i < nb_enfants; i++) {
-            AS child = getChildren().get(i);
-
-            if (child.getChildren().isEmpty()) {
-                continue;
-            }
-
-            while (child.getChildren().size() == 1) {
-                child = child.getChildren().getFirst();
-            }
-
-            children.set(i, child);
+//            AS child = getChildren().get(i);
+//
+//            if (child.getChildren().isEmpty()) {
+//                continue;
+//            }
+//
+//            while (child.getChildren().size() == 1) {
+//                child = child.getChildren().getFirst();
+//            }
+//
+//            children.set(i, child);
 
             handleAssociativity(i);
             removeRedondance(i);
@@ -92,41 +88,42 @@ public class AS {
     }
 
     private void removeRedondance(int index) {
+        if (index < 0 || index >= getChildren().size()) {
+            return;
+        }
+
         AS child = getChildren().get(index);
 
-        if ((child.getRoot().getName().equals("MoreFunOrStatement")
+        if (child.getRoot().getName().equals("MoreFunOrStatement")
                 || child.getRoot().getName().equals("MoreIdents")
                 || child.getRoot().getName().equals("MoreExpr")
                 || child.getRoot().getName().equals("Expr")
                 || child.getRoot().getName().equals("MultExpr")
-                //|| child.getRoot().getName().equals("Suite")
+                || child.getRoot().getName().equals("Suite")
                 //|| child.getRoot().getName().equals("MoreExpr") //useless
                 //|| child.getRoot().getName().equals("MoreStatement")//undefined
                 || child.getRoot().getName().equals("Oneliner")
 
-                || child.getRoot().getName().equals("FunMoreStatement"))) {
+                || child.getRoot().getName().equals("FunMoreStatement")) {
 
             for (AS grandchild : child.children) {
                 addChild(grandchild);
             }
 
             removeChild(child);
-            child = getChildren().get(index);
-            child.prune();
         }
     }
 
     private void handleAssociativity(int index) {
         AS child = getChildren().get(index);
 
-        if ((child.getRoot().getName().equals(this.getRoot().getName())) && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
+        if (child.getRoot().getName().equals(getRoot().getName())
+                && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
             for (AS grandchild : child.children) {
                 addChild(grandchild);
             }
 
             removeChild(child);
-            child = getChildren().get(index);
-            child.prune();
         }
     }
 
@@ -149,13 +146,12 @@ public class AS {
             getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.COMMA));
         }
 
-
-//        if (root.getValue().equals("FunOneliner")) {
-//            if (getChildren().stream().anyMatch(child -> child.getRoot().tokenType.equals(TokenType.RETURN))) {
-//                getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.RETURN));
-//                root.setValue("RETURN");
-//            }
-//        }  // todo adapter pour relations unaires
+        if (root.getValue().equals("FunOneliner")) {
+            if (getChildren().stream().anyMatch(child -> child.getRoot().tokenType.equals(TokenType.RETURN))) {
+                getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.RETURN));
+                root.setValue("RETURN");
+            }
+        }
 
         getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
                 || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
