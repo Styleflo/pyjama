@@ -20,9 +20,6 @@ public class AS {
         return root;
     }
 
-    public void setRoot(ASNode root) {
-        this.root = root;
-    }
 
     public ArrayList<AS> getChildren() {
         return children;
@@ -49,6 +46,10 @@ public class AS {
             }
             return res;
         }
+    }
+
+    public AS getChild(int n) {
+        return getChildren().get(n);
     }
 
     public void prune() {
@@ -150,6 +151,8 @@ public class AS {
             if (getChildren().stream().anyMatch(child -> child.getRoot().tokenType.equals(TokenType.RETURN))) {
                 getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.RETURN));
                 root.setValue("RETURN");
+                root.tokenType = TokenType.RETURN;
+                root.nodeType = ASNodeType.TOKEN;
             }
         }
 

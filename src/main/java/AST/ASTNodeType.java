@@ -2,7 +2,7 @@ package AST;
 
 public enum ASTNodeType {
     Root,
-    FunctionsDeclaration,
+    FunctionsDeclarations,
     FunctionDeclaration,
     FunctionsParamaters,
     Return,
@@ -37,5 +37,10 @@ public enum ASTNodeType {
 
     Integer,
     String,
+    Boolean,
     Identifier,
+
+    Print,
+    Range,
+    Len,
 }

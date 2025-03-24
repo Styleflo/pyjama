@@ -14,7 +14,10 @@ public class CompilerResponse {
 
     public CompilerResponse(ParserResult parserResult) {
         if (!parserResult.isSuccess()) {
-            this.pruned_concrete_tree = "<div class=\"error\">" + parserResult.getError() + "</div>";
+            String errorHtml = "<div class=\"error\">" + parserResult.getError() + "</div>";
+            this.concrete_tree = errorHtml;
+            this.pruned_concrete_tree = errorHtml;
+            this.abstract_tree = errorHtml;
         } else {
             AS as = parserResult.getAS();
             String mermaidCode = ASVisualizer.generateMermaidCode(as);

@@ -2,8 +2,10 @@ package AST;
 
 import AS.AS;
 import AS.TokenType;
+import AS.ASNode;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static AST.ASTNodeType.*;
 
@@ -102,9 +104,9 @@ public class ASTBuilder {
             // Find and process function body
             for (AS child : functionAS.getChildren()) {
                 if (child.getRoot().getName().equals("FunSuite") ||
-                        child.getRoot().getName().equals("FunStatement")) {
+                        child.getRoot().getName().equals("FunStatement") ||
+                        child.getRoot().getName().equals("FunOneliner")) {
                     processStatements(bodyTree, child);
-                    break;
                 }
             }
         }
@@ -114,35 +116,111 @@ public class ASTBuilder {
 
     private AST buildStatement(AS statementAS) {
         // Create appropriate AST node based on statement type
-        for (AS child : statementAS.getChildren()) {
-            String childName = child.getRoot().getName();
-            TokenType tokenType = child.getRoot().getTokenType();
+        ASNode firstChildRoot = statementAS.getChild(0).getRoot();
 
-            // Handle different statement types
-            if (childName.equals("if")) {
-                return buildIfStatement(statementAS);
-            } else if (childName.equals("for")) {
-                return buildForLoop(statementAS);
-            } else if (tokenType == TokenType.RETURN) {
-                return buildReturn(statementAS);
-            } else if (tokenType == TokenType.PRINT) {
-                return buildPrint(statementAS);
-            } else if (childName.equals("CallOrDefOrList") && child.getChildren().size() > 0) {
-                // This could be a function call or list access on the left side of an assignment
-                if (statementAS.getChildren().stream().anyMatch(c -> c.getRoot().tokenType == TokenType.EQUAL)) {
-                    return buildAssignment(statementAS);
-                } else {
-                    return buildFunctionCall(child);
-                }
-            } else if (childName.equals("IDENTIFIER")) {
-                // Check if this is a variable assignment
-                if (statementAS.getChildren().stream().anyMatch(c -> c.getRoot().tokenType == TokenType.EQUAL)) {
-                    return buildAssignment(statementAS);
-                }
+        if (firstChildRoot.getTokenType().equals(TokenType.IDENTIFIER)) {
+            if (statementAS.getChild(1).getChild(0).getRoot().getTokenType().equals(TokenType.LEFT_PAREN)) {
+                return buildFunctionCall(statementAS);
+            } else {
+                return buildAssignment(statementAS);
             }
         }
 
+        if (firstChildRoot.getTokenType().equals(TokenType.PRINT)) {
+            return buildPrint(statementAS);
+        }
+
+        if (firstChildRoot.getTokenType().equals(TokenType.RETURN)) {
+            return buildReturn(statementAS);
+        }
+
+        if (firstChildRoot.getTokenType().equals(TokenType.IF)) {
+            return buildIfStatement(statementAS);
+        }
+
+        if (firstChildRoot.getTokenType().equals(TokenType.FOR)) {
+            return buildForLoop(statementAS);
+        }
+
         return null;
+    }
+
+    private AST buildPrint(AS printAS) {
+        // Create a function call node representing print
+        AST printTree = new AST(new ASTNode(Print));
+        AST argsTree = new AST(new ASTNode(FunctionCallArguments));
+
+        if (printAS.getChildren().size() > 4) {
+            AS expressionAS = new AS(new ASNode("Expression"));
+            expressionAS.addChild(printAS.getChild(3));
+            expressionAS.addChild(printAS.getChild(4));
+            argsTree.addChild(buildExpression(expressionAS));
+        } else {
+            argsTree.addChild(new AST(new ASTNode(Identifier, printAS.getChild(3).getRoot().getValue())));
+        }
+
+
+        printTree.addChild(argsTree);
+
+        return printTree;
+    }
+
+    private AST buildFunctionCall(AS callAS) {
+        // Create a function call node
+        AST callTree = new AST(new ASTNode(FunctionCall));
+
+        callTree.addChild(new AST(new ASTNode(Identifier, callAS.getChild(0).getRoot().getValue())));
+
+        AST argsTree = new AST(new ASTNode(FunctionCallArguments));
+
+        callTree.addChild(argsTree);
+
+        argsTree.getChildren().addAll(getFunctionsArgsTrees(callAS.getChild(1)));
+
+        return callTree;
+    }
+
+    private ArrayList<AST> getFunctionsArgsTrees(AS argsAS) {
+        if (argsAS.getChild(0).getRoot().getTokenType().equals(TokenType.LEFT_PAREN)) {
+            argsAS.getChildren().removeFirst();
+            argsAS.getChildren().removeFirst();
+        }
+
+        if (!argsAS.getChild(0).getRoot().getName().equals("MoreExpr")) {
+            // Single argument
+            ArrayList<AST> argsTrees = new ArrayList<>();
+            AST argAST;
+
+            if (argsAS.getChildren().size() == 1) {
+                argAST = new AST(new ASTNode(Identifier, argsAS.getChild(0).getRoot().getValue()));
+            } else {
+                // 2 children, argument is an expression
+                argAST = buildExpression(argsAS);
+            }
+
+            argsTrees.add(argAST);
+
+            return argsTrees;
+        } else {
+            // Multiple arguments
+            ArrayList<AST> argsTrees = new ArrayList<>();
+            AST argAST;
+
+            if (argsAS.getChildren().size() == 2) {
+                argAST = new AST(new ASTNode(Identifier, argsAS.getChild(1).getRoot().getValue()));
+            } else {
+                // 3 children, argument is an expression
+                AS exprAS = new AS(new ASNode("Expression"));
+                exprAS.addChild(argsAS.getChild(1));
+                exprAS.addChild(argsAS.getChild(2));
+                argAST = buildExpression(exprAS);
+            }
+
+            argsTrees.add(argAST);
+            argsTrees.addAll(getFunctionsArgsTrees(argsAS.getChild(0)));
+
+            return argsTrees;
+        }
     }
 
     private AST buildIfStatement(AS ifStatementAS) {
@@ -264,31 +342,12 @@ public class ASTBuilder {
                     returnTree.addChild(exprTree);
                 }
                 break;
+            } else if (child.getRoot().getTokenType().equals(TokenType.IDENTIFIER)) {
+                returnTree.addChild(new AST(new ASTNode(Identifier, child.getRoot().getValue())));
             }
         }
 
         return returnTree;
-    }
-
-    private AST buildPrint(AS printAS) {
-        // Create a function call node representing print
-        AST printTree = new AST(new ASTNode(FunctionCall, "print"));
-        AST argsTree = new AST(new ASTNode(FunctionCallArguments));
-        printTree.addChild(argsTree);
-
-        // Process arguments
-        for (AS child : printAS.getChildren()) {
-            if (child.getRoot().getName().equals("CallOrDefOrList") ||
-                    child.getRoot().getName().equals("ListOrExpr")) {
-                AST argTree = buildExpression(child);
-                if (argTree != null) {
-                    argsTree.addChild(argTree);
-                }
-                break;
-            }
-        }
-
-        return printTree;
     }
 
     private AST buildAssignment(AS assignmentAS) {
@@ -379,53 +438,6 @@ public class ASTBuilder {
         return listTree;
     }
 
-    private AST buildFunctionCall(AS callAS) {
-        // Check if it's a function call
-        String functionName = null;
-        ArrayList<AS> args = new ArrayList<>();
-
-        for (AS child : callAS.getChildren()) {
-            if (child.getRoot().getTokenType() == TokenType.IDENTIFIER && functionName == null) {
-                functionName = child.getRoot().getValue();
-            } else if (functionName != null) {
-                // Add to arguments
-                args.add(child);
-            }
-        }
-
-        if (functionName != null) {
-            // Check if this is a list access rather than a function call
-            if (args.size() == 1 && args.get(0).getRoot().getName().equals("Const")) {
-                return buildListAccess(callAS);
-            }
-
-            AST functionCallTree = new AST(new ASTNode(FunctionCall, functionName));
-            AST argsTree = new AST(new ASTNode(FunctionCallArguments));
-            functionCallTree.addChild(argsTree);
-
-            // Process arguments
-            for (AS arg : args) {
-                if (arg.getRoot().getTokenType() == TokenType.IDENTIFIER) {
-                    argsTree.addChild(new AST(new ASTNode(Identifier, arg.getRoot().getValue())));
-                } else if (arg.getRoot().getName().equals("Const")) {
-                    AST constTree = buildConstant(arg);
-                    if (constTree != null) {
-                        argsTree.addChild(constTree);
-                    }
-                } else if (arg.getRoot().getName().equals("ListOrExpr")) {
-                    AST exprTree = buildExpression(arg);
-                    if (exprTree != null) {
-                        argsTree.addChild(exprTree);
-                    }
-                }
-            }
-
-            return functionCallTree;
-        }
-
-        return null;
-    }
-
     private AST buildExpression(AS exprAS) {
         String nodeName = exprAS.getRoot().getName();
 
@@ -456,32 +468,17 @@ public class ASTBuilder {
             }
 
             if (operatorType != null) {
-                ASTNodeType astNodeType = null;
+                ASTNodeType astNodeType = switch (operatorType) {
+                    case EQUAL_EQUAL -> Equals;
+                    case LESS -> LessThan;
+                    case GREATER -> GreaterThan;
+                    case LESS_EQUAL -> LessThanOrEqual;
+                    case GREATER_EQUAL -> GreaterThanOrEqual;
+                    case BANG_EQUAL -> NotEquals;
+                    default -> null;
+                };
 
-                switch (operatorType) {
-                    case EQUAL_EQUAL:
-                        astNodeType = Equals;
-                        break;
-                    case LESS:
-                        astNodeType = LessThan;
-                        break;
-                    case GREATER:
-                        astNodeType = GreaterThan;
-                        break;
-                    case LESS_EQUAL:
-                        astNodeType = LessThanOrEqual;
-                        break;
-                    case GREATER_EQUAL:
-                        astNodeType = GreaterThanOrEqual;
-                        break;
-                    case BANG_EQUAL:
-                        astNodeType = NotEquals;
-                        break;
-                }
-
-                if (astNodeType != null) {
-                    return buildBinaryOperation(exprAS, astNodeType);
-                }
+                return buildBinaryOperation(exprAS, astNodeType);
             }
         } else if (nodeName.equals("Sum")) {
             return buildBinaryOperation(exprAS, Plus);
@@ -567,7 +564,7 @@ public class ASTBuilder {
                 return new AST(new ASTNode(String, child.getRoot().getValue()));
             } else if (child.getRoot().getTokenType() == TokenType.TRUE ||
                     child.getRoot().getTokenType() == TokenType.FALSE) {
-                // Handle boolean constants if needed
+                return new AST(new ASTNode(Boolean, child.getRoot().getValue()));
             }
         }
 
@@ -575,24 +572,23 @@ public class ASTBuilder {
     }
 
     private void processStatements(AST parentTree, AS statementsAS) {
-        // Process a block of statements
-        if (statementsAS.getRoot().getName().equals("FunStatement")) {
-            // Handle function body statements
-            for (AS child : statementsAS.getChildren()) {
-                if (child.getRoot().getTokenType() == TokenType.RETURN) {
-                    AST returnTree = buildReturn(statementsAS);
-                    parentTree.addChild(returnTree);
-                    break;
+        String nodeName = statementsAS.getRoot().getName();
+
+        switch (nodeName) {
+            case "return" -> {
+                AST returnTree = buildReturn(statementsAS);
+                parentTree.addChild(returnTree);
+            }
+            case "FunOneliner", "Statement" -> {
+                AST statementTree = buildStatement(statementsAS);
+                if (statementTree != null) {
+                    parentTree.addChild(statementTree);
                 }
             }
-        } else if (statementsAS.getRoot().getName().equals("MoreStatement")) {
-            // Handle regular statements in blocks (like in for loops or if statements)
-            for (AS child : statementsAS.getChildren()) {
-                if (child.getRoot().getName().equals("Statement")) {
-                    AST statementTree = buildStatement(child);
-                    if (statementTree != null) {
-                        parentTree.addChild(statementTree);
-                    }
+            case "FunStatement", "FunSuite", "MoreStatement" -> {
+                // Process all statements in a block
+                for (AS child : statementsAS.getChildren()) {
+                    processStatements(parentTree, child);
                 }
             }
         }
