@@ -252,47 +252,25 @@ public class ASTBuilder {
         // Create for loop node
         AST forLoopTree = new AST(new ASTNode(For));
 
-        // Extract iterator variable (usually 'i' in your example)
-        String iteratorName = null;
-        // Extract iterable expression (usually 'range(5)' in your example)
-        AS iterableAS = null;
+        // Extract iterator variable
+        String iteratorName = forLoopAS.getChild(1).getRoot().getValue();
+        AST iteratorTree = new AST(new ASTNode(ForIterator));
+        iteratorTree.addChild(new AST(new ASTNode(Identifier, iteratorName)));
+        forLoopTree.addChild(iteratorTree);
+
+        // Extract iterable expression
+        AST iterableTree = new AST(new ASTNode(ForIterable));
+        AS iterableAS = new AS(new ASNode("Expression"));
+        for (int i = 4; i < forLoopAS.getChildren().size() - 2; i++) {
+            iterableAS.addChild(forLoopAS.getChild(i));
+        }
+        iterableTree.addChild(buildExpression(iterableAS));
+        forLoopTree.addChild(iterableTree);
+
         // Extract body statements
-        AS bodyAS = null;
-
-        for (AS child : forLoopAS.getChildren()) {
-            if (child.getRoot().getTokenType() == TokenType.IDENTIFIER && iteratorName == null) {
-                iteratorName = child.getRoot().getValue();
-            } else if (child.getRoot().getName().equals("CallOrDefOrList") && iterableAS == null) {
-                iterableAS = child;
-            } else if (child.getRoot().getName().equals("MoreStatement") && bodyAS == null) {
-                bodyAS = child;
-            }
-        }
-
-        // Add iterator variable node
-        if (iteratorName != null) {
-            AST iteratorTree = new AST(new ASTNode(ForIterator));
-            iteratorTree.addChild(new AST(new ASTNode(Identifier, iteratorName)));
-            forLoopTree.addChild(iteratorTree);
-        }
-
-        // Add iterable expression node
-        if (iterableAS != null) {
-            AST iterableTree = new AST(new ASTNode(ForIterable));
-            AST functionCallTree = buildExpression(iterableAS);
-            if (functionCallTree != null) {
-                iterableTree.addChild(functionCallTree);
-            }
-            forLoopTree.addChild(iterableTree);
-        }
-
-        // Add body statements
         AST bodyTree = new AST(new ASTNode(Statements));
         forLoopTree.addChild(bodyTree);
-
-        if (bodyAS != null) {
-            processStatements(bodyTree, bodyAS);
-        }
+        processStatements(bodyTree, forLoopAS.getChildren().getLast());
 
         return forLoopTree;
     }

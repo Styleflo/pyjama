@@ -23,6 +23,7 @@ public class CompilerResponse {
             String mermaidCode = ASVisualizer.generateMermaidCode(as);
             this.concrete_tree = "<div class=\"mermaid\">" + mermaidCode + "</div>";
             as.prune();
+            as.fixIfAndForSubtrees();
             String mermaidCode2 = ASVisualizer.generateMermaidCode(as);
             this.pruned_concrete_tree = "<div class=\"mermaid\">" + mermaidCode2 + "</div>";
             AST ast = new ASTBuilder(as).build().getAst();

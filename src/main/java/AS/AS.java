@@ -1,7 +1,6 @@
 package AS;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class AS {
     private ASNode root;
@@ -61,7 +60,6 @@ public class AS {
         removeNonTerminalLeafSubtrees();
         removeDeadLeaves();
         pruneChildren();
-        fixIfSubtrees();
     }
 
     private void removeNonTerminalLeafSubtrees() {
@@ -182,13 +180,13 @@ public class AS {
         }
     }
 
-    private void fixIfSubtrees() {
-        fixIfSubtrees(this);
+    public void fixIfAndForSubtrees() {
+        fixIfAndForSubtrees(this);
     }
 
-    private void fixIfSubtrees(AS subtree) {
+    private void fixIfAndForSubtrees(AS subtree) {
         for (AS child : subtree.getChildren()) {
-            fixIfSubtrees(child);
+            fixIfAndForSubtrees(child);
         }
 
         if (!subtree.getRoot().getName().equals("MoreStatement")) {
@@ -198,8 +196,9 @@ public class AS {
         AS firstChild = subtree.getChild(0);
 
         if (firstChild.getRoot().getName().equals("Statement")) {
-            AS fistChild = firstChild.getChild(0);
-            if (fistChild.getRoot().getTokenType().equals(TokenType.IF)) {
+            AS firstChild2 = firstChild.getChild(0);
+            if (firstChild2.getRoot().getTokenType().equals(TokenType.IF)
+                    || firstChild2.getRoot().getTokenType().equals(TokenType.FOR)) {
                 for (AS child : firstChild.getChildren()) {
                     if (child.getRoot().getName().equals("StatementOrNot")) {
                         AS nextStatement = child.getChild(0);
