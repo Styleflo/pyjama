@@ -213,43 +213,36 @@ public class ASTBuilder {
         // Create if statement node
         AST ifTree = new AST(new ASTNode(If));
 
+        int conditionTreeIndex = 2;
+        boolean hasElseBlock = false;
+
+        // Check if it has an else block
+        if (ifStatementAS.getChild(2).getRoot().getName().equals("Else")) {
+            conditionTreeIndex += 1;
+            hasElseBlock = true;
+        }
+
         // Extract condition
         AST conditionTree = new AST(new ASTNode(IfCondition));
         ifTree.addChild(conditionTree);
 
+        AS expressionAS = new AS(new ASNode("Expression"));
+        for (int i = conditionTreeIndex; i < ifStatementAS.getChildren().size() - 2; i++) {
+            expressionAS.addChild(ifStatementAS.getChild(i));
+        }
+        conditionTree.addChild(buildExpression(expressionAS));
+
         // Extract 'then' block
-        AST thenBlockTree = new AST(new ASTNode(Statements));
+        AST thenBlockTree = new AST(new ASTNode(ThenStatements));
         ifTree.addChild(thenBlockTree);
 
-        // Check for 'else' block
-        boolean hasElseBlock = false;
+        processStatements(thenBlockTree, ifStatementAS.getChildren().getLast());
 
-        for (AS child : ifStatementAS.getChildren()) {
-            if (child.getRoot().getName().equals("ListOrExpr") ||
-                    child.getRoot().getName().equals("Binop")) {
-                // This is the condition part
-                AST expressionTree = buildExpression(child);
-                if (expressionTree != null) {
-                    conditionTree.addChild(expressionTree);
-                }
-            } else if (child.getRoot().getName().equals("MoreStatement") && !hasElseBlock) {
-                // This is the 'then' block
-                processStatements(thenBlockTree, child);
-            } else if (child.getRoot().getName().equals("Else")) {
-                hasElseBlock = true;
-                // Create 'else' block
-                AST elseBlockTree = new AST(new ASTNode(Else));
-                ifTree.addChild(elseBlockTree);
-
-                // Find 'else' body
-                for (AS elseChild : child.getChildren()) {
-                    if (elseChild.getRoot().getName().equals("MoreStatement")) {
-                        AST elseStatementsTree = new AST(new ASTNode(Statements));
-                        elseBlockTree.addChild(elseStatementsTree);
-                        processStatements(elseStatementsTree, elseChild);
-                    }
-                }
-            }
+        // Extract 'else' block
+        if (hasElseBlock) {
+            AST elseBlockTree = new AST(new ASTNode(ElseStatements));
+            ifTree.addChild(elseBlockTree);
+            processStatements(elseBlockTree, ifStatementAS.getChild(2).getChild(2));
         }
 
         return ifTree;

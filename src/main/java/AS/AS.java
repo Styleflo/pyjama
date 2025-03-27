@@ -61,6 +61,7 @@ public class AS {
         removeNonTerminalLeafSubtrees();
         removeDeadLeaves();
         pruneChildren();
+        fixIfSubtrees();
     }
 
     private void removeNonTerminalLeafSubtrees() {
@@ -165,5 +166,49 @@ public class AS {
                 || child.getRoot().tokenType.equals(TokenType.BEGIN)
                 || child.getRoot().tokenType.equals(TokenType.END)
                 || child.getRoot().tokenType.equals(TokenType.DEF));
+    }
+
+    private void insertStatement(AS moreStatementTree, AS statement) {
+        if (moreStatementTree.getChildren().size() == 1) {
+            // No more MoreStatmement
+            moreStatementTree.addChild(statement);
+        } else {
+            // Second child is MoreStatement
+            AS newMoreStatementChild = new AS(new ASNode("MoreStatement"));
+            newMoreStatementChild.addChild(statement);
+            newMoreStatementChild.addChild(moreStatementTree.getChild(1));
+            moreStatementTree.getChildren().removeLast();
+            moreStatementTree.getChildren().add(newMoreStatementChild);
+        }
+    }
+
+    private void fixIfSubtrees() {
+        fixIfSubtrees(this);
+    }
+
+    private void fixIfSubtrees(AS subtree) {
+        for (AS child : subtree.getChildren()) {
+            fixIfSubtrees(child);
+        }
+
+        if (!subtree.getRoot().getName().equals("MoreStatement")) {
+            return;
+        }
+
+        AS firstChild = subtree.getChild(0);
+
+        if (firstChild.getRoot().getName().equals("Statement")) {
+            AS fistChild = firstChild.getChild(0);
+            if (fistChild.getRoot().getTokenType().equals(TokenType.IF)) {
+                for (AS child : firstChild.getChildren()) {
+                    if (child.getRoot().getName().equals("StatementOrNot")) {
+                        AS nextStatement = child.getChild(0);
+                        insertStatement(subtree, nextStatement);
+                    }
+                }
+
+                firstChild.getChildren().removeIf(c -> c.getRoot().getName().equals("StatementOrNot"));
+            }
+        }
     }
 }
