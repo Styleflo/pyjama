@@ -103,14 +103,16 @@ public class AS {
                 //|| child.getRoot().getName().equals("MoreExpr") //useless
                 //|| child.getRoot().getName().equals("MoreStatement")//undefined
                 || child.getRoot().getName().equals("Oneliner")
-
                 || child.getRoot().getName().equals("FunMoreStatement")) {
 
-            for (AS grandchild : child.children) {
-                addChild(grandchild);
-            }
-
             removeChild(child);
+
+            int k = 0;
+
+            for (AS grandchild : child.children) {
+                children.add(index + k, grandchild);
+                k++;
+            }
         }
     }
 
@@ -155,11 +157,10 @@ public class AS {
             }
         }
 
+        // Brackets and paren are used to detect blocks, don't remove them
         getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
                 || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
                 || child.getRoot().tokenType.equals(TokenType.COMMA)
-                || child.getRoot().tokenType.equals(TokenType.LEFT_BRACKET)
-                || child.getRoot().tokenType.equals(TokenType.RIGHT_BRACKET)
                 || child.getRoot().tokenType.equals(TokenType.NEWLINE)
                 || child.getRoot().tokenType.equals(TokenType.BEGIN)
                 || child.getRoot().tokenType.equals(TokenType.END)

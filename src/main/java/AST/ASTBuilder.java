@@ -276,34 +276,8 @@ public class ASTBuilder {
     }
 
     private AST buildReturn(AS returnAS) {
-        // Create return node
         AST returnTree = new AST(new ASTNode(Return));
-
-        // Find expression to return
-        for (AS child : returnAS.getChildren()) {
-            if (child.getRoot().getName().equals("MathOrNot")) {
-                AST exprTree = buildExpression(child);
-                if (exprTree != null) {
-                    returnTree.addChild(exprTree);
-                }
-                break;
-            } else if (child.getRoot().getName().equals("Const")) {
-                AST constTree = buildConstant(child);
-                if (constTree != null) {
-                    returnTree.addChild(constTree);
-                }
-                break;
-            } else if (child.getRoot().getName().equals("ListOrExpr")) {
-                AST exprTree = buildExpression(child);
-                if (exprTree != null) {
-                    returnTree.addChild(exprTree);
-                }
-                break;
-            } else if (child.getRoot().getTokenType().equals(TokenType.IDENTIFIER)) {
-                returnTree.addChild(new AST(new ASTNode(Identifier, child.getRoot().getValue())));
-            }
-        }
-
+        returnTree.addChild(buildExpression(returnAS));
         return returnTree;
     }
 
@@ -311,39 +285,11 @@ public class ASTBuilder {
         // Create assignment node
         AST assignmentTree = new AST(new ASTNode(VariableAssignment));
 
-        // Find left side (target) and right side (value)
-        AST targetTree = null;
-        AST valueTree = null;
-        boolean foundEquals = false;
+        // Assignee
+        assignmentTree.addChild(new AST(new ASTNode(Identifier, assignmentAS.getChild(0).getRoot().getValue())));
 
-        for (AS child : assignmentAS.getChildren()) {
-            if (child.getRoot().tokenType == TokenType.EQUAL) {
-                foundEquals = true;
-                continue;
-            }
-
-            if (!foundEquals) {
-                // Left side (target) - could be variable or list access
-                if (child.getRoot().tokenType == TokenType.IDENTIFIER) {
-                    targetTree = new AST(new ASTNode(Identifier, child.getRoot().getValue()));
-                } else if (child.getRoot().getName().equals("CallOrDefOrList")) {
-                    // This could be list access
-                    targetTree = buildListAccess(child);
-                }
-            } else {
-                // Right side (value)
-                valueTree = buildExpression(child);
-            }
-        }
-
-        // Add target and value to assignment node
-        if (targetTree != null) {
-            assignmentTree.addChild(targetTree);
-        }
-
-        if (valueTree != null) {
-            assignmentTree.addChild(valueTree);
-        }
+        // Value
+        assignmentTree.addChild(buildExpression(assignmentAS.getChild(1)));
 
         return assignmentTree;
     }
@@ -386,9 +332,7 @@ public class ASTBuilder {
                     child.getRoot().getName().equals("ListOrExpr") ||
                     child.getRoot().getName().equals("CallOrDefOrList")) {
                 AST elementTree = buildExpression(child);
-                if (elementTree != null) {
-                    listTree.addChild(elementTree);
-                }
+                listTree.addChild(elementTree);
             }
         }
 
@@ -492,9 +436,7 @@ public class ASTBuilder {
                     child.getRoot().getName().equals("CallOrDefOrList")) {
 
                 AST operandTree = buildExpression(child);
-                if (operandTree != null) {
-                    operands.add(operandTree);
-                }
+                operands.add(operandTree);
             }
         }
 
@@ -534,7 +476,7 @@ public class ASTBuilder {
         String nodeName = statementsAS.getRoot().getName();
 
         switch (nodeName) {
-            case "return" -> {
+            case "RETURN" -> {
                 AST returnTree = buildReturn(statementsAS);
                 parentTree.addChild(returnTree);
             }
