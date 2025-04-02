@@ -1,15 +1,14 @@
 package AST;
 
 import AS.AS;
-import AS.TokenType;
 import AS.ASNode;
-import org.apache.el.parser.Token;
+import AS.TokenType;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 import static AST.ASTNodeType.*;
+import static com.sun.source.tree.Tree.Kind.GREATER_THAN_EQUAL;
 
 public class ASTBuilder {
     private final AST ast;
@@ -215,7 +214,7 @@ public class ASTBuilder {
         // Create if statement node
         AST ifTree = new AST(new ASTNode(If));
 
-         // Extract condition
+        // Extract condition
         AST conditionTree = new AST(new ASTNode(IfCondition));
         ifTree.addChild(conditionTree);
 
@@ -356,84 +355,6 @@ public class ASTBuilder {
         return listTree;
     }
 
-    private AST buildExpression(AS exprAS) {
-        return new AST(new ASTNode(Root));
-
-//        String nodeName = exprAS.getRoot().getName();
-//
-//        // Handle binary operations
-//        if (nodeName.equals("Binop")) {
-//            // Find operator type
-//            TokenType operatorType = null;
-//            for (AS child : exprAS.getChildren()) {
-//                if (child.getRoot().tokenType == TokenType.EQUAL_EQUAL) {
-//                    operatorType = TokenType.EQUAL_EQUAL;
-//                    break;
-//                } else if (child.getRoot().tokenType == TokenType.LESS_EQUAL) {
-//                    operatorType = TokenType.LESS_EQUAL;
-//                    break;
-//                } else if (child.getRoot().tokenType == TokenType.GREATER_EQUAL) {
-//                    operatorType = TokenType.GREATER_EQUAL;
-//                    break;
-//                } else if (child.getRoot().tokenType == TokenType.LESS) {
-//                    operatorType = TokenType.LESS;
-//                    break;
-//                } else if (child.getRoot().tokenType == TokenType.GREATER) {
-//                    operatorType = TokenType.GREATER;
-//                    break;
-//                } else if (child.getRoot().tokenType == TokenType.BANG_EQUAL) {
-//                    operatorType = TokenType.BANG_EQUAL;
-//                    break;
-//                }
-//            }
-//
-//            if (operatorType != null) {
-//                ASTNodeType astNodeType = switch (operatorType) {
-//                    case EQUAL_EQUAL -> Equals;
-//                    case LESS -> LessThan;
-//                    case GREATER -> GreaterThan;
-//                    case LESS_EQUAL -> LessThanOrEqual;
-//                    case GREATER_EQUAL -> GreaterThanOrEqual;
-//                    case BANG_EQUAL -> NotEquals;
-//                    default -> null;
-//                };
-//
-//                return buildBinaryOperation(exprAS, astNodeType);
-//            }
-//        } else if (nodeName.equals("Sum")) {
-//            return buildBinaryOperation(exprAS, Plus);
-//        } else if (nodeName.equals("Prod")) {
-//            return buildBinaryOperation(exprAS, Multiply);
-//        } else if (nodeName.equals("MathExpr")) {
-//            if (!exprAS.getChildren().isEmpty()) {
-//                return buildExpression(exprAS.getChildren().getFirst());
-//            }
-//        } else if (nodeName.equals("Const")) {
-//            return buildConstant(exprAS);
-//        } else if (nodeName.equals("ListOrExpr")) {
-//            if (!exprAS.getChildren().isEmpty()) {
-//                return buildExpression(exprAS.getChildren().getFirst());
-//            }
-//        } else if (nodeName.equals("CallOrDefOrList")) {
-//            // This could be list access, function call, or list definition
-//            if (exprAS.getChildren().size() >= 2) {
-//                // Check first child
-//                AS firstChild = exprAS.getChildren().getFirst();
-//                if (firstChild.getRoot().tokenType == TokenType.IDENTIFIER) {
-//                    // Could be function call or list access
-//                    return buildFunctionCall(exprAS);
-//                } else if (firstChild.getRoot().tokenType == TokenType.LEFT_BRACKET) {
-//                    // List definition
-//                    return buildList(exprAS);
-//                }
-//            }
-//        } else if (exprAS.getRoot().getTokenType() == TokenType.IDENTIFIER) {
-//            return new AST(new ASTNode(Identifier, exprAS.getRoot().getValue()));
-//        }
-//
-//        return null;
-    }
-
     private AST buildBinaryOperation(AS operationAS, ASTNodeType operationType) {
         AST operationTree = new AST(new ASTNode(operationType));
 
@@ -487,6 +408,223 @@ public class ASTBuilder {
         }
 
         return null;
+    }
+
+    private AST buildExpression(AS exprAS) {
+        // Refining
+        if (exprAS.getRoot().getName().equals("CallOrDefOrList")) {
+            if (exprAS.getChildren().getLast().getRoot().getName().equals("")) {
+
+                exprAS = exprAS.getChild(1);
+            }
+        }
+
+        // Check if this is a constant
+        if (exprAS.getRoot().getName().equals("Const")) {
+            return buildConstant(exprAS);
+        }
+
+        // Check if this is a list creation
+        if (exprAS.getChildren().size() >= 2 &&
+                exprAS.getChild(0).getRoot().getTokenType() == TokenType.LEFT_BRACKET) {
+            return buildList(exprAS);
+        }
+
+        // Check for unary operations
+        if (exprAS.getChildren().size() >= 2) {
+            // Handle negation
+            if (exprAS.getChild(0).getRoot().getTokenType() == TokenType.MINUS) {
+                AST negationTree = new AST(new ASTNode(Minus));
+                // Build expression from the rest of the tree
+                AS subExprAS = new AS(new ASNode("Expression"));
+                for (int i = 1; i < exprAS.getChildren().size(); i++) {
+                    subExprAS.addChild(exprAS.getChild(i));
+                }
+                negationTree.addChild(buildExpression(subExprAS));
+                return negationTree;
+            }
+
+            // Handle logical not
+            if (exprAS.getChild(0).getRoot().getTokenType() == TokenType.NOT) {
+                AST notTree = new AST(new ASTNode(Not));
+                // Build expression from the rest of the tree
+                AS subExprAS = new AS(new ASNode("Expression"));
+                for (int i = 1; i < exprAS.getChildren().size(); i++) {
+                    subExprAS.addChild(exprAS.getChild(i));
+                }
+                notTree.addChild(buildExpression(subExprAS));
+                return notTree;
+            }
+        }
+
+        // Check for function calls
+        if (exprAS.getChildren().size() >= 2 &&
+                exprAS.getChild(0).getRoot().getTokenType() == TokenType.IDENTIFIER &&
+                exprAS.getChild(1).getRoot().getName().equals("CallOrNot") &&
+                !exprAS.getChild(1).getChildren().isEmpty() &&
+                exprAS.getChild(1).getChild(0).getRoot().getTokenType() == TokenType.LEFT_PAREN) {
+
+            return buildFunctionCall(exprAS);
+        }
+
+        // Check for identifiers
+        if (!exprAS.getChildren().isEmpty() &&
+                exprAS.getChild(0).getRoot().getTokenType() == TokenType.IDENTIFIER) {
+            // Check if it's list access
+            if (exprAS.getChildren().size() >= 2 &&
+                    exprAS.getChild(1).getRoot().getName().equals("ListOrExpr") &&
+                    !exprAS.getChild(1).getChildren().isEmpty() &&
+                    exprAS.getChild(1).getChild(0).getRoot().getTokenType() == TokenType.LEFT_BRACKET) {
+
+                return buildListAccess(exprAS);
+            }
+
+            // Simple identifier
+            return new AST(new ASTNode(Identifier, exprAS.getChild(0).getRoot().getValue()));
+        }
+
+        // Check for binary operations
+        for (int i = 0; i < exprAS.getChildren().size(); i++) {
+            AS child = exprAS.getChild(i);
+
+            // If we find a ListOrExpr node, it might contain binary operations
+            if (child.getRoot().getName().equals("ListOrExpr") &&
+                    child.getChildren().size() >= 2 &&
+                    child.getChild(0).getRoot().getName().equals("Binop")) {
+
+                TokenType opType = child.getChild(0).getChild(0).getRoot().getTokenType();
+                ASTNodeType nodeType = mapOperatorToNodeType(opType);
+
+                AST operationTree = new AST(new ASTNode(nodeType));
+
+                // Left operand is everything before this node
+                AS leftExprAS = new AS(new ASNode("Expression"));
+                for (int j = 0; j < i; j++) {
+                    leftExprAS.addChild(exprAS.getChild(j));
+                }
+                operationTree.addChild(buildExpression(leftExprAS));
+
+                // Right operand is the expression after the operator
+                operationTree.addChild(buildExpression(child.getChild(1)));
+
+                return operationTree;
+            }
+
+            // Check for math operations
+            if (child.getRoot().getName().equals("MathOrNot") &&
+                    !child.getChildren().isEmpty()) {
+                // Arithmetic operations are in child nodes
+                for (AS mathChild : child.getChildren()) {
+                    if (mathChild.getRoot().getName().equals("Sum") ||
+                            mathChild.getRoot().getName().equals("Prod")) {
+                        // We found math operations - get the left operand
+                        AS leftExprAS = new AS(new ASNode("Expression"));
+                        for (int j = 0; j < i; j++) {
+                            leftExprAS.addChild(exprAS.getChild(j));
+                        }
+
+                        return buildArithmeticExpression(leftExprAS, mathChild);
+                    }
+                }
+            }
+        }
+
+        // If there are no operations, but there's a parenthesized expression
+        for (AS child : exprAS.getChildren()) {
+            if (child.getRoot().getName().equals("MathExpr") ||
+                    (child.getChildren().size() >= 3 &&
+                            child.getChild(0).getRoot().getTokenType() == TokenType.LEFT_PAREN)) {
+
+                // Extract the expression inside parentheses
+                AS innerExprAS = new AS(new ASNode("Expression"));
+
+                // Skip the first parenthesis
+                for (int i = 1; i < child.getChildren().size() - 1; i++) {
+                    innerExprAS.addChild(child.getChild(i));
+                }
+
+                return buildExpression(innerExprAS);
+            }
+        }
+
+        // Fallback for simple expressions that might have been missed
+        if (exprAS.getChildren().size() == 1) {
+            return buildExpression(exprAS.getChild(0));
+        }
+
+        // If we couldn't determine the expression type, return a placeholder
+        return new AST(new ASTNode(Identifier, "unresolved_expression"));
+    }
+
+    // Helper method to map token types to AST node types for binary operations
+    private ASTNodeType mapOperatorToNodeType(TokenType tokenType) {
+        return switch (tokenType) {
+            case PLUS -> Plus;
+            case MINUS -> Minus;
+            case STAR -> Multiply;
+            case DOUBLE_SLASH -> Divide;
+            case MOD -> Modulo;
+            case GREATER -> GreaterThan;
+            case LESS -> LessThan;
+            case GREATER_EQUAL -> GreaterThanOrEqual;
+            case LESS_EQUAL -> LessThanOrEqual;
+            case BANG_EQUAL -> NotEquals;
+            case EQUAL -> Equals;
+            case AND -> And;
+            case OR -> Or;
+            default -> null;
+        };
+    }
+
+    // Helper method to build arithmetic expressions like addition, subtraction, etc.
+    private AST buildArithmeticExpression(AS leftOperandAS, AS operationAS) {
+        if (operationAS.getChildren().isEmpty()) {
+            return buildExpression(leftOperandAS);
+        }
+
+        AS firstChild = operationAS.getChild(0);
+        TokenType opType = firstChild.getRoot().getTokenType();
+
+        if (opType == null || opType == TokenType.NEWLINE) {
+            return buildExpression(leftOperandAS);
+        }
+
+        ASTNodeType nodeType = switch (opType) {
+            case PLUS -> Plus;
+            case MINUS -> Minus;
+            case STAR -> Multiply;
+            case DOUBLE_SLASH -> Divide;
+            case MOD -> Modulo;
+            default -> null;
+        };
+
+        if (nodeType == null) {
+            return buildExpression(leftOperandAS);
+        }
+
+        AST operationTree = new AST(new ASTNode(nodeType));
+
+        // Add left operand
+        operationTree.addChild(buildExpression(leftOperandAS));
+
+        // Add right operand - the ProdOrBetter or MathExpr node
+        AS rightOperandAS = new AS(new ASNode("Expression"));
+        rightOperandAS.addChild(operationAS.getChild(1));
+        operationTree.addChild(buildExpression(rightOperandAS));
+
+        // Check if there are more operations in the chain
+        if (operationAS.getChildren().size() > 2) {
+            // Create a new operation tree for the rest of the chain
+            AS remainingOpsAS = new AS(new ASNode(operationAS.getRoot().getName()));
+            for (int i = 2; i < operationAS.getChildren().size(); i++) {
+                remainingOpsAS.addChild(operationAS.getChild(i));
+            }
+
+            // Recursively build the right side of the operation tree
+            return buildArithmeticExpression(rightOperandAS, remainingOpsAS);
+        }
+
+        return operationTree;
     }
 
     private void processStatements(AST parentTree, AS statementsAS) {

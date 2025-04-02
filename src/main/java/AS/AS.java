@@ -56,10 +56,10 @@ public class AS {
             return;
         }
 
-        removeUnaryRelations();
-        removeNonTerminalLeafSubtrees();
-        removeDeadLeaves();
         pruneChildren();
+        removeDeadLeaves();
+        removeNonTerminalLeafSubtrees();
+        removeUnaryRelations();
     }
 
     private void removeNonTerminalLeafSubtrees() {
@@ -97,7 +97,6 @@ public class AS {
         if (child.getRoot().getName().equals("MoreFunOrStatement")
                 || child.getRoot().getName().equals("MoreIdents")
                 || child.getRoot().getName().equals("MoreExpr")
-                || child.getRoot().getName().equals("Expr")
                 || child.getRoot().getName().equals("MultExpr")
                 || child.getRoot().getName().equals("Suite")
                 //|| child.getRoot().getName().equals("MoreExpr") //useless
@@ -157,7 +156,7 @@ public class AS {
             }
         }
 
-        // Brackets, paren and commas are used to detect blocks, don't remove them
+        // Brackets, paren and commas are used to detect some blocks, don't remove them
         getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
                 || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
                 || child.getRoot().tokenType.equals(TokenType.NEWLINE)
