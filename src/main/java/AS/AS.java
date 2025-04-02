@@ -157,10 +157,9 @@ public class AS {
             }
         }
 
-        // Brackets and paren are used to detect blocks, don't remove them
+        // Brackets, paren and commas are used to detect blocks, don't remove them
         getChildren().removeIf(child -> child.getRoot().tokenType.equals(TokenType.EOF)
                 || child.getRoot().tokenType.equals(TokenType.SEMICOLON)
-                || child.getRoot().tokenType.equals(TokenType.COMMA)
                 || child.getRoot().tokenType.equals(TokenType.NEWLINE)
                 || child.getRoot().tokenType.equals(TokenType.BEGIN)
                 || child.getRoot().tokenType.equals(TokenType.END)

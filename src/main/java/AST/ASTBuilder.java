@@ -3,9 +3,11 @@ package AST;
 import AS.AS;
 import AS.TokenType;
 import AS.ASNode;
+import org.apache.el.parser.Token;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static AST.ASTNodeType.*;
 
@@ -213,22 +215,21 @@ public class ASTBuilder {
         // Create if statement node
         AST ifTree = new AST(new ASTNode(If));
 
-        int conditionTreeIndex = 2;
-        boolean hasElseBlock = false;
-
-        // Check if it has an else block
-        if (ifStatementAS.getChild(2).getRoot().getName().equals("Else")) {
-            conditionTreeIndex += 1;
-            hasElseBlock = true;
-        }
-
-        // Extract condition
+         // Extract condition
         AST conditionTree = new AST(new ASTNode(IfCondition));
         ifTree.addChild(conditionTree);
 
         AS expressionAS = new AS(new ASNode("Expression"));
-        for (int i = conditionTreeIndex; i < ifStatementAS.getChildren().size() - 2; i++) {
-            expressionAS.addChild(ifStatementAS.getChild(i));
+        int i;
+        for (i = 1; i < ifStatementAS.getChildren().size() - 1; i++) {
+            AS child = ifStatementAS.getChild(i);
+
+            if (child.getRoot().getTokenType().equals(TokenType.COLON)) {
+                i++;  // index of "then" AS
+                break;
+            }
+
+            expressionAS.addChild(child);
         }
         conditionTree.addChild(buildExpression(expressionAS));
 
@@ -236,13 +237,13 @@ public class ASTBuilder {
         AST thenBlockTree = new AST(new ASTNode(ThenStatements));
         ifTree.addChild(thenBlockTree);
 
-        processStatements(thenBlockTree, ifStatementAS.getChildren().getLast());
+        processStatements(thenBlockTree, ifStatementAS.getChild(i));
 
-        // Extract 'else' block
-        if (hasElseBlock) {
+        // Extract 'else' block if it exists
+        if (i - 1 != ifStatementAS.getChildren().size()) {
             AST elseBlockTree = new AST(new ASTNode(ElseStatements));
             ifTree.addChild(elseBlockTree);
-            processStatements(elseBlockTree, ifStatementAS.getChild(2).getChild(2));
+            processStatements(elseBlockTree, ifStatementAS.getChild(i + 1).getChildren().getLast());
         }
 
         return ifTree;
@@ -286,53 +287,69 @@ public class ASTBuilder {
         AST assignmentTree = new AST(new ASTNode(VariableAssignment));
 
         // Assignee
-        assignmentTree.addChild(new AST(new ASTNode(Identifier, assignmentAS.getChild(0).getRoot().getValue())));
+        AST assigneeAST;
+        if (assignmentAS.getChild(1).getChild(0).getRoot().getTokenType().equals(TokenType.LEFT_BRACKET)) {
+            // List access
+            assigneeAST = buildListAccess(assignmentAS);
+        } else {
+            // Simple assignement
+            assigneeAST = new AST(new ASTNode(Identifier, assignmentAS.getChild(0).getRoot().getValue()));
+        }
+        assignmentTree.addChild(assigneeAST);
 
-        // Value
-        assignmentTree.addChild(buildExpression(assignmentAS.getChild(1)));
+        // Get and build value expression
+        AS secondChild = assignmentAS.getChild(1);
+        AS valueExpressionAS = new AS(new ASNode("Expression"));
+        boolean afterEqSign = false;
+        for (int i = 0; i < secondChild.getChildren().size(); i++) {
+            if (secondChild.getChild(i).getRoot().getTokenType().equals(TokenType.EQUAL)) {
+                afterEqSign = true;
+            }
+
+            if (afterEqSign) {
+                valueExpressionAS.addChild(secondChild.getChild(i));
+            }
+        }
+        assignmentTree.addChild(buildExpression(valueExpressionAS));
 
         return assignmentTree;
     }
 
     private AST buildListAccess(AS listAS) {
-        // Check if this is list access (l[index])
-        AST listAccessTree = null;
-        String listName = null;
-        AST indexTree = null;
+        AST listAccessAST = new AST(new ASTNode(ListAccess));
 
-        for (AS child : listAS.getChildren()) {
-            if (child.getRoot().tokenType == TokenType.IDENTIFIER && listName == null) {
-                listName = child.getRoot().getValue();
-            } else if (child.getRoot().getName().equals("Const")) {
-                indexTree = buildConstant(child);
-            } else if (child.getRoot().getName().equals("ListOrExpr")) {
-                indexTree = buildExpression(child);
+        // Get list identifier
+        listAccessAST.addChild(new AST(new ASTNode(Identifier, listAS.getChild(0).getRoot().getValue())));
+
+        // Get and build index expression
+        AS secondChild = listAS.getChild(1);
+        AS indexExpressionAS = new AS(new ASNode("Expression"));
+        for (int i = 1; i < secondChild.getChildren().size(); i++) {
+            if (secondChild.getChild(i).getRoot().getTokenType().equals(TokenType.RIGHT_BRACKET)) {
+                break;
             }
+
+            indexExpressionAS.addChild(secondChild.getChild(i));
         }
 
-        if (listName != null) {
-            listAccessTree = new AST(new ASTNode(ListAccess));
-            listAccessTree.addChild(new AST(new ASTNode(Identifier, listName)));
+        AST listAccessIndexAST = new AST(new ASTNode(ListAccessIndex));
+        listAccessIndexAST.addChild(buildExpression(indexExpressionAS));
+        listAccessAST.addChild(listAccessIndexAST);
 
-            if (indexTree != null) {
-                listAccessTree.addChild(indexTree);
-            }
-        }
-
-        return listAccessTree;
+        return listAccessAST;
     }
 
     private AST buildList(AS listAS) {
         // Create list node
-        AST listTree = new AST(new ASTNode(List));
+        AST listTree = new AST(new ASTNode(ListCreation));
 
-        // Add list elements
+        Set<TokenType> tokenTypesToIgnore = Set.of(TokenType.EQUAL, TokenType.LEFT_BRACKET, TokenType.COMMA, TokenType.RIGHT_BRACKET);
+
         for (AS child : listAS.getChildren()) {
-            if (child.getRoot().getName().equals("Const") ||
-                    child.getRoot().getName().equals("ListOrExpr") ||
-                    child.getRoot().getName().equals("CallOrDefOrList")) {
-                AST elementTree = buildExpression(child);
-                listTree.addChild(elementTree);
+            TokenType tokenType = child.getRoot().getTokenType();
+
+            if (!tokenTypesToIgnore.contains(tokenType)) {
+                listTree.addChild(buildExpression(child));
             }
         }
 
