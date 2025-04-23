@@ -12,9 +12,9 @@ public class SymbolTableBuilder {
     public int block_number;
 
     public SymbolTableBuilder(AS AS) {
-        AST ast = new ASTBuilder(AS).build().getAst();
+        ast = new ASTBuilder(AS).build().getAst();
         line = 0;
-        SymbolTable main_table = new SymbolTable();
+        main_table = new SymbolTable();
         block_number = 0;
     }
 
