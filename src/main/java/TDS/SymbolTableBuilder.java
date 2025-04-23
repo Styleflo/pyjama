@@ -67,16 +67,16 @@ public class SymbolTableBuilder {
     }
 
     public boolean devided_by_zero(AST ast) {//verifie les divisions par zero
-        if(ast.getRoot().equals("Divide")){
+        if(ast.getRoot().getType().equals(ASTNodeType.Divide)){
             List<AST> children = ast.getChildren();
-            return !children.get(1).equals("Integer : 0"); //retourne vrai si division par zéro
+            return !children.get(1).equals("Integer : 0"); //retourne faux si division par zéro
         }
         return true;
     }
 
 
     public boolean args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
-        if(ast.getRoot().equals("call")){
+        if(ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)){
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
             
