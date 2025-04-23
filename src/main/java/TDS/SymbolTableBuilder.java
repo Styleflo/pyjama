@@ -75,7 +75,7 @@ public class SymbolTableBuilder {
     }
 
 
-    public boolean args_fun(AST ast,boolean correct) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
+    public boolean args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
         if(ast.getRoot().equals("call")){
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
@@ -84,10 +84,10 @@ public class SymbolTableBuilder {
         else{
             List<AST> children = ast.getChildren();
             for (AST child : children) {
-                args_fun(child,correct);
+                args_fun(child);
             }
         }
-        return correct;
+        return true;
     }
 
 }
