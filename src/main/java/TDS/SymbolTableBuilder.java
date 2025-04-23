@@ -68,9 +68,9 @@ public class SymbolTableBuilder {
     public boolean devided_by_zero(AS AST) {//verifie les divisions par zero
         if(AST.getRoot().equals("Divide")){
             List<AS> children = AST.getChildren();
-            return children.get(1).equals("Integer : 0"); //retourne vrai si division par zéro
+            return !children.get(1).equals("Integer : 0"); //retourne vrai si division par zéro
         }
-        return false;
+        return true;
     }
 
 
