@@ -1,9 +1,8 @@
-# [Project Name] Compiler
+# nOcaml Compiler
 
 
     How to Use the Template:
 
-    1. Replace [Project Name] with your compiler's name.
     1. Fill in placeholders like [language], [tool version], and other details specific to your project.
     1. You can expand on the sections, such AS providing detailed usage instructions or more examples.
 
@@ -26,14 +25,14 @@
 
 ## Introduction
 
-The **[Project Name] Compiler** is a [insert language(s)] compiler designed to [brief description of the compiler's purpose]. It translates [language name] source code into [output (e.g., machine code, bytecode, intermediate representation)] and includes optimizations for [specific features or targets].
+The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python source code into Assembly and includes optimizations for [specific features or targets].
 
 ### Team
 
-- Willie Dietrich
-- Geoffrey Streich
-- Casey Cronin
-- Wilson Rogahn DVM
+- Zoé Le Gleut
+- Hippolyte Cosserat
+- Ely Martouret
+- Florian Touraine
 
 ### Why use [Project Name]?
 
