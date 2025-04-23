@@ -75,15 +75,31 @@ public class SymbolTable {
     }
 
     public void addFunctionSymbol(String name, int line, List<Symbol> parameters) {
-        globalSymbols.put(name, new FunctionSymbol(this, name, null, line, parameters));
+        if(!symbolfunctionexist(name)) {
+            globalSymbols.put(name, new FunctionSymbol(this, name, null, line, parameters));
+
+        }
+        else {
+            throw new IllegalArgumentException("Symbol table already contains a function with this name");
+        }
     }
 
     public void addFunctionSymbol(String name, int line) {
         globalSymbols.put(name, new FunctionSymbol(this,name, null, line, null));
     }
 
+    public boolean symbolfunctionexist(String name) {
+        if (globalSymbols.containsKey(name)) {
+            return true;
+        }
+        return false;
+    }
+
     public Symbol lookup(String name) {
-        return globalSymbols.get(name);
+        if (globalSymbols.containsKey(name)) {
+            return globalSymbols.get(name);
+        }
+        throw new IllegalArgumentException("Symbol does not exist");
     }
 
     public void printSymbolTable() {
