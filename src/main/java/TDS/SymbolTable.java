@@ -125,7 +125,7 @@ public class SymbolTable {
             SymbolTable symbolTable = new SymbolTable();
             symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
             symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
-            Symbol x = new Symbol("z",SymbolType.STRING,1,"coucou");
+            Symbol x = new StringSymbol("z",1,"coucou");
             List<Symbol> parameters = new ArrayList<>();
             parameters.add(x);
             symbolTable.addFunctionSymbol("fonction", SymbolType.INTEGER, 3,parameters);
@@ -135,7 +135,7 @@ public class SymbolTable {
                 functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 4, 4);
             }
             symbolTable.addSymbol("baba", SymbolType.BOOLEAN, 5, true);
-            symbolTable.printSymbolTable();
+            symbolTable.printSymbolTable(true);
 
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
