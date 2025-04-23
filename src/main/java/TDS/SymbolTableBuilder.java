@@ -1,11 +1,5 @@
 package TDS;
 import AS.*;
-import TDS.Symbols.SymbolType;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import parser.*;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 // ======= Parcours de l'AST ========
@@ -67,23 +61,32 @@ public class SymbolTableBuilder {
     // ======= Controles sémantiques =========
 
     public void semantic_control(){
+        boolean correct = true;
+        correct=args_fun(AST,correct);
+    }
 
+    public boolean devided_by_zero(AS AST) {//verifie les divisions par zero
+        if(AST.getRoot().equals("Divide")){
+            List<AS> children = AST.getChildren();
+            return !children.get(1).equals("Integer : 0"); //retourne vrai si division par zéro
+        }
+        return true;
     }
 
 
-
-    public void args_fun(AS AST) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
+    public boolean args_fun(AS AST,boolean correct) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
         if(AST.getRoot().equals("call")){
             List<AS> children = AST.getChildren();
             String fun_name = children.get(0).toString();
-
+            
         }
         else{
             List<AS> children = AST.getChildren();
             for (AS child : children) {
-                args_fun(child);
+                args_fun(child,correct);
             }
         }
+        return correct;
     }
 
 }
