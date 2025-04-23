@@ -165,39 +165,14 @@ public class ASTBuilder {
 
         callTree.addChild(argsTree);
 
-        argsTree.getChildren().addAll(getFunctionsArgsTrees(callAS.getChild(1)));
+        for (AS child : callAS.getChild(1).getChildren()) {
+            TokenType tokenType = child.getRoot().getTokenType();
+            if (!tokenType.equals(TokenType.LEFT_PAREN) && !tokenType.equals(TokenType.COMMA) && !tokenType.equals(TokenType.RIGHT_PAREN)) {
+                argsTree.addChild(buildExpression(child));
+            }
+        }
 
         return callTree;
-    }
-
-    private ArrayList<AST> getFunctionsArgsTrees(AS argsAS) {
-        if (argsAS.getChild(0).getRoot().getTokenType().equals(TokenType.LEFT_PAREN)) {
-            argsAS.getChildren().removeFirst();
-            argsAS.getChildren().removeFirst();
-        }
-
-        if (!argsAS.getChild(0).getRoot().getName().equals("MoreExpr")) {
-            // Single argument
-            ArrayList<AST> argsTrees = new ArrayList<>();
-            argsTrees.add(buildExpression(argsAS));
-            return argsTrees;
-        } else {
-            // Multiple arguments
-            ArrayList<AST> argsTrees = new ArrayList<>();
-
-            AS exprAS = new AS(new ASNode("Expression"));
-            exprAS.addChild(argsAS.getChild(1));
-
-            if (argsAS.getChildren().size() == 3) {
-                // 3 children, argument is a "complex" expression
-                exprAS.addChild(argsAS.getChild(2));
-            }
-
-            argsTrees.add(buildExpression(exprAS));
-            argsTrees.addAll(getFunctionsArgsTrees(argsAS.getChild(0)));
-
-            return argsTrees;
-        }
     }
 
     private AST buildIfStatement(AS ifStatementAS) {
