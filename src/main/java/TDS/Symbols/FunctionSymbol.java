@@ -31,6 +31,18 @@ public class FunctionSymbol extends Symbol {
         return parameters;
     }
 
+    public void setReturnType(SymbolType returnType) {
+        this.returnType = returnType;
+    }
+
+    public void setParameters(List<Symbol> parameters) {
+        this.parameters = parameters;
+    }
+
+    public void setLocalSymbolTable(FunctionSymbolTable localSymbolTable) {
+        this.localSymbolTable = localSymbolTable;
+    }
+
     @Override
     public String toString() {
         if (this.getAddress() == null && this.parameters == null) {

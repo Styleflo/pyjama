@@ -11,15 +11,29 @@ import TDS.Symbols.SymbolType;
  */
 public class Symbol {
     private final String name;
-    private final SymbolType type;
+    private SymbolType type;
     private final int line;
-    String address;
+    private String address;
 
     public Symbol(String name, SymbolType type, int line) {
         this.name = name;
         this.type = type;
         this.line = line;
         this.address = null;
+    }
+
+    public Symbol(String name, int line) {
+        this.name = name;
+        this.type = null;
+        this.line = line;
+        this.address = null;
+    }
+
+    public Symbol(String name, int line, String address) {
+        this.name = name;
+        this.type = null;
+        this.line = line;
+        this.address = address;
     }
 
     public Symbol(String name, SymbolType type, int line, String address) {
@@ -32,8 +46,14 @@ public class Symbol {
 
     @Override
     public String toString() {
+        if (address == null && type == null) {
+            return "{ name : " + name + ", type : " + line + "}";
+        }
         if (address == null) {
             return "{ name : " + name + ", type : " + type + ", line : " + line + "}";
+        }
+        if (type == null) {
+            return "{ name : " + name + ", line : " + line + ", address : " + address + "}";
         }
         return "{ name : " + name + ", type : " + type + ", line : " + line + ", address : " + address + "}";
     }
