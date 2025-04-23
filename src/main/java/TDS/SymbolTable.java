@@ -70,8 +70,8 @@ public class SymbolTable {
     }
 
 
-    public void addFunctionSymbol(String name, SymbolType returnType, int line) {
-        globalSymbols.put(name, new FunctionSymbol(this,name, line));
+    public void addFunctionSymbol(String name, SymbolType returnType, int line,List<Symbol> parameters) {
+        globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line, parameters));
     }
 
     public Symbol lookup(String name) {
@@ -125,7 +125,10 @@ public class SymbolTable {
             SymbolTable symbolTable = new SymbolTable();
             symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
             symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
-            symbolTable.addFunctionSymbol("fonction", SymbolType.INTEGER, 3);
+            Symbol x = new Symbol("z",SymbolType.STRING,1,"coucou");
+            List<Symbol> parameters = new ArrayList<>();
+            parameters.add(x);
+            symbolTable.addFunctionSymbol("fonction", SymbolType.INTEGER, 3,parameters);
             Symbol Symbol1 = symbolTable.lookup("fonction");
             if (Symbol1.getType().equals(SymbolType.FUNCTION)) {
                 FunctionSymbol functionSymbol = (FunctionSymbol) Symbol1;

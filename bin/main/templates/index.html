@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>AST MiniPython</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/python/python.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1b1e;
+            --text-color: #e4e4e7;
+            --container-bg: #2d2d30;
+            --border-color: #3f3f46;
+            --subtitle-color: #a1a1aa;
+            --scrollbar-thumb: #4a4a4d;
+            --scrollbar-thumb-hover: #5a5a5d;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --container-bg: #f4f4f5;
+            --border-color: #d4d4d8;
+            --subtitle-color: #71717a;
+            --scrollbar-thumb: #d4d4d8;
+            --scrollbar-thumb-hover: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--container-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--subtitle-color);
+            font-size: 1.1rem;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 3fr 5fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .editor-container, .visualization-container {
+            background: var(--container-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 3rem;
+            right: 5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+        }
+
+        .tree-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tree-button {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tree-button:hover {
+            background: var(--border-color);
+        }
+
+        .tree-button.active {
+            background: var(--border-color);
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<button class="theme-toggle">🌓</button>
+<div class="container">
+    <header class="header">
+        <h1>AST MiniPython</h1>
+        <p class="subtitle">Visionneur en direct de l'AST</p>
+    </header>
+    <main class="content">
+        <div class="editor-container">
+            <h2 class="section-title">Code MiniPython</h2>
+            <label for="code"></label><textarea id="code"></textarea>
+        </div>
+
+        <div class="visualization-container">
+            <div class="tree-controls">
+                <button class="tree-button active" data-tree="pruned">Arbre abstrait</button>
+                <button class="tree-button" data-tree="raw">Arbre complet</button>
+            </div>
+            <div class="mermaid" id="data">
+                graph TD;
+                Bienvenue
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'dark',
+        securityLevel: 'loose',
+    });
+
+    const editor = CodeMirror.fromTextArea(document.getElementById('code'), {
+        mode: 'python',
+        theme: 'dracula',
+        lineNumbers: true,
+        autoCloseBrackets: true,
+        matchBrackets: true,
+        indentUnit: 4,
+        tabSize: 4,
+        indentWithTabs: false,
+        lineWrapping: true,
+        autofocus: true
+    });
+
+    // Theme toggling
+    const themeToggle = document.querySelector('.theme-toggle');
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        mermaid.initialize({theme: newTheme === 'light' ? 'default' : 'dark'});
+        updateAST();
+    });
+
+    // Tree view toggling
+    let currentTree = 'pruned';
+    const treeButtons = document.querySelectorAll('.tree-button');
+    treeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            currentTree = button.dataset.tree;
+            treeButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            updateAST();
+        });
+    });
+
+    editor.on('change', debounce(updateAST, 500));
+
+    function updateAST() {
+        const code = editor.getValue();
+        fetch('/api/parse', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({code: code})
+        })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('data').innerHTML = currentTree === 'pruned' ? data.data : data.data_not_pruned;
+                mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+            });
+    }
+
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+</script>
+</body>
+</html>
