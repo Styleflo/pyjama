@@ -160,8 +160,9 @@
 
         <div class="visualization-container">
             <div class="tree-controls">
-                <button class="tree-button active" data-tree="pruned">Arbre abstrait</button>
-                <button class="tree-button" data-tree="raw">Arbre complet</button>
+                <button class="tree-button active" data-tree="abstract">Arbre abstrait</button>
+                <button class="tree-button" data-tree="pruned">Arbre élagué</button>
+                <button class="tree-button" data-tree="concrete">Arbre complet</button>
             </div>
             <div class="mermaid" id="data">
                 graph TD;
@@ -202,7 +203,7 @@
     });
 
     // Tree view toggling
-    let currentTree = 'pruned';
+    let currentTree = 'abstract';
     const treeButtons = document.querySelectorAll('.tree-button');
     treeButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -226,7 +227,13 @@
         })
             .then(response => response.json())
             .then(data => {
-                document.getElementById('data').innerHTML = currentTree === 'pruned' ? data.data : data.data_not_pruned;
+                if (currentTree === 'abstract') {
+                    document.getElementById('data').innerHTML = data.abstract_tree;
+                } else if (currentTree === 'pruned') {
+                    document.getElementById('data').innerHTML = data.pruned_concrete_tree;
+                } else {
+                    document.getElementById('data').innerHTML = data.concrete_tree;
+                }
                 mermaid.init(undefined, document.querySelectorAll('.mermaid'));
             });
     }

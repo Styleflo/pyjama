@@ -4,11 +4,11 @@ import static AS.ASNodeType.NON_TERMINAL;
 import static AS.ASNodeType.TOKEN;
 
 public class ASNode {
-    public final ASNodeType nodeType;
-    public final TokenType tokenType;
-    private final String value;
+    public ASNodeType nodeType;
+    public TokenType tokenType;
     private final int line;
     private final int column;
+    private String value;
 
     public ASNode(String type, int line, int column) {
         nodeType = NON_TERMINAL;
@@ -53,8 +53,18 @@ public class ASNode {
             return value;
         }
     }
-    public TokenType getTokenType() { return this.tokenType; }
-    public String getValue() { return value; }
+
+    public TokenType getTokenType() {
+        return this.tokenType;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String name) {
+        value = name;
+    }
 
     public String toStringWithPosition() {
         return this + " (" + line + ", " + column + ")";
