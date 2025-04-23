@@ -69,8 +69,11 @@ public class ASVisualizer {
 
     private static void generateMermaidCode(AS tree, String root_id, StringBuilder mermaidCode) {
         if (!tree.getChildren().isEmpty()) {
-            for (AS child : tree.getChildren()) {
-                String child_id = Integer.toHexString(random.nextInt());
+            // Add each child with a specific order
+            for (int i = 0; i < tree.getChildren().size(); i++) {
+                AS child = tree.getChildren().get(i);
+                // Create deterministic IDs based on parent ID and child index
+                String child_id = root_id + "_" + i;
                 String name = generateValidMermaidLink(tree.getRoot().toString(), root_id, child.getRoot().toString(), child_id);
                 mermaidCode.append(name).append("\n");
                 generateMermaidCode(child, child_id, mermaidCode);

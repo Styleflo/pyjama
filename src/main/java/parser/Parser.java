@@ -1,7 +1,10 @@
 package parser;
 
+import AS.AS;
+import AS.ASNode;
+import AS.TokenType;
+import AS.TokenTypeConverter;
 import lexer.Lexer;
-import AS.*;
 
 import java.util.ArrayList;
 

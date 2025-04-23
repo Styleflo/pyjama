@@ -4,18 +4,18 @@ import AS.AS;
 
 public class ParserResult {
     private final boolean success;
-    private final AS ast;
+    private final AS as;
     private final String error;
 
-    public ParserResult(boolean success, AS ast, String error) {
+    public ParserResult(boolean success, AS as, String error) {
         this.success = success;
-        this.ast = ast;
+        this.as = as;
         this.error = error;
     }
 
-    public ParserResult(AS ast) {
+    public ParserResult(AS as) {
         this.success = true;
-        this.ast = ast;
+        this.as = as;
         this.error = null;
     }
 
@@ -31,8 +31,8 @@ public class ParserResult {
         return success;
     }
 
-    public AS getAST() {
-        return ast;
+    public AS getAS() {
+        return as;
     }
 
     public String getError() {
