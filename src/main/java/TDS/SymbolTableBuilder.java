@@ -69,7 +69,13 @@ public class SymbolTableBuilder {
     public void semantic_control(){
 
     }
-
+    public boolean devided_by_zero(AS AST) {//verifie les divisions par zero
+        if(AST.getRoot().equals("Divide")){
+            List<AS> children = AST.getChildren();
+            return children.get(1).equals("Integer : 0"); //retourne vrai si division par zéro
+        }
+        return false;
+    }
 
 
     public void args_fun(AS AST) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
