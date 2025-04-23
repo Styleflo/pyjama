@@ -79,6 +79,10 @@ public class TokenTypeConverter {
     }
 
     public static String toString(TokenType type) {
+        if (type == null) {
+            return "";
+        }
+
         String res = tokenMap.get(type);
 
         if (res == null) {
