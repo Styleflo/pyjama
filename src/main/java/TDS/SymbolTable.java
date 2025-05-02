@@ -69,6 +69,24 @@ public class SymbolTable {
         }
     }
 
+    public void addSymbol_identifier(String name, SymbolType type, int line, String value) throws IllegalArgumentException {
+        if (type.equals(SymbolType.IDENTIFIER)) {
+            globalSymbols.put(name, new IdentifierSymbol(name, line, value));
+        }
+        else {
+            throw new IllegalArgumentException("Invalid type for identifier value");
+        }
+    }
+
+    public void addSymbol_identifier(String name, SymbolType type, int line, String address, String value) throws IllegalArgumentException {
+        if (type.equals(SymbolType.IDENTIFIER)) {
+            globalSymbols.put(name, new IdentifierSymbol(name, line, address, value));
+        }
+        else {
+            throw new IllegalArgumentException("Invalid type for identifier value");
+        }
+    }
+
 
     public void addFunctionSymbol(String name, SymbolType returnType, int line, List<Symbol> parameters) {
         globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line, parameters));
