@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import AST.*;
+import TDS.Symbols.FunctionSymbol;
 import TDS.Symbols.SymbolType;
 
 // ======= Parcours de l'AST ========
@@ -30,15 +31,18 @@ public class SymbolTableBuilder {
 
     }
 
-    public void BuildAux(int imbrication_number, AST ast) {
+    public void BuildAux(int imbrication_number, AST ast) { //build de la main tds
         ASTNode node = ast.getRoot();
         String node_string = node.toString();
+        System.out.println(node_string);
+        // Function symbol
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
             block_number++;
             String fun_name=ast.getChildren().get(0).getRoot().toString();
             AST Function_parameter_node=ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
+            //gestion des parametres
             if(parameters_nodes.isEmpty()) {
                 main_table.addFunctionSymbol(fun_name,0);
             }
@@ -51,8 +55,14 @@ public class SymbolTableBuilder {
                     parameters.add(symbol);
                 }
                 main_table.addFunctionSymbol(fun_name,0,parameters);
-            }
+                Symbol function_symbol = main_table.lookup(fun_name);
+                if(function_symbol.getType()==SymbolType.FUNCTION){
+                    FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
+                    FunctionSymbolTable LocalSymbolTable = functionSymbol.getLocalSymbolTable();
+                    BuildLocalSymbolTable(LocalSymbolTable,ast);
+                }
 
+            }
 
         } else {
             if(ast.getRoot().getType().equals(ASTNodeType.Integer)){
@@ -71,23 +81,35 @@ public class SymbolTableBuilder {
                 System.out.println(value);
                 this.main_table.addSymbol_identifier(value, SymbolType.IDENTIFIER,0,value);
             }
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                BuildAux(imbrication_number, child);
+            }
         }
-        List<AST> children = ast.getChildren();
-        for (AST child : children) {
-            BuildAux(imbrication_number, child);
-        }
+
 
     }
 
-    public void new_block(int imbrication_number, AST ast) {
+    public void BuildLocalSymbolTable(FunctionSymbolTable LocalSymbolTable, AST ast) {
+        ASTNode node = ast.getRoot();
+        String node_string = node.toString();
+        System.out.println(node_string + "   local");
+        if(ast.getRoot().getType().equals(ASTNodeType.Integer)){
+            String value=ast.getRoot().getValue();
+            LocalSymbolTable.addSymbol(value, SymbolType.INTEGER,0,value);
+        }
+        else if(ast.getRoot().getType().equals(ASTNodeType.String)){
+
+            String value=ast.getRoot().getValue();
+
+            LocalSymbolTable.addSymbol(value, SymbolType.STRING,0,value);
+        }
         List<AST> children = ast.getChildren();
-        AST fun_name = children.get(1);
-
-
-        SymbolTable new_table = new SymbolTable();
-        new_table.block_number = block_number;
-        new_table.imbrication_number = imbrication_number;
-
+        System.out.println(children.size() + " children size");
+        for (AST child : children) {
+            System.out.println(child.getRoot().toString() + "   child");
+            BuildLocalSymbolTable(LocalSymbolTable, child);
+        }
     }
 
 
