@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import static AST.ASTNodeType.*;
 
 public class AST {
-    private final ASTNode root;
-    private final ArrayList<AST> children;
+    private ASTNode root;
+    private ArrayList<AST> children;
 
     public AST(ASTNode root) {
         this.root = root;
@@ -30,5 +30,33 @@ public class AST {
 
     public ArrayList<AST> getChildren() {
         return children;
+    }
+
+    public void prune() {
+        // Post-processing
+        // Remplacement des multiplications par -1 par des noeuds Minus
+        if (root.getType() == Multiply
+                && getChildren().size() == 2) {
+            AST lhs = getChildren().getFirst();
+            AST rhs = getChildren().getLast();
+            if (lhs.getRoot().getType() == Minus
+                    && lhs.getChildren().size() == 1
+                    && lhs.getChildren().getFirst().getRoot().getType() == Integer
+                    && lhs.getChildren().getFirst().getRoot().getValue().equals("1")) {
+                if (rhs.getChildren().isEmpty()) {
+                    root = new ASTNode(Minus);
+                    children = new ArrayList<>();
+                    children.add(rhs);
+                }
+            }
+        }
+
+        pruneChildren();
+    }
+
+    private void pruneChildren() {
+        for (AST child : getChildren()) {
+            child.prune();
+        }
     }
 }

@@ -42,7 +42,7 @@ public class Lexer {
         }
         scanner.close();
         end_of_program();
-        post_treatment();
+        post_processing();
     }
 
     public void read_new_line(String ligne) { // s'execute a chaque nouvelle ligne
@@ -78,10 +78,10 @@ public class Lexer {
         this.tokens.add(new ASNode(EOF, line_number, char_number));
     }
 
-    public void post_treatment() {
+    public void post_processing() {
         // Fix des défauts de la grammaire
-        // Ajout de parenthèses autour des - unaires
-        Set<TokenType> unaryOperators = EnumSet.of(  // Symboles après lesquels on peut trouver un - unaire
+        // Remplacement des - unaires par des (-1)*
+        Set<TokenType> unaryPrefixes = EnumSet.of(  // Symboles après lesquels on peut trouver un - unaire
                 LEFT_BRACKET, LEFT_PAREN, STAR, DOUBLE_SLASH, PLUS, MINUS, MOD, AND, OR, NOT,
                 BANG_EQUAL, EQUAL_EQUAL, EQUAL, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL,
                 COMMA, RETURN, IF, NEWLINE
@@ -93,18 +93,43 @@ public class Lexer {
             ASNode nextToken = tokens.get(i + 1);
             ASNode nextNextToken = tokens.get(i + 2);
 
-            if (unaryOperators.contains(tokenType)
+            if (unaryPrefixes.contains(tokenType)
                     && nextToken.getTokenType() == MINUS
                     && (nextNextToken.getTokenType() == IDENTIFIER
-                        || nextNextToken.getTokenType() == INTEGER
-                        || nextNextToken.getTokenType() == TRUE
-                        || nextNextToken.getTokenType() == FALSE)) {
-                tokens.add(i+1, new ASNode(LEFT_PAREN, nextToken.line, nextToken.column));
-                tokens.add(i+4, new ASNode(RIGHT_PAREN, nextToken.line, nextToken.column));
-                i = i+4;
+                    || nextNextToken.getTokenType() == INTEGER
+                    || nextNextToken.getTokenType() == TRUE
+                    || nextNextToken.getTokenType() == FALSE)) {
+                tokens.add(i + 1, new ASNode(LEFT_PAREN, nextToken.line, nextToken.column));
+                tokens.add(i + 3, new ASNode(INTEGER, "1", nextToken.line, nextToken.column));
+                tokens.add(i + 4, new ASNode(RIGHT_PAREN, nextToken.line, nextToken.column));
+                tokens.add(i + 5, new ASNode(STAR, nextToken.line, nextToken.column));
+                i = i + 5;
             }
         }
-        System.out.println(tokens);
+
+        // Remplacement des - binaires par des +(-1)*
+        for (int i = 0; i < tokens.size() - 2; i++) {
+            ASNode token = tokens.get(i);
+            ASNode nextToken = tokens.get(i + 1);
+            ASNode nextNextToken = tokens.get(i + 2);
+
+            if ((token.getTokenType() == IDENTIFIER
+                    || token.getTokenType() == INTEGER
+                    || token.getTokenType() == TRUE
+                    || token.getTokenType() == FALSE)
+                    && nextToken.getTokenType() == MINUS
+                    && (nextNextToken.getTokenType() == IDENTIFIER
+                    || nextNextToken.getTokenType() == INTEGER
+                    || nextNextToken.getTokenType() == TRUE
+                    || nextNextToken.getTokenType() == FALSE)) {
+                tokens.add(i + 1, new ASNode(PLUS, nextToken.line, nextToken.column));
+                tokens.add(i + 2, new ASNode(LEFT_PAREN, nextToken.line, nextToken.column));
+                tokens.add(i + 4, new ASNode(INTEGER, "1", nextToken.line, nextToken.column));
+                tokens.add(i + 5, new ASNode(RIGHT_PAREN, nextToken.line, nextToken.column));
+                tokens.add(i + 6, new ASNode(STAR, nextToken.line, nextToken.column));
+                i = i + 6;
+            }
+        }
     }
 
     public void read_line(String ligne) {

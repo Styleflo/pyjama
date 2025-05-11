@@ -4,6 +4,7 @@ import AS.AS;
 import AS.ASNode;
 import AS.TokenType;
 
+import java.util.ArrayList;
 import java.util.Set;
 
 import static AST.ASTNodeType.*;
@@ -23,6 +24,7 @@ public class ASTBuilder {
 
     public ASTBuilder build() {
         buildAST(as);
+        ast.prune();
         return this;
     }
 
@@ -558,6 +560,7 @@ public class ASTBuilder {
         if (sumNode != null && !sumNode.getChildren().isEmpty()) {
             currentAst = parseSummationChain(currentAst, sumNode);
         }
+
         return currentAst;
     }
 
@@ -599,8 +602,10 @@ public class ASTBuilder {
     // Sum -> '+' ProdOrBetter Sum | '-' ProdOrBetter Sum | .
     // Builds left-associative tree for summations
     private AST parseSummationChain(AST initialLeftOperand, AS sumNodeChain) {
-        AST currentLHS = initialLeftOperand;
         AS currentSumNode = sumNodeChain;
+        ArrayList<AST> astToChain = new ArrayList<>();
+        astToChain.add(initialLeftOperand);
+        ArrayList<ASTNodeType> nodeTypesToChain = new ArrayList<>();
 
         while (currentSumNode != null && !currentSumNode.getChildren().isEmpty()) {
             AS operatorNode = currentSumNode.getChild(0); // Should be '+' or '-' token
@@ -611,10 +616,8 @@ public class ASTBuilder {
             AST rhsAST = buildProdOrBetter(prodOrBetterNode); // Build the right-hand side
 
             if (nodeType != null && rhsAST != null) {
-                AST binaryOpTree = new AST(new ASTNode(nodeType));
-                binaryOpTree.addChild(currentLHS);
-                binaryOpTree.addChild(rhsAST);
-                currentLHS = binaryOpTree;
+                astToChain.add(rhsAST);
+                nodeTypesToChain.add(nodeType);
             } else {
                 // Error in summation structure or unknown operator
                 break;
@@ -627,7 +630,21 @@ public class ASTBuilder {
                 break; // End of summation chain
             }
         }
-        return currentLHS;
+
+        AST summationAST = new AST(new ASTNode(nodeTypesToChain.getFirst()));
+        summationAST.addChild(astToChain.getFirst());
+        AST temp = summationAST;
+        int i;
+
+        for (i = 1; i < nodeTypesToChain.size(); i++) {
+            temp.addChild(new AST(new ASTNode(nodeTypesToChain.get(i))));
+            temp = temp.getChildren().get(1);
+            temp.addChild(astToChain.get(i));
+        }
+
+        temp.addChild(astToChain.getLast());
+
+        return summationAST;
     }
 
     // ListOrExpr -> '[' MultExpr ']' ListOrExpr . (list access, can chain or be followed by Binop)
