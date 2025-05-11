@@ -70,12 +70,36 @@ public class SymbolTable {
     }
 
 
-    public void addFunctionSymbol(String name, SymbolType returnType, int line,List<Symbol> parameters) {
+    public void addFunctionSymbol(String name, SymbolType returnType, int line, List<Symbol> parameters) {
         globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line, parameters));
     }
 
+    public void addFunctionSymbol(String name, int line, List<Symbol> parameters) {
+        if(!symbolfunctionexist(name)) {
+            globalSymbols.put(name, new FunctionSymbol(this, name, null, line, parameters));
+
+        }
+        else {
+            throw new IllegalArgumentException("Symbol table already contains a function with this name");
+        }
+    }
+
+    public void addFunctionSymbol(String name, int line) {
+        globalSymbols.put(name, new FunctionSymbol(this,name, null, line, null));
+    }
+
+    public boolean symbolfunctionexist(String name) {
+        if (globalSymbols.containsKey(name)) {
+            return true;
+        }
+        return false;
+    }
+
     public Symbol lookup(String name) {
-        return globalSymbols.get(name);
+        if (globalSymbols.containsKey(name)) {
+            return globalSymbols.get(name);
+        }
+        throw new IllegalArgumentException("Symbol does not exist");
     }
 
     public void printSymbolTable() {
@@ -125,17 +149,17 @@ public class SymbolTable {
             SymbolTable symbolTable = new SymbolTable();
             symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
             symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
-            Symbol x = new Symbol("z",SymbolType.STRING,1,"coucou");
+            Symbol x = new Symbol("z",1);
             List<Symbol> parameters = new ArrayList<>();
             parameters.add(x);
-            symbolTable.addFunctionSymbol("fonction", SymbolType.INTEGER, 3,parameters);
+            symbolTable.addFunctionSymbol("fonction", 3, parameters);
             Symbol Symbol1 = symbolTable.lookup("fonction");
             if (Symbol1.getType().equals(SymbolType.FUNCTION)) {
                 FunctionSymbol functionSymbol = (FunctionSymbol) Symbol1;
                 functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 4, 4);
             }
             symbolTable.addSymbol("baba", SymbolType.BOOLEAN, 5, true);
-            symbolTable.printSymbolTable();
+            symbolTable.printSymbolTable(true);
 
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
