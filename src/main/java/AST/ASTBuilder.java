@@ -313,7 +313,7 @@ public class ASTBuilder {
             case GREATER_EQUAL -> GreaterThanOrEqual;
             case LESS_EQUAL -> LessThanOrEqual;
             case BANG_EQUAL -> NotEquals;
-            case EQUAL -> Equals;
+            case EQUAL_EQUAL -> Equals;
             case AND -> And;
             case OR -> Or;
             default -> null;
