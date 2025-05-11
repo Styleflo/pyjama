@@ -1,14 +1,11 @@
 # nOcaml Compiler
 
-
     How to Use the Template:
 
     1. Fill in placeholders like [language], [tool version], and other details specific to your project.
     1. You can expand on the sections, such AS providing detailed usage instructions or more examples.
 
     Feel free to modify this based on your project's requirements!
-
-
 
 ## Table of Contents
 
@@ -25,7 +22,8 @@
 
 ## Introduction
 
-The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python source code into Assembly and includes optimizations for [specific features or targets].
+The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python
+source code into Assembly and includes optimizations for [specific features or targets].
 
 ### Team
 
@@ -43,7 +41,8 @@ The nOcaml Compiler** is a Java compiler designed to [brief description of the c
 ## Features
 
 - **Cross-platform:** Runs on [list of supported platforms]
-- **Optimization:** Implements advanced optimizations like [list of optimizations: e.g., constant folding, dead code elimination]
+- **Optimization:** Implements advanced optimizations
+  like [list of optimizations: e.g., constant folding, dead code elimination]
 - **Error Reporting:** Detailed syntax and semantic error messages
 - **[Other features]**
 

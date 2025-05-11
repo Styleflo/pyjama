@@ -19,7 +19,6 @@ public class AS {
         return root;
     }
 
-
     public ArrayList<AS> getChildren() {
         return children;
     }
@@ -81,7 +80,7 @@ public class AS {
 //
 //            children.set(i, child);
 
-            handleAssociativity(i);
+//            handleAssociativity(i);
             removeRedondance(i);
             nb_enfants = getChildren().size();
         }

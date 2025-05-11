@@ -5,7 +5,6 @@ import TDS.Symbol;
 import TDS.SymbolTable;
 
 import java.util.List;
-import java.util.Map;
 
 public class FunctionSymbol extends Symbol {
     private SymbolType returnType;
@@ -23,24 +22,24 @@ public class FunctionSymbol extends Symbol {
         return localSymbolTable;
     }
 
-    public SymbolType getReturnType() {
-        return returnType;
+    public void setLocalSymbolTable(FunctionSymbolTable localSymbolTable) {
+        this.localSymbolTable = localSymbolTable;
     }
 
-    public List<Symbol> getParameters() {
-        return parameters;
+    public SymbolType getReturnType() {
+        return returnType;
     }
 
     public void setReturnType(SymbolType returnType) {
         this.returnType = returnType;
     }
 
-    public void setParameters(List<Symbol> parameters) {
-        this.parameters = parameters;
+    public List<Symbol> getParameters() {
+        return parameters;
     }
 
-    public void setLocalSymbolTable(FunctionSymbolTable localSymbolTable) {
-        this.localSymbolTable = localSymbolTable;
+    public void setParameters(List<Symbol> parameters) {
+        this.parameters = parameters;
     }
 
     @Override

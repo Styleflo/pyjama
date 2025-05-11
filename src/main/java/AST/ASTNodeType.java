@@ -39,7 +39,9 @@ public enum ASTNodeType {
 
     Integer,
     String,
-    Boolean,
+    True,
+    False,
+    None,
     Identifier,
 
     Print,

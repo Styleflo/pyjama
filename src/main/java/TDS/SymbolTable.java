@@ -1,25 +1,51 @@
 package TDS;
 
 
+import AS.AS;
 import TDS.Symbols.*;
-import java.util.*;
-import AS.*;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class SymbolTable {
-    private LinkedHashMap<String, Symbol> globalSymbols;
     public int imbrication_number;
     public int block_number;
+    private LinkedHashMap<String, Symbol> globalSymbols;
 
 
     public SymbolTable() {
         globalSymbols = new LinkedHashMap<>();
     }
 
+    public static void main(String[] args) {
+        try {
+            SymbolTable symbolTable = new SymbolTable();
+            symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
+            symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
+            Symbol x = new Symbol("z", 1);
+            List<Symbol> parameters = new ArrayList<>();
+            parameters.add(x);
+            symbolTable.addFunctionSymbol("fonction", 3, parameters);
+            Symbol Symbol1 = symbolTable.lookup("fonction");
+            if (Symbol1.getType().equals(SymbolType.FUNCTION)) {
+                FunctionSymbol functionSymbol = (FunctionSymbol) Symbol1;
+                functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 4, 4);
+            }
+            symbolTable.addSymbol("baba", SymbolType.BOOLEAN, 5, true);
+            symbolTable.printSymbolTable(true);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+    }
+
     public void addSymbol(String name, SymbolType type, int line, String value) throws IllegalArgumentException {
         if (type.equals(SymbolType.STRING)) {
             globalSymbols.put(name, new StringSymbol(name, line, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for String value");
         }
     }
@@ -27,8 +53,7 @@ public class SymbolTable {
     public void addSymbol(String name, SymbolType type, int line, String address, String value) throws IllegalArgumentException {
         if (type.equals(SymbolType.STRING)) {
             globalSymbols.put(name, new StringSymbol(name, line, address, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for String value");
         }
     }
@@ -36,8 +61,7 @@ public class SymbolTable {
     public void addSymbol(String name, SymbolType type, int line, int value) throws IllegalArgumentException {
         if (type.equals(SymbolType.INTEGER)) {
             globalSymbols.put(name, new IntegerSymbol(name, line, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for int value");
         }
     }
@@ -45,8 +69,7 @@ public class SymbolTable {
     public void addSymbol(String name, SymbolType type, int line, String address, int value) throws IllegalArgumentException {
         if (type.equals(SymbolType.INTEGER)) {
             globalSymbols.put(name, new IntegerSymbol(name, line, address, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for int value");
         }
     }
@@ -54,8 +77,7 @@ public class SymbolTable {
     public void addSymbol(String name, SymbolType type, int line, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
             globalSymbols.put(name, new BooleanSymbol(name, line, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }
     }
@@ -63,29 +85,26 @@ public class SymbolTable {
     public void addSymbol(String name, SymbolType type, int line, String address, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
             globalSymbols.put(name, new BooleanSymbol(name, line, address, value));
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }
     }
 
-
     public void addFunctionSymbol(String name, SymbolType returnType, int line, List<Symbol> parameters) {
-        globalSymbols.put(name, new FunctionSymbol(this,name, returnType, line, parameters));
+        globalSymbols.put(name, new FunctionSymbol(this, name, returnType, line, parameters));
     }
 
     public void addFunctionSymbol(String name, int line, List<Symbol> parameters) {
-        if(!symbolfunctionexist(name)) {
+        if (!symbolfunctionexist(name)) {
             globalSymbols.put(name, new FunctionSymbol(this, name, null, line, parameters));
 
-        }
-        else {
+        } else {
             throw new IllegalArgumentException("Symbol table already contains a function with this name");
         }
     }
 
     public void addFunctionSymbol(String name, int line) {
-        globalSymbols.put(name, new FunctionSymbol(this,name, null, line, null));
+        globalSymbols.put(name, new FunctionSymbol(this, name, null, line, null));
     }
 
     public boolean symbolfunctionexist(String name) {
@@ -109,20 +128,16 @@ public class SymbolTable {
         for (Map.Entry<String, Symbol> entry : globalSymbols.entrySet()) {
             if (entry.getValue().getType().equals(SymbolType.FUNCTION)) {
                 System.out.println("▶ " + entry.getKey() + " -> " + entry.getValue());
-            }
-            else {
+            } else {
                 printEntry(entry, 0);
             }
         }
     }
 
-
-
     public ArrayList<SymbolTable> build_symbol_table(AS tree) {
         ArrayList<SymbolTable> tables = new ArrayList<>();
         return tables;
     }
-
 
     public void printSymbolTable(boolean detailed) {
         System.out.println("\n===== Global Symbol Table =====");
@@ -140,30 +155,5 @@ public class SymbolTable {
     private void printEntry(Map.Entry<String, Symbol> entry, int indentLevel) {
         String indent = "    ".repeat(indentLevel);
         System.out.println(indent + "• " + entry.getKey() + " -> " + entry.getValue());
-    }
-
-
-
-    public static void main(String[] args) {
-        try {
-            SymbolTable symbolTable = new SymbolTable();
-            symbolTable.addSymbol("x", SymbolType.INTEGER, 1, 4);
-            symbolTable.addSymbol("y", SymbolType.STRING, 2, "Bonjour");
-            Symbol x = new Symbol("z",1);
-            List<Symbol> parameters = new ArrayList<>();
-            parameters.add(x);
-            symbolTable.addFunctionSymbol("fonction", 3, parameters);
-            Symbol Symbol1 = symbolTable.lookup("fonction");
-            if (Symbol1.getType().equals(SymbolType.FUNCTION)) {
-                FunctionSymbol functionSymbol = (FunctionSymbol) Symbol1;
-                functionSymbol.getLocalSymbolTable().addSymbol("z", SymbolType.INTEGER, 4, 4);
-            }
-            symbolTable.addSymbol("baba", SymbolType.BOOLEAN, 5, true);
-            symbolTable.printSymbolTable(true);
-
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
     }
 }
