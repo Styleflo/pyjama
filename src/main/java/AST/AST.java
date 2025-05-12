@@ -39,6 +39,7 @@ public class AST {
                 && getChildren().size() == 2) {
             AST lhs = getChildren().getFirst();
             AST rhs = getChildren().getLast();
+
             if (lhs.getRoot().getType() == Minus
                     && lhs.getChildren().size() == 1
                     && lhs.getChildren().getFirst().getRoot().getType() == Integer
@@ -47,6 +48,17 @@ public class AST {
                     root = new ASTNode(Minus);
                     children = new ArrayList<>();
                     children.add(rhs);
+                }
+            }
+
+            if (rhs.getRoot().getType() == Minus
+                    && rhs.getChildren().size() == 1
+                    && rhs.getChildren().getFirst().getRoot().getType() == Integer
+                    && rhs.getChildren().getFirst().getRoot().getValue().equals("1")) {
+                if (lhs.getChildren().isEmpty()) {
+                    root = new ASTNode(Minus);
+                    children = new ArrayList<>();
+                    children.add(lhs);
                 }
             }
         }
