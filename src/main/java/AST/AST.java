@@ -51,6 +51,8 @@ public class AST {
             }
         }
 
+        // todo: remplacement des sommes avec un moins unaire par une soustraction
+
         pruneChildren();
     }
 

@@ -115,7 +115,7 @@ public class ASTBuilder {
         return functionTree;
     }
 
-    private AST buildStatement(AS statementAS) {
+    private AST buildStatement(AS statementAS, AST parentTree) {
         // Create appropriate AST node based on statement type
         ASNode firstChildRoot = statementAS.getChild(0).getRoot();
 
@@ -132,11 +132,21 @@ public class ASTBuilder {
         }
 
         if (firstChildRoot.getTokenType().equals(TokenType.RETURN)) {
-            return buildReturn(statementAS);
+            return buildReturn(statementAS.getChild(0));
         }
 
         if (firstChildRoot.getTokenType().equals(TokenType.IF)) {
-            return buildIfStatement(statementAS);
+            AST ifAST = buildIfStatement(statementAS);
+
+            if (parentTree == null) {
+                return ifAST;
+            } else {
+                parentTree.addChild(ifAST);
+            }
+
+            if (statementAS.getChildren().getLast().getRoot().getName().equals("FunStatementOrNot")) {
+                processStatements(parentTree, statementAS.getChildren().getLast());
+            }
         }
 
         if (firstChildRoot.getTokenType().equals(TokenType.FOR)) {
@@ -145,6 +155,8 @@ public class ASTBuilder {
 
         return null;
     }
+
+    private AST buildStatement(AS statementAS) { return buildStatement(statementAS, null); }
 
     private AST buildPrint(AS printAS) {
         // Create a function call node representing print
@@ -192,7 +204,8 @@ public class ASTBuilder {
         processStatements(thenBlockTree, ifStatementAS.getChild(3));
 
         // Extract 'else' block if it exists
-        if (ifStatementAS.getChildren().getLast().getRoot().getName().equals("Else")) {
+        String lastChildName = ifStatementAS.getChildren().getLast().getRoot().getName();
+        if (lastChildName.equals("Else") || lastChildName.equals("FunElse")) {
             AST elseBlockTree = new AST(new ASTNode(ElseStatements));
             ifTree.addChild(elseBlockTree);
             processStatements(elseBlockTree, ifStatementAS.getChildren().getLast().getChildren().getLast());
@@ -772,13 +785,13 @@ public class ASTBuilder {
                 AST returnTree = buildReturn(statementsAS);
                 parentTree.addChild(returnTree);
             }
-            case "FunOneliner", "Statement" -> {
-                AST statementTree = buildStatement(statementsAS);
+            case "FunOneliner", "Statement", "FunStatement" -> {
+                AST statementTree = buildStatement(statementsAS, parentTree);
                 if (statementTree != null) {
                     parentTree.addChild(statementTree);
                 }
             }
-            case "FunStatement", "FunSuite", "MoreStatement" -> {
+            case "FunSuite", "MoreStatement", "FunStatementOrNot" -> {
                 // Process all statements in a block
                 for (AS child : statementsAS.getChildren()) {
                     processStatements(parentTree, child);
