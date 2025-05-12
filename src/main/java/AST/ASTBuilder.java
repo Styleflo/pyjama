@@ -150,13 +150,25 @@ public class ASTBuilder {
         }
 
         if (firstChildRoot.getTokenType().equals(TokenType.FOR)) {
-            return buildForLoop(statementAS);
+            AST forAST = buildForLoop(statementAS);
+
+            if (parentTree == null) {
+                return forAST;
+            } else {
+                parentTree.addChild(forAST);
+            }
+
+            if (statementAS.getChildren().getLast().getRoot().getName().equals("FunStatementOrNot")) {
+                processStatements(parentTree, statementAS.getChildren().getLast());
+            }
         }
 
         return null;
     }
 
-    private AST buildStatement(AS statementAS) { return buildStatement(statementAS, null); }
+    private AST buildStatement(AS statementAS) {
+        return buildStatement(statementAS, null);
+    }
 
     private AST buildPrint(AS printAS) {
         // Create a function call node representing print
@@ -232,7 +244,11 @@ public class ASTBuilder {
         // Extract body statements
         AST bodyTree = new AST(new ASTNode(Statements));
         forLoopTree.addChild(bodyTree);
-        processStatements(bodyTree, forLoopAS.getChildren().getLast());
+        int colonNodeIndex = 0;
+        while (forLoopAS.getChild(colonNodeIndex).getRoot().getTokenType() != TokenType.COLON) {
+            colonNodeIndex++;
+        }
+        processStatements(bodyTree, forLoopAS.getChild(colonNodeIndex + 1));
 
         return forLoopTree;
     }
@@ -335,7 +351,6 @@ public class ASTBuilder {
         };
     }
 
-    // Inside ASTBuilder class
     private AST buildExpression(AS exprASParam) {
         AS exprAS = exprASParam;
         // Refining: Ensure we are working with the actual "Expr" node if wrapped
@@ -358,7 +373,7 @@ public class ASTBuilder {
                 exprAS = exprAS.getChild(0); // Assuming the expression is the first child after "RETURN" token
                 if (exprAS.getRoot() != null && !exprAS.getRoot().getName().equals("Expr")) {
                     // If the child is not Expr, maybe it's a Const, ident, etc. directly
-                    // This path might need specific handling based on your "Return" CST structure
+                    // This path might need specific handling based on the "Return" CST structure
                     System.out.println("see todo 1");  // todo 1
                 }
             }
@@ -541,7 +556,15 @@ public class ASTBuilder {
 
         // 4. Process comparisons, logical operations, or list accesses via ListOrExpr
         if (listOrExprNode != null && !listOrExprNode.getChildren().isEmpty()) {
-            currentAst = parseListOrExprChain(currentAst, listOrExprNode);
+            if (mathOrNotNode != null && !mathOrNotNode.getChildren().isEmpty()) {
+                assert currentAst != null;
+                AST lhs = currentAst.getChildren().getLast();
+                lhs = parseListOrExprChain(lhs, listOrExprNode);
+                currentAst.getChildren().removeLast();
+                currentAst.getChildren().add(lhs);
+            } else {
+                currentAst = parseListOrExprChain(currentAst, listOrExprNode);
+            }
         }
 
         return currentAst;
@@ -674,7 +697,8 @@ public class ASTBuilder {
             if (firstChildOfList.getRoot().getTokenType() == TokenType.LEFT_BRACKET) {
                 // List Access: ListOrExpr -> '[' MultExpr ']' ListOrExpr
                 if (currentListNode.getChildren().size() < 3 ||
-                        !currentListNode.getChild(1).getRoot().getName().equals("MultExpr") ||
+                        !(currentListNode.getChild(1).getRoot().getName().equals("MultExpr")
+                                || currentListNode.getChild(1).getRoot().getName().equals("Expr")) ||
                         !currentListNode.getChild(2).getRoot().getTokenType().equals(TokenType.RIGHT_BRACKET)) {
                     // Malformed list access structure
                     break;
@@ -785,7 +809,17 @@ public class ASTBuilder {
                 AST returnTree = buildReturn(statementsAS);
                 parentTree.addChild(returnTree);
             }
-            case "FunOneliner", "Statement", "FunStatement" -> {
+            case "FunStatement" -> {
+                if (statementsAS.getChildren().size() == 1 && statementsAS.getChild(0).getRoot().getName().equals("FunOneliner")) {
+                    processStatements(parentTree, statementsAS.getChild(0));
+                } else {
+                    AST statementTree = buildStatement(statementsAS, parentTree);
+                    if (statementTree != null) {
+                        parentTree.addChild(statementTree);
+                    }
+                }
+            }
+            case "FunOneliner", "Statement" -> {
                 AST statementTree = buildStatement(statementsAS, parentTree);
                 if (statementTree != null) {
                     parentTree.addChild(statementTree);
