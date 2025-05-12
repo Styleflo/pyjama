@@ -1,8 +1,6 @@
 package TDS;
 
-import AS.AS;
 import AST.AST;
-import AST.ASTBuilder;
 import AST.ASTNode;
 import AST.ASTNodeType;
 
@@ -11,9 +9,9 @@ import java.util.List;
 // ======= Parcours de l'AST ========
 
 public class SymbolTableBuilder {
-    public AST ast;
-    public SymbolTable main_table;
-    public int line;
+    public final AST ast;
+    public final SymbolTable main_table;
+    public final int line;
     public int block_number;
 
     public SymbolTableBuilder(AST ast) {
@@ -59,8 +57,7 @@ public class SymbolTableBuilder {
 
 
     public String[] split_colon(String mot) {
-        String[] split = mot.split(" : ");
-        return split;
+        return mot.split(" : ");
     }
 
     // ======= Controles sémantiques =========

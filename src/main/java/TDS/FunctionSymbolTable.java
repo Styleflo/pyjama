@@ -9,8 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FunctionSymbolTable {
-    private LinkedHashMap<String, Symbol> localSymbols;
-    private SymbolTable globalSymbolsTable;
+    private final LinkedHashMap<String, Symbol> localSymbols;
+    private final SymbolTable globalSymbolsTable;
 
 
     public FunctionSymbolTable(SymbolTable globalSymbolsTable) {

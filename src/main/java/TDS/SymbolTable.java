@@ -108,10 +108,7 @@ public class SymbolTable {
     }
 
     public boolean symbolfunctionexist(String name) {
-        if (globalSymbols.containsKey(name)) {
-            return true;
-        }
-        return false;
+        return globalSymbols.containsKey(name);
     }
 
     public Symbol lookup(String name) {
@@ -135,8 +132,7 @@ public class SymbolTable {
     }
 
     public ArrayList<SymbolTable> build_symbol_table(AS tree) {
-        ArrayList<SymbolTable> tables = new ArrayList<>();
-        return tables;
+        return new ArrayList<>();
     }
 
     public void printSymbolTable(boolean detailed) {

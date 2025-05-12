@@ -11,8 +11,6 @@ public enum ASTNodeType {
     IfCondition,
     ThenStatements,
     ElseStatements,
-    While,
-    WhileCondition,
     For,
     ForIterator,
     ForIterable,

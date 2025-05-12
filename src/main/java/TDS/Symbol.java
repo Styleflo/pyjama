@@ -12,7 +12,7 @@ import TDS.Symbols.SymbolType;
 public class Symbol {
     private final String name;
     private final int line;
-    private SymbolType type;
+    private final SymbolType type;
     private String address;
 
     public Symbol(String name, SymbolType type, int line) {

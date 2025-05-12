@@ -178,8 +178,8 @@
 <button class="theme-toggle">🌓</button>
 <div class="container">
     <header class="header">
-        <h1>AST MiniPython</h1>
-        <p class="subtitle">Visionneur en direct de l'AST</p>
+        <h1>Compilateur MiniPython</h1>
+        <p class="subtitle">Compilateur en direct et visualisation de l'AST</p>
     </header>
     <main class="content">
         <div class="editor-container">
@@ -189,15 +189,17 @@
 
         <div class="visualization-container">
             <div class="tree-controls">
-                <button class="tree-button" data-tree="assembly">Code assembleur</button>
+                <button class="tree-button active" data-tree="assembly">Code assembleur</button>
                 <button class="tree-button" data-tree="symboltable">Table des symboles</button>
                 <button class="tree-button" data-tree="abstract">Arbre abstrait</button>
                 <button class="tree-button" data-tree="pruned">Arbre élagué</button>
                 <button class="tree-button" data-tree="concrete">Arbre concret</button>
             </div>
-            <div class="mermaid" id="data">
-                graph TD;
-                Bienvenue
+            <div class="mermaid" id="data" data-processed="true">
+                <pre class="code-block">Bienvenue sur le compilateur <script>
+                  const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
+                  document.write(emojis[Math.floor(Math.random() * emojis.length)]);
+                    </script></pre>
             </div>
         </div>
     </main>
@@ -234,11 +236,11 @@
     });
 
     // Tree view toggling
-    let currentTree = 'abstract';
+    let currentTab = 'assembly';
     const treeButtons = document.querySelectorAll('.tree-button');
     treeButtons.forEach(button => {
         button.addEventListener('click', () => {
-            currentTree = button.dataset.tree;
+            currentTab = button.dataset.tree;
             treeButtons.forEach(btn => btn.classList.remove('active'));
             button.classList.add('active');
             updateAST();
@@ -259,20 +261,20 @@
         })
             .then(response => response.json())
             .then(data => {
-                if (currentTree === 'abstract') {
+                if (currentTab === 'abstract') {
                     document.getElementById('data').innerHTML = data.abstract_tree;
-                } else if (currentTree === 'pruned') {
+                } else if (currentTab === 'pruned') {
                     document.getElementById('data').innerHTML = data.pruned_concrete_tree;
-                } else if (currentTree === 'concrete') {
+                } else if (currentTab === 'concrete') {
                     document.getElementById('data').innerHTML = data.concrete_tree;
-                } else if (currentTree === 'assembly') {
+                } else if (currentTab === 'assembly') {
                     document.getElementById('data').innerHTML = data.assembly_code;
-                } else if (currentTree === 'symboltable') {
+                } else if (currentTab === 'symboltable') {
                     document.getElementById('data').innerHTML = data.symbol_table;
                 }
 
                 // Only initialize mermaid for tree diagrams, not for code
-                if (['abstract', 'pruned', 'concrete'].includes(currentTree)) {
+                if (['abstract', 'pruned', 'concrete'].includes(currentTab)) {
                     mermaid.init(undefined, document.querySelectorAll('.mermaid'));
                 }
             });
