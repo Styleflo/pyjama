@@ -16,8 +16,8 @@ public class SymbolTableBuilder {
     public int line;
     public int block_number;
 
-    public SymbolTableBuilder(AS AS) {
-        ast = new ASTBuilder(AS).build().getAst();
+    public SymbolTableBuilder(AST ast) {
+        this.ast = ast;
         line = 0;
         main_table = new SymbolTable();
         block_number = 0;
@@ -27,7 +27,6 @@ public class SymbolTableBuilder {
         int imbrication_number = 1;
         int block_number = 1;
         BuildAux(imbrication_number, ast);
-
     }
 
     public void BuildAux(int imbrication_number, AST ast) {

@@ -1,5 +1,6 @@
 import AS.AS;
 import AS.ASVisualizer;
+import AST.ASTBuilder;
 import TDS.SymbolTableBuilder;
 import parser.Parser;
 
@@ -11,9 +12,9 @@ public class Main {
                 "    a=2-1\n" +
                 "    return 0");
         // parser.parsed_text.elagate();
-        AS AST = parser.getResult().getAS();
-        System.out.println(ASVisualizer.generateMermaidCode(AST));
-        SymbolTableBuilder tables = new SymbolTableBuilder(AST);
+        AS as = parser.getResult().getAS();
+        System.out.println(ASVisualizer.generateMermaidCode(as));
+        SymbolTableBuilder tables = new SymbolTableBuilder(new ASTBuilder(as).build().getAST());
         tables.BuildSymbolTables();
 
     }

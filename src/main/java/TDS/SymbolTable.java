@@ -12,7 +12,7 @@ import java.util.Map;
 public class SymbolTable {
     public int imbrication_number;
     public int block_number;
-    private LinkedHashMap<String, Symbol> globalSymbols;
+    public final LinkedHashMap<String, Symbol> globalSymbols;
 
 
     public SymbolTable() {

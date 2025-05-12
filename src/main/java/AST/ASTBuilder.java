@@ -18,7 +18,7 @@ public class ASTBuilder {
         this.as = as;
     }
 
-    public AST getAst() {
+    public AST getAST() {
         return ast;
     }
 
