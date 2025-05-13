@@ -105,12 +105,12 @@ public class SymbolTableBuilder {
             String variable_value = variable.getRoot().getValue();
             if (variable.getRoot().getType().equals(ASTNodeType.Integer)) {
                 int variable_int = Integer.parseInt(variable_value);
+                LocalSymbolTable.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
 
-                this.main_table.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
             } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
-                this.main_table.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
+                LocalSymbolTable.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
             } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
-                this.main_table.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
+                LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
             }
         }
         List<AST> children = ast.getChildren();
