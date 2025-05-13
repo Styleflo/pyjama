@@ -172,14 +172,42 @@
         .code-block::-webkit-scrollbar-thumb:hover, .symbol-table::-webkit-scrollbar-thumb:hover {
             background: var(--scrollbar-thumb-hover);
         }
+
+        .data-container {
+            position: relative;
+        }
+
+        #copy-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            padding: 5px 10px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        #copy-button:hover {
+            background: var(--border-color);
+        }
+
+        #copy-button.copied {
+            background: #52bd7e;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
 <button class="theme-toggle">🌓</button>
 <div class="container">
     <header class="header">
-        <h1>Compilateur MiniPython</h1>
-        <p class="subtitle">Compilateur en direct et visualisation de l'AST</p>
+        <img th:src="@{/logo_light.svg}" alt="Logo" height="110px"/>
+        <p class="subtitle">Compilateur Mini-Python, en Java</p>
     </header>
     <main class="content">
         <div class="editor-container">
@@ -195,11 +223,14 @@
                 <button class="tree-button" data-tree="pruned">Arbre élagué</button>
                 <button class="tree-button" data-tree="concrete">Arbre concret</button>
             </div>
-            <div class="mermaid" id="data" data-processed="true">
-                <pre class="code-block">Bienvenue sur le compilateur <script>
-                  const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
-                  document.write(emojis[Math.floor(Math.random() * emojis.length)]);
-                    </script></pre>
+            <div class="data-container">
+                <button id="copy-button" title="Copier">📋</button>
+                <div class="mermaid" id="data" data-processed="true">
+            <pre class="code-block">Bienvenue sur le compilateur <script>
+              const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
+              document.write(emojis[Math.floor(Math.random() * emojis.length)]);
+                </script></pre>
+                </div>
             </div>
         </div>
     </main>
@@ -261,16 +292,21 @@
         })
             .then(response => response.json())
             .then(data => {
+                const dataDiv = document.getElementById('data');
+
                 if (currentTab === 'abstract') {
-                    document.getElementById('data').innerHTML = data.abstract_tree;
+                    dataDiv.innerHTML = data.abstract_tree;
+                    dataDiv.setAttribute('data-mermaid', data.abstract_tree.replace(/<\/?[^>]+(>|$)/g, ""));
                 } else if (currentTab === 'pruned') {
-                    document.getElementById('data').innerHTML = data.pruned_concrete_tree;
+                    dataDiv.innerHTML = data.pruned_concrete_tree;
+                    dataDiv.setAttribute('data-mermaid', data.pruned_concrete_tree.replace(/<\/?[^>]+(>|$)/g, ""));
                 } else if (currentTab === 'concrete') {
-                    document.getElementById('data').innerHTML = data.concrete_tree;
+                    dataDiv.innerHTML = data.concrete_tree;
+                    dataDiv.setAttribute('data-mermaid', data.concrete_tree.replace(/<\/?[^>]+(>|$)/g, ""));
                 } else if (currentTab === 'assembly') {
-                    document.getElementById('data').innerHTML = data.assembly_code;
+                    dataDiv.innerHTML = data.assembly_code;
                 } else if (currentTab === 'symboltable') {
-                    document.getElementById('data').innerHTML = data.symbol_table;
+                    dataDiv.innerHTML = data.symbol_table;
                 }
 
                 // Only initialize mermaid for tree diagrams, not for code
@@ -279,6 +315,37 @@
                 }
             });
     }
+
+    document.getElementById('copy-button').addEventListener('click', function () {
+        let content = '';
+        const dataDiv = document.getElementById('data');
+        const copyButton = this;
+
+        // Get the appropriate content based on the current tab
+        if (['abstract', 'pruned', 'concrete'].includes(currentTab)) {
+            // For tree diagrams, copy the mermaid code
+            content = dataDiv.getAttribute('data-mermaid');
+        } else if (currentTab === 'symboltable') {
+            // For symbol table, copy the HTML table
+            content = dataDiv.querySelector('.symbol-table').innerText;
+        } else if (currentTab === 'assembly') {
+            // For assembly code, copy the code
+            content = dataDiv.querySelector('.code-block').innerText;
+        }
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(content).then(() => {
+            // Show feedback
+            copyButton.classList.add('copied');
+            copyButton.textContent = '✓';
+
+            // Reset after 1 second
+            setTimeout(() => {
+                copyButton.classList.remove('copied');
+                copyButton.textContent = '📋';
+            }, 1000);
+        });
+    });
 
     function debounce(func, wait) {
         let timeout;

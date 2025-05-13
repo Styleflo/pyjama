@@ -2,6 +2,7 @@ package webapp;
 
 import AS.AS;
 import AS.ASVisualizer;
+import ASM.ASMGenerator;
 import AST.AST;
 import AST.ASTBuilder;
 import AST.ASTVisualizer;
@@ -45,7 +46,9 @@ public class CompilerResponse {
             SymbolTable tds = tdsBuilder.main_table;
             this.symbol_table = TDSVisualizer.generateHtml(tds);
             // ASM
-            this.assembly_code = "<pre class=\"code-block\">; Assembly code will be displayed here</pre>";
+            ASMGenerator asmGenerator = new ASMGenerator(ast, tds);
+            String asm = asmGenerator.generate();
+            this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
         }
     }
 }
