@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="96.450584mm"
+   height="34.416946mm"
+   viewBox="0 0 107.16732 38.241051"
+   version="1.1"
+   id="svg1"
+   inkscape:export-filename="logo_light.svg"
+   inkscape:export-xdpi="600"
+   inkscape:export-ydpi="600"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm" />
+  <defs
+     id="defs1">
+    <filter
+       style="color-interpolation-filters:sRGB"
+       inkscape:label="Drop Shadow"
+       id="filter47"
+       x="-0.049964969"
+       y="-0.17685386"
+       width="1.115544"
+       height="1.4089745">
+      <feFlood
+         result="flood"
+         in="SourceGraphic"
+         flood-opacity="0.450980"
+         flood-color="rgb(17,17,17)"
+         id="feFlood46" />
+      <feGaussianBlur
+         result="blur"
+         in="SourceGraphic"
+         stdDeviation="2.000000"
+         id="feGaussianBlur46" />
+      <feOffset
+         result="offset"
+         in="blur"
+         dx="1.500000"
+         dy="1.500000"
+         id="feOffset46" />
+      <feComposite
+         result="comp1"
+         operator="in"
+         in="flood"
+         in2="offset"
+         id="feComposite46" />
+      <feComposite
+         result="comp2"
+         operator="over"
+         in="SourceGraphic"
+         in2="comp1"
+         id="feComposite47" />
+    </filter>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-10.831061,-57.336504)"
+     style="filter:url(#filter47)">
+    <g
+       id="g3"
+       inkscape:label="g3">
+      <rect
+         style="fill:#61197b;fill-opacity:1;stroke:none;stroke-width:1.02737;stroke-linecap:square;stroke-miterlimit:5.2;paint-order:fill markers stroke"
+         id="rect3"
+         width="3.2872815"
+         height="15.73791"
+         x="77.451805"
+         y="67.862617" />
+      <rect
+         style="fill:#61197b;fill-opacity:1;stroke:none;stroke-width:1.02729;stroke-linecap:square;stroke-miterlimit:5.2;paint-order:fill markers stroke"
+         id="rect3-8"
+         width="3.2868423"
+         height="15.73791"
+         x="89.646767"
+         y="67.87677" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:30.3252px;font-family:'Helvetica Neue';-inkscape-font-specification:'Helvetica Neue, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;direction:rtl;text-orientation:upright;fill:#944aba;fill-opacity:1;stroke:none;stroke-width:1.05;stroke-linecap:square;stroke-miterlimit:5.2;paint-order:fill markers stroke"
+       x="75.341324"
+       y="83.788696"
+       id="text1"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:30.3252px;font-family:'Helvetica Neue';-inkscape-font-specification:'Helvetica Neue, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#944aba;fill-opacity:1;stroke:none;stroke-width:1.05"
+         x="75.341324"
+         y="83.788696">Pyja</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:30.3252px;font-family:'Helvetica Neue';-inkscape-font-specification:'Helvetica Neue, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;direction:rtl;text-orientation:upright;fill:#944aba;fill-opacity:1;stroke:none;stroke-width:1.05;stroke-linecap:square;stroke-miterlimit:5.2;paint-order:fill markers stroke"
+       x="93.077431"
+       y="83.546097"
+       id="text2"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:30.3252px;font-family:'Helvetica Neue';-inkscape-font-specification:'Helvetica Neue, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#944aba;fill-opacity:1;stroke:none;stroke-width:1.05"
+         x="93.077431"
+         y="83.546097">v</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:30.3252px;font-family:'Helvetica Neue';-inkscape-font-specification:'Helvetica Neue, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;direction:rtl;text-orientation:upright;fill:#944aba;fill-opacity:1;stroke:none;stroke-width:1.05;stroke-linecap:square;stroke-miterlimit:5.2;paint-order:fill markers stroke"
+       x="112.85071"
+       y="83.561256"
+       id="text3"><tspan
+         sodipodi:role="line"
+         id="tspan3"
+         style="fill:#944aba;fill-opacity:1;stroke-width:1.05"
+         x="112.85071"
+         y="83.561256">a</tspan></text>
+  </g>
+</svg>
