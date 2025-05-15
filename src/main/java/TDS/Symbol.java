@@ -43,6 +43,12 @@ public class Symbol {
         this.address = address;
     }
 
+    public Symbol(String name, SymbolType type) {
+        this.name = name;
+        this.type = type;
+        this.address = null;
+        this.line = -1;
+    }
 
     @Override
     public String toString() {
