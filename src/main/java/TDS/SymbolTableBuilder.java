@@ -1,18 +1,12 @@
 package TDS;
-import AS.*;
-
 import java.util.ArrayList;
 
-import AS.AS;
 import AST.AST;
-import AST.ASTBuilder;
+
 import AST.ASTNode;
 import AST.ASTNodeType;
-
 import java.util.List;
-import java.util.Objects;
 
-import AST.*;
 import TDS.Symbols.FunctionSymbol;
 import TDS.Symbols.SymbolType;
 
@@ -23,12 +17,14 @@ public class SymbolTableBuilder {
     public SymbolTable main_table;
     public int line;
     public int block_number;
+    public List<String> semantic_errors;
 
     public SymbolTableBuilder(AST as) {
         ast=as;
         line = 0;
         main_table = new SymbolTable();
         block_number = 0;
+        semantic_errors = new ArrayList<>();
     }
 
     public void BuildSymbolTables() {
@@ -158,12 +154,18 @@ public class SymbolTableBuilder {
         correct = args_fun(ast);
     }
 
-    public boolean devided_by_zero(AST ast) {//verifie les divisions par zero
+    public void divided_by_zero(AST ast) {//verifie les divisions par zero
         if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
-            List<AST> children = ast.getChildren();
-            return !children.get(1).equals("Integer : 0"); //retourne faux si division par zéro
+            if(ast.getChildren().get(1).getRoot().getValue().equals("0")){
+                this.semantic_errors.add("Semantic error : division par zero");
+            }
         }
-        return true;
+        else{
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                divided_by_zero(child);
+            }
+        }
     }
 
 
