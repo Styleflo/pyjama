@@ -150,8 +150,9 @@ public class SymbolTableBuilder {
     // ======= Controles sémantiques =========
 
     public void semantic_control() {
-        boolean correct = true;
-        correct = args_fun(ast);
+        divided_by_zero(this.ast);
+        args_fun(this.ast);
+        type_operation(this.ast);
     }
 
     public void divided_by_zero(AST ast) {//verifie les divisions par zero
@@ -186,6 +187,35 @@ public class SymbolTableBuilder {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 args_fun(child);
+            }
+        }
+    }
+    public void fun_in_fun(AST ast) { // vérifie qu'une fonction n'est pas donné en argument d'une autre fonction
+    }
+    public void type_operation(AST ast) { // Vérifie que les opérations sont bien faites avec les memes types a chaque fois
+        ASTNodeType type = ast.getRoot().getType();
+        if(type.equals(ASTNodeType.Plus)||type.equals(ASTNodeType.Minus)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)) {
+            ASTNodeType first_type=ast.getChildren().getFirst().getRoot().getType();
+            type_operation_aux(ast.getChildren().getLast(),first_type);
+        }
+        else{
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                type_operation(child);
+            }
+        }
+    }
+    public void type_operation_aux(AST ast,ASTNodeType type) {
+        ASTNodeType node_type = ast.getRoot().getType();
+        if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
+            if(!(ast.getChildren().getFirst().getRoot().getType().equals(type))){
+                this.semantic_errors.add("Semantic error : type mismatch");
+            }
+            type_operation_aux(ast.getChildren().getLast(),type);
+        }
+        else{
+            if(!(node_type.equals(type))){
+                this.semantic_errors.add("Semantic error : type mismatch");
             }
         }
     }
