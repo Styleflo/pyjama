@@ -42,6 +42,19 @@ public class SymbolTableBuilder {
             String fun_name=ast.getChildren().get(0).getRoot().toString();
             AST Function_parameter_node=ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
+            SymbolType return_symbol=null;
+            if (ast.getChildren().getLast().getChildren().getLast().getRoot().getType().equals(ASTNodeType.Return)){
+                AST return_node = ast.getChildren().getLast().getChildren().getLast().getChildren().get(0);
+                if(return_node.getRoot().getType().equals(ASTNodeType.Integer)){
+                    return_symbol=SymbolType.INTEGER;
+                }
+                else if(return_node.getRoot().getType().equals(ASTNodeType.String)){
+                    return_symbol=SymbolType.STRING;
+                }
+                else if(return_node.getRoot().getType().equals(ASTNodeType.Boolean)){
+                    return_symbol=SymbolType.BOOLEAN;
+                }
+            }
             //gestion des parametres
             if(parameters_nodes.isEmpty()) {
                 main_table.addFunctionSymbol(fun_name,0);
@@ -54,7 +67,12 @@ public class SymbolTableBuilder {
                     Symbol symbol= new Symbol(parameter_name,SymbolType.STRING);
                     parameters.add(symbol);
                 }
-                main_table.addFunctionSymbol(fun_name,0,parameters);
+                if(return_symbol!=null){
+                    main_table.addFunctionSymbol(fun_name,return_symbol,0,parameters);
+                }
+                else{
+                    main_table.addFunctionSymbol(fun_name,0,parameters);
+                }
                 Symbol function_symbol = main_table.lookup(fun_name);
                 if(function_symbol.getType()==SymbolType.FUNCTION){
                     FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
