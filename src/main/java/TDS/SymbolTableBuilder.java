@@ -153,6 +153,7 @@ public class SymbolTableBuilder {
         divided_by_zero(this.ast);
         args_fun(this.ast);
         type_operation(this.ast);
+        range_int_type(this.ast);
     }
 
     public void divided_by_zero(AST ast) {//verifie les divisions par zero
@@ -216,6 +217,25 @@ public class SymbolTableBuilder {
         else{
             if(!(node_type.equals(type))){
                 this.semantic_errors.add("Semantic error : type mismatch");
+            }
+        }
+    }
+    public void range_int_type(AST ast) { // verifie que pour un for i in range i soit bien un int
+        if (ast.getRoot().getType().equals(ASTNodeType.FunctionCall)) {
+            if(ast.getChildren().getFirst().getRoot().getValue().equals("range")){
+                if(ast.getChildren().getLast().getChildren().size()!=1){
+                    this.semantic_errors.add("Semantic error : incorrect use of range function");
+                }
+                else if(!(ast.getChildren().getLast().getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))){
+                    this.semantic_errors.add("Semantic error : incorrect use of range function");
+                }
+            }
+
+        }
+        else{
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                range_int_type(child);
             }
         }
     }
