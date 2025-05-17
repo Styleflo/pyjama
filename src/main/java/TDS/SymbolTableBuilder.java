@@ -271,8 +271,34 @@ public class SymbolTableBuilder {
         }
     }
     public void minus_multiply_divide_only_with_int(AST ast) { // le nom de la fonction parle pour lui meme
+        ASTNodeType type = ast.getRoot().getType();
+        if(type.equals(ASTNodeType.Minus)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)) {
+            if(!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))){
+                this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
+            }
+            else{
+                must_be_integer(ast.getChildren().getLast());
+            }
+        }
+        else{
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                minus_multiply_divide_only_with_int(child);
+            }
+        }
 
     }
+    public void must_be_integer(AST ast) { // fonction auxilliaire de minus_divide_multiply_only_with_int
+        ASTNodeType type = ast.getRoot().getType();
+        if(!(type.equals(ASTNodeType.Integer)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)||type.equals(ASTNodeType.Minus))){
+            this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
+        }
+        List<AST> children = ast.getChildren();
+        for (AST child : children) {
+            must_be_integer(child);
+        }
+    }
+
     public void list_index(AST ast) { // pour L[i] , verifier que 0<=i<len(L)
 
     }
