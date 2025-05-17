@@ -158,6 +158,10 @@ public class SymbolTableBuilder {
         range_int_type(this.ast);
         fun_in_fun(this.ast);
         not_twice_the_same_identifier(this.ast);
+        minus_multiply_divide_only_with_int(this.ast);
+        list_index(this.ast);
+        List_int_type(this.ast);
+        Nonexistent_declaration(this.ast);
     }
 
     public void divided_by_zero(AST ast) {//verifie les divisions par zero
@@ -265,6 +269,18 @@ public class SymbolTableBuilder {
                 not_twice_the_same_identifier(child);
             }
         }
+    }
+    public void minus_multiply_divide_only_with_int(AST ast) { // le nom de la fonction parle pour lui meme
+
+    }
+    public void list_index(AST ast) { // pour L[i] , verifier que 0<=i<len(L)
+
+    }
+    public void List_int_type(AST ast) {// meme principe que range int type
+
+    }
+    public void Nonexistent_declaration(AST ast) { // verifie qu'un symbole est bien déclaré avant utilisation
+
     }
 
 }
