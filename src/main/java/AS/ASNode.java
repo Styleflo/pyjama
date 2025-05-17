@@ -4,10 +4,10 @@ import static AS.ASNodeType.NON_TERMINAL;
 import static AS.ASNodeType.TOKEN;
 
 public class ASNode {
+    public final int line;
+    public final int column;
     public ASNodeType nodeType;
     public TokenType tokenType;
-    private final int line;
-    private final int column;
     private String value;
 
     public ASNode(String type, int line, int column) {

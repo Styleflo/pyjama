@@ -1,7 +1,5 @@
 package AST;
 
-import AS.AS;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;

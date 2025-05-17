@@ -6,7 +6,7 @@ public class IntegerSymbol extends Symbol {
     private int value;
 
     public IntegerSymbol(String name, int line, int value) {
-        super(name,SymbolType.INTEGER, line);
+        super(name, SymbolType.INTEGER, line);
         this.value = value;
     }
 

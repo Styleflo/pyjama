@@ -2,6 +2,13 @@ package TDS;
 import AS.*;
 
 import java.util.ArrayList;
+
+import AS.AS;
+import AST.AST;
+import AST.ASTBuilder;
+import AST.ASTNode;
+import AST.ASTNodeType;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -28,7 +35,6 @@ public class SymbolTableBuilder {
         this.main_table.imbrication_number = 1;
         this.main_table.block_number = 1;
         BuildAux(this.main_table.imbrication_number, this.ast);
-
     }
 
     public void BuildAux(int imbrication_number, AST ast) { //build de la main tds
@@ -147,13 +153,13 @@ public class SymbolTableBuilder {
 
     // ======= Controles sémantiques =========
 
-    public void semantic_control(){
+    public void semantic_control() {
         boolean correct = true;
-        correct=args_fun(ast);
+        correct = args_fun(ast);
     }
 
     public boolean devided_by_zero(AST ast) {//verifie les divisions par zero
-        if(ast.getRoot().getType().equals(ASTNodeType.Divide)){
+        if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
             List<AST> children = ast.getChildren();
             return !children.get(1).equals("Integer : 0"); //retourne faux si division par zéro
         }
@@ -162,12 +168,11 @@ public class SymbolTableBuilder {
 
 
     public boolean args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
-        if(ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)){
+        if (ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)) {
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
-            
-        }
-        else{
+
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 args_fun(child);
