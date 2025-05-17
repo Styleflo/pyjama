@@ -5,6 +5,8 @@ import AST.AST;
 
 import AST.ASTNode;
 import AST.ASTNodeType;
+
+import java.util.LinkedList;
 import java.util.List;
 
 import TDS.Symbols.FunctionSymbol;
@@ -154,6 +156,8 @@ public class SymbolTableBuilder {
         args_fun(this.ast);
         type_operation(this.ast);
         range_int_type(this.ast);
+        fun_in_fun(this.ast);
+        not_twice_the_same_identifier(this.ast);
     }
 
     public void divided_by_zero(AST ast) {//verifie les divisions par zero
@@ -192,6 +196,7 @@ public class SymbolTableBuilder {
         }
     }
     public void fun_in_fun(AST ast) { // vérifie qu'une fonction n'est pas donné en argument d'une autre fonction
+
     }
     public void type_operation(AST ast) { // Vérifie que les opérations sont bien faites avec les memes types a chaque fois
         ASTNodeType type = ast.getRoot().getType();
@@ -236,6 +241,28 @@ public class SymbolTableBuilder {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 range_int_type(child);
+            }
+        }
+    }
+
+    public void not_twice_the_same_identifier(AST ast) { // vérifie que pour une déclaration de fonction il n'y a pas deux fois le meme identifier
+        if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
+            AST function_parameters=ast.getChildren().get(1);
+            ArrayList<String> parameters_names=new ArrayList<>();
+            List<AST> children = function_parameters.getChildren();
+            for (AST child : children) {
+                if(parameters_names.contains(child.getRoot().getValue())){
+                    this.semantic_errors.add("Semantic error : duplicate identifier found");
+                }
+                else {
+                    parameters_names.add(child.getRoot().getValue());
+                }
+            }
+        }
+        else{
+            List<AST> children = ast.getChildren();
+            for (AST child : children) {
+                not_twice_the_same_identifier(child);
             }
         }
     }
