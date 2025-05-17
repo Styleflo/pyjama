@@ -157,7 +157,7 @@ public class SymbolTableBuilder {
     public void divided_by_zero(AST ast) {//verifie les divisions par zero
         if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
             if(ast.getChildren().get(1).getRoot().getValue().equals("0")){
-                this.semantic_errors.add("Semantic error : division par zero");
+                this.semantic_errors.add("Semantic error : division by zero");
             }
         }
         else{
@@ -169,18 +169,25 @@ public class SymbolTableBuilder {
     }
 
 
-    public boolean args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
-        if (ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)) {
+    public void args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
+        if (ast.getRoot().getType().equals(ASTNodeType.FunctionCall)) {
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
-
+            int number_of_args=children.get(1).getChildren().size();
+            Symbol function_symbol = main_table.lookup(fun_name);
+            if(function_symbol.getType()==SymbolType.FUNCTION){
+                FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
+                int number_of_args_declared=functionSymbol.getParameters().size();
+                if(number_of_args!=number_of_args_declared){
+                    this.semantic_errors.add("Semantic error : argument count mismatch");
+                }
+            }
         } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 args_fun(child);
             }
         }
-        return true;
     }
 
 }
