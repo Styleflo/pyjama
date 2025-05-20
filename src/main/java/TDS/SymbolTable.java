@@ -80,7 +80,13 @@ public class SymbolTable {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }
     }
-
+    public void addSymbol(String name, SymbolType type,int line) throws IllegalArgumentException {
+        if (type.equals(SymbolType.IDENTIFIER)) {
+            globalSymbols.put(name, new IdentifierSymbol(name, line));
+        } else {
+            throw new IllegalArgumentException("Invalid type for indentifier value");
+        }
+    }
     public void addSymbol(String name, SymbolType type, int line, int offset, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
             globalSymbols.put(name, new BooleanSymbol(name, line, offset, value));
@@ -89,17 +95,17 @@ public class SymbolTable {
         }
     }
 
-    public void addSymbol_identifier(String name, SymbolType type, int line, String value) throws IllegalArgumentException {
+    public void addSymbol_identifier(String name, SymbolType type, int line) throws IllegalArgumentException {
         if (type.equals(SymbolType.IDENTIFIER)) {
-            globalSymbols.put(name, new IdentifierSymbol(name, line, value));
+            globalSymbols.put(name, new IdentifierSymbol(name, line));
         } else {
             throw new IllegalArgumentException("Invalid type for identifier value");
         }
     }
 
-    public void addSymbol_identifier(String name, SymbolType type, int line, int offset, String value) throws IllegalArgumentException {
+    public void addSymbol_identifier(String name, SymbolType type, int line, int offset) throws IllegalArgumentException {
         if (type.equals(SymbolType.IDENTIFIER)) {
-            globalSymbols.put(name, new IdentifierSymbol(name, line, offset, value));
+            globalSymbols.put(name, new IdentifierSymbol(name, line, offset));
         } else {
             throw new IllegalArgumentException("Invalid type for identifier value");
         }

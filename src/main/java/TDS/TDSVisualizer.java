@@ -86,7 +86,7 @@ public class TDSVisualizer {
                     row.append(((BooleanSymbol) symbol).getValue());
                     break;
                 case IDENTIFIER:
-                    row.append(((IdentifierSymbol) symbol).getValue());
+                    row.append(((IdentifierSymbol) symbol));
                     break;
                 case FUNCTION:
                     FunctionSymbol funcSymbol = (FunctionSymbol) symbol;

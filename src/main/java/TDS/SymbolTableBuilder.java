@@ -38,7 +38,7 @@ public class SymbolTableBuilder {
     public void BuildAux(int imbrication_number, AST ast) { //build de la main tds
         ASTNode node = ast.getRoot();
         String node_string = node.toString();
-        System.out.println(node_string);
+        //System.out.println(node_string);
         // Function symbol
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
@@ -94,7 +94,6 @@ public class SymbolTableBuilder {
             String variable_value = variable.getRoot().getValue();
             if(variable.getRoot().getType().equals(ASTNodeType.Integer)){
                 int variable_int = Integer.parseInt(variable_value);
-
                 this.main_table.addSymbol(variable_name,SymbolType.INTEGER,0,variable_int);
             }
             else if(variable.getRoot().getType().equals(ASTNodeType.String)){
@@ -102,6 +101,9 @@ public class SymbolTableBuilder {
             }
             else if(variable.getRoot().getType().equals(ASTNodeType.Boolean)){
                 this.main_table.addSymbol(variable_name,SymbolType.BOOLEAN,0,variable_value);
+            }
+            else{
+                this.main_table.addSymbol(variable_name,SymbolType.IDENTIFIER,0);
             }
             List<AST> children = ast.getChildren();
             for (AST child : children) {
@@ -127,6 +129,7 @@ public class SymbolTableBuilder {
             String variable_value = variable.getRoot().getValue();
             if (variable.getRoot().getType().equals(ASTNodeType.Integer)) {
                 int variable_int = Integer.parseInt(variable_value);
+                System.out.println("added");
                 LocalSymbolTable.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
 
             } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
@@ -181,6 +184,7 @@ public class SymbolTableBuilder {
 
     public void args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionCall)) {
+
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
             int number_of_args=children.get(1).getChildren().size();
