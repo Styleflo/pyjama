@@ -31,17 +31,11 @@ public class CompilerResponse {
             this.symbol_table = errorHtml;
             this.semantic_errors = null;
         } else {
-            String cstErrorHtml = "<div class=\"error\">Error at CST step</div>";
-            String prunedCstErrorHtml = "<div class=\"error\">Error at Pruned CST step</div>";
-            String astErrorHtml = "<div class=\"error\">Error at AST step</div>";
-            String symbolTableErrorHtml = "<div class=\"error\">Error at Symbol Table step</div>";
-            String llvmErrorHtml = "<div class=\"error\">Error at LLVM step</div>";
-
-            String mermaidCode = "";
-            String mermaidCode2 = "";
-            String mermaidCode3 = "";
-            SymbolTable tds = null;
-            SymbolTableBuilder tdsBuilder = null;
+            String mermaidCode;
+            String mermaidCode2;
+            String mermaidCode3;
+            SymbolTable tds;
+            SymbolTableBuilder tdsBuilder;
 
             // CST
             try {
@@ -77,7 +71,8 @@ public class CompilerResponse {
                                     this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
                                     this.semantic_errors = null;
                                 } catch (Exception e) {
-                                    this.assembly_code = llvmErrorHtml;
+                                    e.printStackTrace();
+                                    this.assembly_code = "<div class=\"error\">Error at LLVM step</div>";
                                     this.semantic_errors = null;
                                 }
                             } else {
@@ -86,29 +81,33 @@ public class CompilerResponse {
                                 this.assembly_code = "";
                             }
                         } catch (Exception e) {
-                            this.symbol_table = symbolTableErrorHtml;
-                            this.assembly_code = llvmErrorHtml;
+                            e.printStackTrace();
+                            this.symbol_table = "<div class=\"error\">Error at Symbol Table step</div>";
+                            this.assembly_code = "<div class=\"error\">Error at LLVM step</div>";
                             this.semantic_errors = null;
                         }
                     } catch (Exception e) {
-                        this.abstract_tree = astErrorHtml;
-                        this.symbol_table = symbolTableErrorHtml;
-                        this.assembly_code = llvmErrorHtml;
+                        e.printStackTrace();
+                        this.abstract_tree = "<div class=\"error\">Error at AST step</div>";
+                        this.symbol_table = "<div class=\"error\">Error at Symbol Table step</div>";
+                        this.assembly_code = "<div class=\"error\">Error at LLVM step</div>";
                         this.semantic_errors = null;
                     }
                 } catch (Exception e) {
-                    this.pruned_concrete_tree = prunedCstErrorHtml;
-                    this.abstract_tree = astErrorHtml;
-                    this.symbol_table = symbolTableErrorHtml;
-                    this.assembly_code = llvmErrorHtml;
+                    e.printStackTrace();
+                    this.pruned_concrete_tree = "<div class=\"error\">Error at Pruned CST step</div>";
+                    this.abstract_tree = "<div class=\"error\">Error at AST step</div>";
+                    this.symbol_table = "<div class=\"error\">Error at Symbol Table step</div>";
+                    this.assembly_code = "<div class=\"error\">Error at LLVM step</div>";
                     this.semantic_errors = null;
                 }
             } catch (Exception e) {
-                this.concrete_tree = cstErrorHtml;
-                this.pruned_concrete_tree = prunedCstErrorHtml;
-                this.abstract_tree = astErrorHtml;
-                this.symbol_table = symbolTableErrorHtml;
-                this.assembly_code = llvmErrorHtml;
+                e.printStackTrace();
+                this.concrete_tree = "<div class=\"error\">Error at CST step</div>";
+                this.pruned_concrete_tree = "<div class=\"error\">Error at Pruned CST step</div>";
+                this.abstract_tree = "<div class=\"error\">Error at AST step</div>";
+                this.symbol_table = "<div class=\"error\">Error at Symbol Table step</div>";
+                this.assembly_code = "<div class=\"error\">Error at LLVM step</div>";
                 this.semantic_errors = null;
             }
         }
