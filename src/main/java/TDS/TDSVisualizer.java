@@ -29,10 +29,13 @@ public class TDSVisualizer {
                     html.append("<thead><tr><th>Name</th><th>Type</th><th>Offset</th><th>Value</th></tr></thead>");
                     html.append("<tbody>");
 
-                    // Add parameters
                     if (functionSymbol.getParameters() != null) {
                         for (Symbol param : functionSymbol.getParameters()) {
                             html.append(generateSymbolRow(param));
+                        }
+
+                        for (Map.Entry<String, Symbol> localEntry : functionSymbol.getLocalSymbolTable().localSymbols.entrySet()) {
+                            html.append(generateSymbolRow(localEntry.getValue()));
                         }
                     }
 
