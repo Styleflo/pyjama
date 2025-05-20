@@ -40,7 +40,7 @@ public class SymbolTableBuilder {
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
             block_number++;
-            String fun_name = ast.getChildren().get(0).getRoot().toString();
+            String fun_name = ast.getChildren().get(0).getRoot().getValue();
             AST Function_parameter_node = ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
             SymbolType return_symbol = null;
