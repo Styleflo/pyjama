@@ -392,12 +392,13 @@ public class LLVMGenerator {
                 return tempLoad;
 
             case Plus:
-            case Minus:
+
             case Multiply:
             case Divide: //
             case Modulo:
                 return generateBinaryOperation(exprAst, localTable, isMainContext, type);
-
+            case Minus:
+                return generateUnaryOperation(exprAst, localTable, isMainContext, type);
             case Equals:
             case NotEquals:
             case LessThan:
@@ -571,6 +572,25 @@ public class LLVMGenerator {
         }
         llvmIr.append("  ").append(resultTemp).append(" = ").append(llvmOp).append(" ")
                 .append(opIrType).append(" ").append(lhsVal).append(", ").append(rhsVal).append("\n");
+        return resultTemp;
+    }
+
+    private String generateUnaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
+        AST operandAst = exprAst.getChildren().get(0);
+        String operandVal = generateExpression(operandAst, localTable, isMainContext);
+
+        String resultTemp = newTemp();
+        String llvmOp = "";
+
+        switch (opType) {
+            case Minus:
+                llvmOp = "sub nsw"; // Unary minus
+                break;
+            default:
+                llvmIr.append("  ; Unsupported unary operator: ").append(opType).append("\n");
+                return "0";
+        }
+        llvmIr.append("  ").append(resultTemp).append(" = ").append(llvmOp).append(" i32 0, ").append(operandVal).append("\n");
         return resultTemp;
     }
 
