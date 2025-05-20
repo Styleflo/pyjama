@@ -14,7 +14,7 @@ public class FunctionSymbol extends Symbol {
     public FunctionSymbol(SymbolTable globalSymbolsTable, String name, SymbolType returnType, int line, List<Symbol> parameters) {
         super(name, SymbolType.FUNCTION, line);
         this.returnType = returnType;
-        this.localSymbolTable = new FunctionSymbolTable(globalSymbolsTable);
+        this.localSymbolTable = new FunctionSymbolTable(globalSymbolsTable, parameters);
         this.parameters = parameters;
     }
 

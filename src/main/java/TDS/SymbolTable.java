@@ -139,6 +139,24 @@ public class SymbolTable {
         throw new IllegalArgumentException("Symbol does not exist");
     }
 
+    public Symbol lookup(String name, boolean withlocal) {
+        if (globalSymbols.containsKey(name)) {
+            return globalSymbols.get(name);
+        }
+        if (withlocal) {
+            for (Map.Entry<String, Symbol> entry : globalSymbols.entrySet()) {
+                if (entry.getValue().getType().equals(SymbolType.FUNCTION)) {
+                    FunctionSymbol functionSymbol = (FunctionSymbol) entry.getValue();
+                     Symbol symbol = functionSymbol.getLocalSymbolTable().lookup(name, true);
+                     if (symbol != null) {
+                         return symbol;
+                     }
+                }
+            }
+        }
+        throw new IllegalArgumentException("Symbol does not exist");
+    }
+
     public void printSymbolTable() {
         System.out.println("\n====Symbol Table=====");
         System.out.println("Block number: " + block_number);
