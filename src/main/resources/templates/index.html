@@ -172,14 +172,62 @@
         .code-block::-webkit-scrollbar-thumb:hover, .symbol-table::-webkit-scrollbar-thumb:hover {
             background: var(--scrollbar-thumb-hover);
         }
+
+        .semantic-errors {
+            background: #2a1515; /* Dark red for dark theme */
+            color: #ff6666;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid #661a1a;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            line-height: 1.5;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        [data-theme="light"] .semantic-errors {
+            background: #fff0f0; /* Light red for light theme */
+            color: #cc0000;
+            border: 1px solid #ffb3b3;
+        }
+
+        .data-container {
+            position: relative;
+        }
+
+        #copy-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            padding: 5px 10px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        #copy-button:hover {
+            background: var(--border-color);
+        }
+
+        #copy-button.copied {
+            background: #52bd7e;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
 <button class="theme-toggle">🌓</button>
 <div class="container">
     <header class="header">
-        <h1>AST MiniPython</h1>
-        <p class="subtitle">Visionneur en direct de l'AST</p>
+        <img alt="Logo" height="110px" th:src="@{/logo_light.svg}"/>
+        <p class="subtitle">Compilateur Mini-Python, en Java</p>
     </header>
     <main class="content">
         <div class="editor-container">
@@ -189,15 +237,20 @@
 
         <div class="visualization-container">
             <div class="tree-controls">
-                <button class="tree-button" data-tree="assembly">Code assembleur</button>
+                <button class="tree-button active" data-tree="assembly">Code assembleur</button>
                 <button class="tree-button" data-tree="symboltable">Table des symboles</button>
                 <button class="tree-button" data-tree="abstract">Arbre abstrait</button>
                 <button class="tree-button" data-tree="pruned">Arbre élagué</button>
                 <button class="tree-button" data-tree="concrete">Arbre concret</button>
             </div>
-            <div class="mermaid" id="data">
-                graph TD;
-                Bienvenue
+            <div class="data-container">
+                <button id="copy-button" title="Copier">📋</button>
+                <div class="mermaid" data-processed="true" id="data">
+            <pre class="code-block">Bienvenue sur le compilateur <script>
+              const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
+              document.write(emojis[Math.floor(Math.random() * emojis.length)]);
+                </script></pre>
+                </div>
             </div>
         </div>
     </main>
@@ -234,11 +287,11 @@
     });
 
     // Tree view toggling
-    let currentTree = 'abstract';
+    let currentTab = 'assembly';
     const treeButtons = document.querySelectorAll('.tree-button');
     treeButtons.forEach(button => {
         button.addEventListener('click', () => {
-            currentTree = button.dataset.tree;
+            currentTab = button.dataset.tree;
             treeButtons.forEach(btn => btn.classList.remove('active'));
             button.classList.add('active');
             updateAST();
@@ -247,7 +300,6 @@
 
     editor.on('change', debounce(updateAST, 500));
 
-    // Update the updateAST function in the script
     function updateAST() {
         const code = editor.getValue();
         fetch('/api/parse', {
@@ -259,24 +311,89 @@
         })
             .then(response => response.json())
             .then(data => {
-                if (currentTree === 'abstract') {
-                    document.getElementById('data').innerHTML = data.abstract_tree;
-                } else if (currentTree === 'pruned') {
-                    document.getElementById('data').innerHTML = data.pruned_concrete_tree;
-                } else if (currentTree === 'concrete') {
-                    document.getElementById('data').innerHTML = data.concrete_tree;
-                } else if (currentTree === 'assembly') {
-                    document.getElementById('data').innerHTML = data.assembly_code;
-                } else if (currentTree === 'symboltable') {
-                    document.getElementById('data').innerHTML = data.symbol_table;
+                const dataDiv = document.getElementById('data');
+                const assemblyButton = document.querySelector('.tree-button[data-tree="assembly"]');
+
+                // Check for semantic errors
+                if (data.semantic_errors && data.semantic_errors.length > 0) {
+                    // Change tab text to show "Erreurs sémantiques"
+                    assemblyButton.textContent = "⚠️ Erreurs sémantiques";
+
+                    // If we're on the assembly tab, show the errors
+                    if (currentTab === 'assembly') {
+                        let errorHTML = '<div class="semantic-errors">';
+                        data.semantic_errors.forEach(error => {
+                            errorHTML += error + '\n';
+                        });
+                        errorHTML += '</div>';
+                        dataDiv.innerHTML = errorHTML;
+                        dataDiv.setAttribute('data-errors', data.semantic_errors.join('\n'));
+                    }
+                } else {
+                    // No errors, restore original tab name
+                    assemblyButton.textContent = "Code assembleur";
+
+                    if (currentTab === 'assembly') {
+                        dataDiv.innerHTML = data.assembly_code;
+                    }
                 }
 
-                // Only initialize mermaid for tree diagrams, not for code
-                if (['abstract', 'pruned', 'concrete'].includes(currentTree)) {
+                // Handle other tabs as before
+                if (currentTab === 'abstract') {
+                    dataDiv.innerHTML = data.abstract_tree;
+                    dataDiv.setAttribute('data-mermaid', data.abstract_tree.replace(/<\/?[^>]+(>|$)/g, ""));
+                } else if (currentTab === 'pruned') {
+                    dataDiv.innerHTML = data.pruned_concrete_tree;
+                    dataDiv.setAttribute('data-mermaid', data.pruned_concrete_tree.replace(/<\/?[^>]+(>|$)/g, ""));
+                } else if (currentTab === 'concrete') {
+                    dataDiv.innerHTML = data.concrete_tree;
+                    dataDiv.setAttribute('data-mermaid', data.concrete_tree.replace(/<\/?[^>]+(>|$)/g, ""));
+                } else if (currentTab === 'symboltable') {
+                    dataDiv.innerHTML = data.symbol_table;
+                }
+
+                // Only initialize mermaid for tree diagrams
+                if (['abstract', 'pruned', 'concrete'].includes(currentTab)) {
                     mermaid.init(undefined, document.querySelectorAll('.mermaid'));
                 }
             });
     }
+
+    document.getElementById('copy-button').addEventListener('click', function () {
+        let content = '';
+        const dataDiv = document.getElementById('data');
+        const copyButton = this;
+
+        // Get the appropriate content based on the current tab
+        if (['abstract', 'pruned', 'concrete'].includes(currentTab)) {
+            // For tree diagrams, copy the mermaid code
+            content = dataDiv.getAttribute('data-mermaid');
+        } else if (currentTab === 'symboltable') {
+            // For symbol table, copy the HTML table
+            content = dataDiv.querySelector('.symbol-table').innerText;
+        } else if (currentTab === 'assembly') {
+            // Check if we have semantic errors or assembly code
+            const errorsElement = dataDiv.querySelector('.semantic-errors');
+            if (errorsElement) {
+                content = errorsElement.innerText;
+            } else {
+                content = dataDiv.querySelector('.code-block')?.innerText || '';
+            }
+        }
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(content).then(() => {
+            // Show feedback
+            copyButton.classList.add('copied');
+            copyButton.textContent = '✓';
+
+            // Reset after 1 second
+            setTimeout(() => {
+                copyButton.classList.remove('copied');
+                copyButton.textContent = '📋';
+            }, 1000);
+        });
+    });
 
     function debounce(func, wait) {
         let timeout;

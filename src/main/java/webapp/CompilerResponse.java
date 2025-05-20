@@ -2,6 +2,7 @@ package webapp;
 
 import AS.AS;
 import AS.ASVisualizer;
+import ASM.ASMGenerator;
 import AST.AST;
 import AST.ASTBuilder;
 import AST.ASTVisualizer;
@@ -11,11 +12,11 @@ import TDS.TDSVisualizer;
 import parser.ParserResult;
 
 public class CompilerResponse {
-    public String concrete_tree;
-    public String pruned_concrete_tree;
-    public String abstract_tree;
-    public String assembly_code;
-    public String symbol_table;
+    public final String concrete_tree;
+    public final String pruned_concrete_tree;
+    public final String abstract_tree;
+    public final String assembly_code;
+    public final String symbol_table;
 
     public CompilerResponse(ParserResult parserResult) {
         if (!parserResult.isSuccess()) {
@@ -45,7 +46,9 @@ public class CompilerResponse {
             SymbolTable tds = tdsBuilder.main_table;
             this.symbol_table = TDSVisualizer.generateHtml(tds);
             // ASM
-            this.assembly_code = "<pre class=\"code-block\">; Assembly code will be displayed here</pre>";
+            ASMGenerator asmGenerator = new ASMGenerator(ast, tds);
+            String asm = asmGenerator.generate();
+            this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
         }
     }
 }

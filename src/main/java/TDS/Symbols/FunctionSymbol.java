@@ -44,13 +44,11 @@ public class FunctionSymbol extends Symbol {
 
     @Override
     public String toString() {
-        if (this.getAddress() == null && this.parameters == null) {
-            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", return type : " + getReturnType() + "}";
+        if (this.parameters == null) {
+            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", offset : " + getOffset() + ", return type : " + getReturnType() + "}";
         }
-        if (this.getAddress() == null) {
-            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", return type : " + getReturnType() + ", parameters : " + getParameters().toString() + "}";
-        }
-        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getAddress() + ", return type : " + getReturnType() + ", parameters : " + getParameters().toString() + "}";
+
+        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", offset : " + getOffset() + ", return type : " + getReturnType() + ", parameters : " + getParameters().toString() + "}";
     }
 
 }

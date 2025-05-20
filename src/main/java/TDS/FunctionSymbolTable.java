@@ -9,8 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class FunctionSymbolTable {
-    private LinkedHashMap<String, Symbol> localSymbols;
-    private SymbolTable globalSymbolsTable;
+    public final LinkedHashMap<String, Symbol> localSymbols;
+    public final SymbolTable globalSymbolsTable;
 
 
     public FunctionSymbolTable(SymbolTable globalSymbolsTable) {
@@ -26,9 +26,9 @@ public class FunctionSymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, String value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, String value) throws IllegalArgumentException {
         if (type.equals(SymbolType.STRING)) {
-            localSymbols.put(name, new StringSymbol(name, line, address, value));
+            localSymbols.put(name, new StringSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for String value");
         }
@@ -42,9 +42,9 @@ public class FunctionSymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, int value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, int value) throws IllegalArgumentException {
         if (type.equals(SymbolType.INTEGER)) {
-            localSymbols.put(name, new IntegerSymbol(name, line, address, value));
+            localSymbols.put(name, new IntegerSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for int value");
         }
@@ -58,9 +58,9 @@ public class FunctionSymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, boolean value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
-            localSymbols.put(name, new BooleanSymbol(name, line, address, value));
+            localSymbols.put(name, new BooleanSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }

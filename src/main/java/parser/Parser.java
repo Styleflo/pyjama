@@ -63,6 +63,7 @@ public class Parser {
     public void prod(AS node) {
         String instruction = getInstruction(node);
         String[] words = instruction.split(" ");
+
         if (instruction.length() > 1) {
             if (!words[2].equals("^")) {
                 for (int i = 2; i < words.length; i++) {

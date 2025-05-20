@@ -13,12 +13,12 @@ import static AS.TokenType.*;
 
 
 public class Lexer {
-    public String test_directory;
-    public ArrayList<ASNode> tokens;
+    public final String test_directory;
+    public final ArrayList<ASNode> tokens;
+    public final ArrayList<String> error_log;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
-    public ArrayList<String> error_log;
 
     public Lexer() {
         test_directory = "examples/programs/";
@@ -254,12 +254,9 @@ public class Lexer {
                     wordBuilder.append(line.charAt(this.char_number));
                     this.char_number++;
                 }
-                wordBuilder.append(line.charAt(this.char_number));
-                this.char_number++;
-            } else {
-                wordBuilder.append(line.charAt(this.char_number));
-                this.char_number++;
             }
+            wordBuilder.append(line.charAt(this.char_number));
+            this.char_number++;
         }
         word = wordBuilder.toString();
         if (word.length() != 1) {

@@ -12,7 +12,7 @@ import java.util.Map;
 public class SymbolTable {
     public int imbrication_number;
     public int block_number;
-    public final LinkedHashMap<String, Symbol> globalSymbols;
+    public LinkedHashMap<String, Symbol> globalSymbols;
 
 
     public SymbolTable() {
@@ -50,9 +50,9 @@ public class SymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, String value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, String value) throws IllegalArgumentException {
         if (type.equals(SymbolType.STRING)) {
-            globalSymbols.put(name, new StringSymbol(name, line, address, value));
+            globalSymbols.put(name, new StringSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for String value");
         }
@@ -66,9 +66,9 @@ public class SymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, int value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, int value) throws IllegalArgumentException {
         if (type.equals(SymbolType.INTEGER)) {
-            globalSymbols.put(name, new IntegerSymbol(name, line, address, value));
+            globalSymbols.put(name, new IntegerSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for int value");
         }
@@ -82,14 +82,29 @@ public class SymbolTable {
         }
     }
 
-    public void addSymbol(String name, SymbolType type, int line, String address, boolean value) throws IllegalArgumentException {
+    public void addSymbol(String name, SymbolType type, int line, int offset, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
-            globalSymbols.put(name, new BooleanSymbol(name, line, address, value));
+            globalSymbols.put(name, new BooleanSymbol(name, line, offset, value));
         } else {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }
     }
 
+    public void addSymbol_identifier(String name, SymbolType type, int line, String value) throws IllegalArgumentException {
+        if (type.equals(SymbolType.IDENTIFIER)) {
+            globalSymbols.put(name, new IdentifierSymbol(name, line, value));
+        } else {
+            throw new IllegalArgumentException("Invalid type for identifier value");
+        }
+    }
+
+    public void addSymbol_identifier(String name, SymbolType type, int line, int offset, String value) throws IllegalArgumentException {
+        if (type.equals(SymbolType.IDENTIFIER)) {
+            globalSymbols.put(name, new IdentifierSymbol(name, line, offset, value));
+        } else {
+            throw new IllegalArgumentException("Invalid type for identifier value");
+        }
+    }
 
     public void addFunctionSymbol(String name, SymbolType returnType, int line, List<Symbol> parameters) {
         globalSymbols.put(name, new FunctionSymbol(this, name, returnType, line, parameters));
@@ -109,10 +124,7 @@ public class SymbolTable {
     }
 
     public boolean symbolfunctionexist(String name) {
-        if (globalSymbols.containsKey(name)) {
-            return true;
-        }
-        return false;
+        return globalSymbols.containsKey(name);
     }
 
     public Symbol lookup(String name) {

@@ -288,7 +288,7 @@ public class LL1_Table_builder {
         terminal_list.addAll(this.terminal_list);
         table.add(terminal_list);
         for (String s : this.non_terminal_list) {
-            ArrayList<String> a = new ArrayList();
+            ArrayList<String> a = new ArrayList<>();
             a.add(s);
 
             for (int j = 0; j < this.terminal_list.size(); j++) {
@@ -301,10 +301,10 @@ public class LL1_Table_builder {
 
     public void build_LL1_table() {
         for (int line = 0; line < grammar_size; line++) {
-            String regle = "";
+            StringBuilder regle = new StringBuilder();
             ArrayList<String> R = grammar.get(line);
             for (String s : R) {
-                regle += s;
+                regle.append(s);
             }
             String A = this.grammar.get(line).getFirst();
             ArrayList<Integer> occurences = nombre_occurences(A);
@@ -312,7 +312,7 @@ public class LL1_Table_builder {
                 ArrayList<String> symboles_directeur = this.symboles_directeurs.get(occurence);
                 for (String r : symboles_directeur) {
                     ArrayList<String> bwaah = this.tableLL1.get(get_r_indice(A));
-                    bwaah.set(get_A_indice(r), regle);
+                    bwaah.set(get_A_indice(r), regle.toString());
                     System.out.println(bwaah);
                     this.tableLL1.set(get_r_indice(A), bwaah);
                 }

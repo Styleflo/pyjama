@@ -5,5 +5,6 @@ public enum SymbolType {
     STRING,
     FUNCTION,
     BOOLEAN,
-    IDENTIFIER
+    IDENTIFIER,
+    VOID  // type inconnu ou par défaut
 }

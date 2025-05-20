@@ -63,6 +63,23 @@ public class AST {
             }
         }
 
+        // Remplacement des appels à len et range par des noeuds spéciaux
+        if (root.getType() == FunctionCall
+                && getChildren().getFirst().getRoot().getType() == Identifier
+                && getChildren().getFirst().getRoot().getValue().equals("len")) {
+            AST argAST = getChildren().getLast();
+            root = new ASTNode(Len);
+            children = new ArrayList<>();
+            children.add(argAST);
+        } else if (root.getType() == FunctionCall
+                && getChildren().getFirst().getRoot().getType() == Identifier
+                && getChildren().getFirst().getRoot().getValue().equals("range")) {
+            AST argAST = getChildren().getLast();
+            root = new ASTNode(Range);
+            children = new ArrayList<>();
+            children.add(argAST);
+        }
+
         // todo: remplacement des sommes avec un moins unaire par une soustraction
 
         pruneChildren();

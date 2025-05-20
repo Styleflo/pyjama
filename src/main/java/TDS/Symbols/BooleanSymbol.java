@@ -10,8 +10,8 @@ public class BooleanSymbol extends Symbol {
         this.value = value;
     }
 
-    public BooleanSymbol(String name, int line, String address, boolean value) {
-        super(name, SymbolType.BOOLEAN, line, address);
+    public BooleanSymbol(String name, int line, int offset, boolean value) {
+        super(name, SymbolType.BOOLEAN, line, offset);
         this.value = value;
     }
 
@@ -25,9 +25,6 @@ public class BooleanSymbol extends Symbol {
 
     @Override
     public String toString() {
-        if (this.getAddress() == null) {
-            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", value : " + getValue() + "}";
-        }
-        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getAddress() + ", value : " + getValue() + "}";
+        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getOffset() + ", value : " + getValue() + "}";
     }
 }

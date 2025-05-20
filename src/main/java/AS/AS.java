@@ -3,8 +3,8 @@ package AS;
 import java.util.ArrayList;
 
 public class AS {
-    private ASNode root;
-    private ArrayList<AS> children;
+    private final ASNode root;
+    private final ArrayList<AS> children;
 
     public AS(ASNode root, ArrayList<AS> children) {
         this.root = root;
@@ -35,15 +35,13 @@ public class AS {
         ArrayList<AS> res = new ArrayList<>();
         res.add(this);
 
-        if (children.isEmpty()) {
-            return res;
-        } else {
+        if (!children.isEmpty()) {
             for (AS child : children) {
                 res.add(child);
                 res.addAll(child.getAllChildrenAndSelf());
             }
-            return res;
         }
+        return res;
     }
 
     public AS getChild(int n) {
@@ -68,19 +66,7 @@ public class AS {
     private void removeUnaryRelations() {
         int nb_enfants = getChildren().size();
         for (int i = 0; i < nb_enfants; i++) {
-//            AS child = getChildren().get(i);
-//
-//            if (child.getChildren().isEmpty()) {
-//                continue;
-//            }
-//
-//            while (child.getChildren().size() == 1) {
-//                child = child.getChildren().getFirst();
-//            }
-//
-//            children.set(i, child);
 
-//            handleAssociativity(i);
             removeRedondance(i);
             nb_enfants = getChildren().size();
         }
@@ -111,19 +97,6 @@ public class AS {
                 children.add(index + k, grandchild);
                 k++;
             }
-        }
-    }
-
-    private void handleAssociativity(int index) {
-        AS child = getChildren().get(index);
-
-        if (child.getRoot().getName().equals(getRoot().getName())
-                && (child.getRoot().getName().equals("Sum") || child.getRoot().getName().equals("Prod"))) {
-            for (AS grandchild : child.children) {
-                addChild(grandchild);
-            }
-
-            removeChild(child);
         }
     }
 
