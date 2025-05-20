@@ -162,42 +162,6 @@ public class SymbolTableBuilder {
         }
     }
 
-//    public void exist(AST ast) {
-//        switch (ast.getRoot().getType()) {
-//            case VariableAssignment:
-//                ASTNode node = ast.getChildren().getLast().getRoot();
-//                if (main_table.lookup(node.toString()) == null) {
-//                    this.semantic_errors.add("Semantic error : call to an indentifier that doesn't exist");
-//                }
-//                break;
-//
-//            case FunctionCall:
-//                ASTNode node = ast.getChildren().getLast().getRoot();
-//                if (main_table.lookup(node.toString()) == null) {
-//                    this.semantic_errors.add("Semantic error : call to an indentifier that doesn't exist");
-//                }
-//                break;
-//
-//            case Len:
-//                break;
-//
-//            case Print:
-//                break;
-//
-//            case Range:
-//                break;
-//
-//            case ForIterable:
-//                break;
-//
-//            default:
-//
-//                break;
-//
-//
-//        }
-//    }
-
     public void exist(AST ast) {
         switch (ast.getRoot().getType()) {
             case Identifier:
