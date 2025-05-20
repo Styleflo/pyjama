@@ -53,8 +53,8 @@ public class TokenTypeConverter {
         tokenMap.put(COMMA, ",");
         tokenMap.put(EQUAL, "=");
         tokenMap.put(EOF, "EOF");
-        tokenMap.put(TRUE, "TRUE");
-        tokenMap.put(FALSE, "FALSE");
+        tokenMap.put(TRUE, "True");
+        tokenMap.put(FALSE, "False");
         tokenMap.put(NONE, "None");
         tokenMap.put(IDENTIFIER, "ident");
     }

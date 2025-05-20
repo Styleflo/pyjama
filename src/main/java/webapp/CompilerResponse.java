@@ -2,7 +2,7 @@ package webapp;
 
 import AS.AS;
 import AS.ASVisualizer;
-import ASM.ASMGenerator;
+import LLVM.LLVMGenerator;
 import AST.AST;
 import AST.ASTBuilder;
 import AST.ASTVisualizer;
@@ -52,9 +52,9 @@ public class CompilerResponse {
             this.symbol_table = TDSVisualizer.generateHtml(tds);
 
             if (tdsBuilder.semantic_errors.isEmpty()) {
-                // ASM
-                ASMGenerator asmGenerator = new ASMGenerator(ast, tds);
-                String asm = asmGenerator.generate();
+                // LLVM
+                LLVMGenerator llvmGenerator = new LLVMGenerator(tdsBuilder);
+                String asm = llvmGenerator.generate();
                 this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
                 this.semantic_errors = null;
             } else {
@@ -62,7 +62,6 @@ public class CompilerResponse {
                 this.semantic_errors = tdsBuilder.semantic_errors;
                 this.assembly_code = "";
             }
-
         }
     }
 }
