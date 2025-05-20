@@ -6,6 +6,7 @@ import TDS.Symbols.StringSymbol;
 import TDS.Symbols.SymbolType;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class FunctionSymbolTable {
@@ -13,8 +14,11 @@ public class FunctionSymbolTable {
     public final SymbolTable globalSymbolsTable;
 
 
-    public FunctionSymbolTable(SymbolTable globalSymbolsTable) {
+    public FunctionSymbolTable(SymbolTable globalSymbolsTable, List<Symbol> parameters) {
         localSymbols = new LinkedHashMap<>();
+        for (Symbol symbol : parameters) {
+            localSymbols.put(symbol.getName(), symbol);
+        }
         this.globalSymbolsTable = globalSymbolsTable;
     }
 
@@ -69,6 +73,15 @@ public class FunctionSymbolTable {
     public Symbol lookup(String name) {
         Symbol symbol = localSymbols.get(name);
         if (symbol == null) {
+            symbol = globalSymbolsTable.lookup(name);
+        }
+        return symbol;
+    }
+
+    public Symbol lookup(String name, boolean onlylocal) {
+        Symbol symbol = localSymbols.get(name);
+        if (symbol == null && !onlylocal) {
+            System.out.println(name);
             symbol = globalSymbolsTable.lookup(name);
         }
         return symbol;
