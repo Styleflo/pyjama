@@ -9,10 +9,7 @@ import TDS.SymbolTableBuilder;
 import TDS.Symbols.FunctionSymbol;
 import TDS.Symbols.SymbolType;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class LLVMGenerator {
     private final SymbolTableBuilder symbolTableBuilder;
@@ -286,7 +283,7 @@ public class LLVMGenerator {
                 break;
             // Other statements (Print is handled as a FunctionCall)
             default:
-                // llvmIr.append("  ; Unhandled statement type: ").append(type).append("\n");
+                llvmIr.append("  ; Unhandled statement type: ").append(type).append("\n");
                 break;
         }
     }
@@ -363,24 +360,26 @@ public class LLVMGenerator {
         switch (type) {
             case Integer: //
                 return rootNode.getValue(); // Integer literal
-            case Identifier: //
+            case Identifier:
                 String varName = rootNode.getValue();
                 String varAddr;
                 Symbol symbol = null;
 
-                if (!isMainContext && localTable != null && localTable.getLocalSymbols().containsKey(varName)) {
+                // First check if this is a local variable we've allocated
+                if (!isMainContext && localAllocaMap.containsKey(varName)) {
+                    varAddr = localAllocaMap.get(varName);
+                    symbol = localTable != null ? localTable.lookup(varName) : null;
+                    if (symbol == null) {
+                        // For loop iterators might not be in symbol table
+                        symbol = symbolTableBuilder.main_table.lookup(varName);
+                    }
+                } else if (!isMainContext && localTable != null && localTable.getLocalSymbols().containsKey(varName)) {
+                    // Regular local variable
                     symbol = localTable.lookup(varName);
                     varAddr = localAllocaMap.get(varName);
-                    if (varAddr == null) { // Should have been alloca'd
-                        llvmIr.append("  ; Error: Local variable '").append(varName).append("' used before alloca.\n");
-                        return "0"; // Error value
-                    }
                 } else {
+                    // Global variable
                     symbol = symbolTableBuilder.main_table.lookup(varName);
-                    if (symbol == null) {
-                        llvmIr.append("  ; Error: Undefined variable '").append(varName).append("' in expression.\n");
-                        return "0"; // Error value
-                    }
                     varAddr = "@" + varName;
                 }
 
@@ -436,10 +435,10 @@ public class LLVMGenerator {
 
     private String generateFunctionCall(AST callAst, FunctionSymbolTable localTable, boolean isMainContext) {
         String funcName = callAst.getChildren().getFirst().getRoot().getValue(); //
-        AST argsContainerNode = callAst.getChildren().getFirst(); // FunctionCallArguments
-        List<String> llvmArgsValues = new ArrayList<>();
+        AST argsContainerNode = callAst.getChildren().getLast(); // FunctionCallArguments
 
         FunctionSymbol funcSymbol;
+
         try {
             Symbol sym = symbolTableBuilder.main_table.lookup(funcName);
             if (sym instanceof FunctionSymbol) {
@@ -457,13 +456,9 @@ public class LLVMGenerator {
         int argIdx = 0;
         for (AST argAst : argsContainerNode.getChildren()) {
             String argVal = generateExpression(argAst, localTable, isMainContext);
-            llvmArgsValues.add(argVal);
             if (argIdx < funcSymbol.getParameters().size()) {
-                argTypesForCall.add(getLLVMType(funcSymbol.getParameters().get(argIdx).getType()) + " " + argVal);
-            } else if (funcName.equals("print")) { // Special handling for printf types
-                // Infer type for printf. For now, assume integer for %d
-                // A more robust way is to check argAst's type if available
-                argTypesForCall.add("i32 " + argVal); // Assuming print takes i32 for %d
+                String llvmType = getLLVMType(funcSymbol.getParameters().get(argIdx).getType());
+                argTypesForCall.add(llvmType + " " + argVal);
             }
             argIdx++;
         }
@@ -536,7 +531,6 @@ public class LLVMGenerator {
         return callResultTemp; // Return the register holding the result of printf
     }
 
-
     private String generateBinaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
         AST lhsAst = exprAst.getChildren().get(0);
         AST rhsAst = exprAst.getChildren().get(1);
@@ -575,19 +569,17 @@ public class LLVMGenerator {
     }
 
     private String generateUnaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
-        AST operandAst = exprAst.getChildren().get(0);
+        AST operandAst = exprAst.getChildren().getFirst();
         String operandVal = generateExpression(operandAst, localTable, isMainContext);
 
         String resultTemp = newTemp();
         String llvmOp = "";
 
-        switch (opType) {
-            case Minus:
-                llvmOp = "sub nsw"; // Unary minus
-                break;
-            default:
-                llvmIr.append("  ; Unsupported unary operator: ").append(opType).append("\n");
-                return "0";
+        if (Objects.requireNonNull(opType) == ASTNodeType.Minus) {
+            llvmOp = "sub nsw"; // Unary minus
+        } else {
+            llvmIr.append("  ; Unsupported unary operator: ").append(opType).append("\n");
+            return "0";
         }
         llvmIr.append("  ").append(resultTemp).append(" = ").append(llvmOp).append(" i32 0, ").append(operandVal).append("\n");
         return resultTemp;
@@ -635,7 +627,7 @@ public class LLVMGenerator {
 
     private void generateIfStatement(AST ifAst, FunctionSymbolTable localTable, boolean isMainContext) {
         // AST: If -> IfCondition -> Expr ; ThenStatements ; ElseStatements (optional)
-        AST conditionAst = ifAst.getChildren().get(0).getChildren().get(0);
+        AST conditionAst = ifAst.getChildren().getFirst().getChildren().getFirst();
         String condValue = generateExpression(conditionAst, localTable, isMainContext); // Should be i1
 
         String thenLabel = newLabel("if.then");
@@ -677,6 +669,7 @@ public class LLVMGenerator {
         String iteratorName = iteratorNode.getRoot().getValue();
 
         AST iterableNode = forAst.getChildren().get(1).getChildren().getFirst(); // Range node
+
         if (iterableNode.getRoot().getType() != ASTNodeType.Range || iterableNode.getChildren().isEmpty() ||
                 iterableNode.getChildren().getFirst().getChildren().isEmpty() ||
                 iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getType() != ASTNodeType.Integer) {
@@ -691,19 +684,10 @@ public class LLVMGenerator {
 
         // Allocate iterator variable
         String iteratorAddr = "%" + iteratorName + ".addr";
-        if (localTable != null && !localAllocaMap.containsKey(iteratorName)) { // Declare iterator if not already
-            // This insertion is tricky. Ideally, all allocas are at the top of 'entry'.
-            // For simplicity, assume for now it's handled or we are in a simple block.
-            // A better way: collect all needed allocas for a function first.
-            llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
-                    "  " + iteratorAddr + " = alloca i32, align 4\n");
-            localAllocaMap.put(iteratorName, iteratorAddr);
-        } else if (localTable == null) { // main context - iterator would be global which is unusual for loop var
-            llvmIr.append("  ; Error: For loop iterator '").append(iteratorName).append("' in global scope not yet supported well.\n");
-            // Potentially treat as a temporary global or disallow. For now, error out.
-            return;
-        }
 
+        llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
+                "  " + iteratorAddr + " = alloca i32, align 4\n");
+        localAllocaMap.put(iteratorName, iteratorAddr);
 
         // Initialize iterator to 0
         llvmIr.append("  store i32 0, i32* ").append(iteratorAddr).append(", align 4\n");

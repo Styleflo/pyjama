@@ -40,12 +40,13 @@ public class SymbolTableBuilder {
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
             block_number++;
-            String fun_name = ast.getChildren().get(0).getRoot().getValue();
+            String fun_name = ast.getChildren().getFirst().getRoot().getValue();
             AST Function_parameter_node = ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
-            SymbolType return_symbol = null;
+            SymbolType return_symbol = SymbolType.INTEGER;  // todo:changer, pour l'instant défaut à int
+
             if (ast.getChildren().getLast().getChildren().getLast().getRoot().getType().equals(ASTNodeType.Return)) {
-                AST return_node = ast.getChildren().getLast().getChildren().getLast().getChildren().get(0);
+                AST return_node = ast.getChildren().getLast().getChildren().getLast().getChildren().getFirst();
                 if (return_node.getRoot().getType().equals(ASTNodeType.Integer)) {
                     return_symbol = SymbolType.INTEGER;
                 } else if (return_node.getRoot().getType().equals(ASTNodeType.String)) {
