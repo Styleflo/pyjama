@@ -136,7 +136,6 @@ public class SymbolTable {
         if (globalSymbols.containsKey(name)) {
             return globalSymbols.get(name);
         }
-
         throw new IllegalArgumentException("Symbol does not exist");
     }
 

@@ -126,6 +126,8 @@ public class SymbolTableBuilder {
                 LocalSymbolTable.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
             } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
                 LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
+            } else {
+            this.main_table.addSymbol(variable_name, SymbolType.IDENTIFIER, 0);
             }
         }
         List<AST> children = ast.getChildren();
