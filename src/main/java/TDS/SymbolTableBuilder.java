@@ -1,13 +1,13 @@
 package TDS;
-import AS.*;
+
+import AST.AST;
+import AST.ASTNode;
+import AST.ASTNodeType;
+import TDS.Symbols.FunctionSymbol;
+import TDS.Symbols.SymbolType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-
-import AST.*;
-import TDS.Symbols.FunctionSymbol;
-import TDS.Symbols.SymbolType;
 
 // ======= Parcours de l'AST ========
 
@@ -18,7 +18,7 @@ public class SymbolTableBuilder {
     public int block_number;
 
     public SymbolTableBuilder(AST as) {
-        ast=as;
+        ast = as;
         line = 0;
         main_table = new SymbolTable();
         block_number = 0;
@@ -39,53 +39,52 @@ public class SymbolTableBuilder {
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
             block_number++;
-            String fun_name=ast.getChildren().get(0).getRoot().toString();
-            AST Function_parameter_node=ast.getChildren().get(1);
+            String fun_name = ast.getChildren().get(0).getRoot().toString();
+            AST Function_parameter_node = ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
             //gestion des parametres
-            if(parameters_nodes.isEmpty()) {
-                main_table.addFunctionSymbol(fun_name,0);
-            }
-            else{
+            if (parameters_nodes.isEmpty()) {
+                main_table.addFunctionSymbol(fun_name, 0);
+            } else {
                 List<Symbol> parameters = new ArrayList<>();
-                for(int i=0; i<parameters_nodes.size(); i++) {
-                    String parameter_type =(parameters_nodes.get(i).getRoot().getType().toString());
-                    String parameter_name =(parameters_nodes.get(i).getRoot().getValue().toString());
-                    Symbol symbol= new Symbol(parameter_name,SymbolType.STRING);
+                for (int i = 0; i < parameters_nodes.size(); i++) {
+                    String parameter_type = (parameters_nodes.get(i).getRoot().getType().toString());
+                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue());
+                    Symbol symbol = new Symbol(parameter_name, SymbolType.STRING);
                     parameters.add(symbol);
                 }
-                main_table.addFunctionSymbol(fun_name,0,parameters);
+                main_table.addFunctionSymbol(fun_name, 0, parameters);
                 Symbol function_symbol = main_table.lookup(fun_name);
-                if(function_symbol.getType()==SymbolType.FUNCTION){
+                if (function_symbol.getType() == SymbolType.FUNCTION) {
                     FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
                     FunctionSymbolTable LocalSymbolTable = functionSymbol.getLocalSymbolTable();
-                    BuildLocalSymbolTable(LocalSymbolTable,ast);
+                    BuildLocalSymbolTable(LocalSymbolTable, ast);
                 }
 
             }
 
-        } else if(ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
+        } else if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             AST variable_identifier = ast.getChildren().get(0);
             String variable_name = variable_identifier.getRoot().getValue();
             AST variable = ast.getChildren().get(1);
 
             String variable_value = variable.getRoot().getValue();
-            if(variable.getRoot().getType().equals(ASTNodeType.Integer)){
+            if (variable.getRoot().getType().equals(ASTNodeType.Integer)) {
                 int variable_int = Integer.parseInt(variable_value);
 
-                this.main_table.addSymbol(variable_name,SymbolType.INTEGER,0,variable_int);
-            }
-            else if(variable.getRoot().getType().equals(ASTNodeType.String)){
-                this.main_table.addSymbol(variable_name,SymbolType.STRING,0,variable_value);
-            }
-            else if(variable.getRoot().getType().equals(ASTNodeType.Boolean)){
-                this.main_table.addSymbol(variable_name,SymbolType.BOOLEAN,0,variable_value);
+                this.main_table.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
+            } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
+                this.main_table.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
+            } else if (variable.getRoot().getType().equals(ASTNodeType.True)) {
+                this.main_table.addSymbol(variable_name, SymbolType.BOOLEAN, 0, "True");
+            } else if (variable.getRoot().getType().equals(ASTNodeType.False)) {
+                this.main_table.addSymbol(variable_name, SymbolType.BOOLEAN, 0, "False");
             }
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 BuildAux(imbrication_number, child);
             }
-        }else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 BuildAux(imbrication_number, child);
@@ -97,7 +96,7 @@ public class SymbolTableBuilder {
         ASTNode node = ast.getRoot();
         String node_string = node.toString();
         System.out.println(node_string + "   local");
-        if(ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
+        if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             AST variable_identifier = ast.getChildren().get(0);
             String variable_name = variable_identifier.getRoot().getValue();
             AST variable = ast.getChildren().get(1);
@@ -109,8 +108,10 @@ public class SymbolTableBuilder {
 
             } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
                 LocalSymbolTable.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
-            } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
-                LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
+            } else if (variable.getRoot().getType().equals(ASTNodeType.True)) {
+                LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, "True");
+            } else if (variable.getRoot().getType().equals(ASTNodeType.False)) {
+                LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, "False");
             }
         }
         List<AST> children = ast.getChildren();
@@ -129,13 +130,13 @@ public class SymbolTableBuilder {
 
     // ======= Controles sémantiques =========
 
-    public void semantic_control(){
+    public void semantic_control() {
         boolean correct = true;
-        correct=args_fun(ast);
+        correct = args_fun(ast);
     }
 
     public boolean devided_by_zero(AST ast) {//verifie les divisions par zero
-        if(ast.getRoot().getType().equals(ASTNodeType.Divide)){
+        if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
             List<AST> children = ast.getChildren();
             return !children.get(1).equals("Integer : 0"); //retourne faux si division par zéro
         }
@@ -144,12 +145,11 @@ public class SymbolTableBuilder {
 
 
     public boolean args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
-        if(ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)){
+        if (ast.getRoot().getType().equals(ASTNodeType.FunctionCallArguments)) {
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
-            
-        }
-        else{
+
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 args_fun(child);

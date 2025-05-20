@@ -173,6 +173,26 @@
             background: var(--scrollbar-thumb-hover);
         }
 
+        .semantic-errors {
+            background: #2a1515; /* Dark red for dark theme */
+            color: #ff6666;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid #661a1a;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            line-height: 1.5;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        [data-theme="light"] .semantic-errors {
+            background: #fff0f0; /* Light red for light theme */
+            color: #cc0000;
+            border: 1px solid #ffb3b3;
+        }
+
         .data-container {
             position: relative;
         }
@@ -206,7 +226,7 @@
 <button class="theme-toggle">🌓</button>
 <div class="container">
     <header class="header">
-        <img th:src="@{/logo_light.svg}" alt="Logo" height="110px"/>
+        <img alt="Logo" height="110px" th:src="@{/logo_light.svg}"/>
         <p class="subtitle">Compilateur Mini-Python, en Java</p>
     </header>
     <main class="content">
@@ -225,7 +245,7 @@
             </div>
             <div class="data-container">
                 <button id="copy-button" title="Copier">📋</button>
-                <div class="mermaid" id="data" data-processed="true">
+                <div class="mermaid" data-processed="true" id="data">
             <pre class="code-block">Bienvenue sur le compilateur <script>
               const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
               document.write(emojis[Math.floor(Math.random() * emojis.length)]);
@@ -280,7 +300,6 @@
 
     editor.on('change', debounce(updateAST, 500));
 
-    // Update the updateAST function in the script
     function updateAST() {
         const code = editor.getValue();
         fetch('/api/parse', {
@@ -293,7 +312,33 @@
             .then(response => response.json())
             .then(data => {
                 const dataDiv = document.getElementById('data');
+                const assemblyButton = document.querySelector('.tree-button[data-tree="assembly"]');
 
+                // Check for semantic errors
+                if (data.semantic_errors && data.semantic_errors.length > 0) {
+                    // Change tab text to show "Erreurs sémantiques"
+                    assemblyButton.textContent = "⚠️ Erreurs sémantiques";
+
+                    // If we're on the assembly tab, show the errors
+                    if (currentTab === 'assembly') {
+                        let errorHTML = '<div class="semantic-errors">';
+                        data.semantic_errors.forEach(error => {
+                            errorHTML += error + '\n';
+                        });
+                        errorHTML += '</div>';
+                        dataDiv.innerHTML = errorHTML;
+                        dataDiv.setAttribute('data-errors', data.semantic_errors.join('\n'));
+                    }
+                } else {
+                    // No errors, restore original tab name
+                    assemblyButton.textContent = "Code assembleur";
+
+                    if (currentTab === 'assembly') {
+                        dataDiv.innerHTML = data.assembly_code;
+                    }
+                }
+
+                // Handle other tabs as before
                 if (currentTab === 'abstract') {
                     dataDiv.innerHTML = data.abstract_tree;
                     dataDiv.setAttribute('data-mermaid', data.abstract_tree.replace(/<\/?[^>]+(>|$)/g, ""));
@@ -303,13 +348,11 @@
                 } else if (currentTab === 'concrete') {
                     dataDiv.innerHTML = data.concrete_tree;
                     dataDiv.setAttribute('data-mermaid', data.concrete_tree.replace(/<\/?[^>]+(>|$)/g, ""));
-                } else if (currentTab === 'assembly') {
-                    dataDiv.innerHTML = data.assembly_code;
                 } else if (currentTab === 'symboltable') {
                     dataDiv.innerHTML = data.symbol_table;
                 }
 
-                // Only initialize mermaid for tree diagrams, not for code
+                // Only initialize mermaid for tree diagrams
                 if (['abstract', 'pruned', 'concrete'].includes(currentTab)) {
                     mermaid.init(undefined, document.querySelectorAll('.mermaid'));
                 }
@@ -329,8 +372,13 @@
             // For symbol table, copy the HTML table
             content = dataDiv.querySelector('.symbol-table').innerText;
         } else if (currentTab === 'assembly') {
-            // For assembly code, copy the code
-            content = dataDiv.querySelector('.code-block').innerText;
+            // Check if we have semantic errors or assembly code
+            const errorsElement = dataDiv.querySelector('.semantic-errors');
+            if (errorsElement) {
+                content = errorsElement.innerText;
+            } else {
+                content = dataDiv.querySelector('.code-block')?.innerText || '';
+            }
         }
 
         // Copy to clipboard

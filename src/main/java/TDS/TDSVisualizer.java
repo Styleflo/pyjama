@@ -11,7 +11,7 @@ public class TDSVisualizer {
         html.append("<div class=\"symbol-table-container\">");
         html.append("<h3>Global Symbol Table</h3>");
         html.append("<table class=\"symbol-table-view\">");
-        html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Address</th><th>Value</th></tr></thead>");
+        html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Offset</th><th>Value</th></tr></thead>");
         html.append("<tbody>");
 
         // Add all symbols from the global table
@@ -27,7 +27,7 @@ public class TDSVisualizer {
                     html.append("<h4>Local Symbol Table for function: ").append(symbol.getName()).append("</h4>");
 
                     html.append("<table class=\"symbol-table-view nested\">");
-                    html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Address</th><th>Value</th></tr></thead>");
+                    html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Offset</th><th>Value</th></tr></thead>");
                     html.append("<tbody>");
 
                     // Add parameters
@@ -75,7 +75,7 @@ public class TDSVisualizer {
         row.append("<td>").append(symbol.getLine()).append("</td>");
 
         // Address
-        row.append("<td>").append(symbol.getAddress() != null ? symbol.getAddress() : "N/A").append("</td>");
+        row.append("<td>").append(symbol.offset).append("</td>");
 
         // Value (based on symbol type)
         row.append("<td>");

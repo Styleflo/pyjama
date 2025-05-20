@@ -15,10 +15,10 @@ import static AS.TokenType.*;
 public class Lexer {
     public final String test_directory;
     public final ArrayList<ASNode> tokens;
+    public final ArrayList<String> error_log;
     public int char_number; // Caractérise le i eme caractere sur la ligne lue
     public int line_number; // caracterise la i eme ligne lue
     public int n; // nombre d'indentations
-    public final ArrayList<String> error_log;
 
     public Lexer() {
         test_directory = "examples/programs/";

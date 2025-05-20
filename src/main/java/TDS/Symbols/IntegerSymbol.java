@@ -10,8 +10,8 @@ public class IntegerSymbol extends Symbol {
         this.value = value;
     }
 
-    public IntegerSymbol(String name, int line, String address, int value) {
-        super(name, SymbolType.INTEGER, line, address);
+    public IntegerSymbol(String name, int line, int offset, int value) {
+        super(name, SymbolType.INTEGER, line, offset);
         this.value = value;
     }
 
@@ -25,9 +25,6 @@ public class IntegerSymbol extends Symbol {
 
     @Override
     public String toString() {
-        if (this.getAddress() == null) {
-            return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", value : " + getValue() + "}";
-        }
-        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getAddress() + ", value : " + getValue() + "}";
+        return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", offet : " + getOffset() + ", value : " + getValue() + "}";
     }
 }
