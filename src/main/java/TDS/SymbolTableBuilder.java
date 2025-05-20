@@ -81,6 +81,9 @@ public class SymbolTableBuilder {
 
         } else if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             assign_variable(ast);
+        }else if(ast.getRoot().getType().equals(ASTNodeType.ForIterator)){
+            String iterator_name = ast.getChildren().getFirst().getRoot().getValue();
+            this.main_table.addSymbol(iterator_name,SymbolType.INTEGER,0,0);
 
         } else {
             List<AST> children = ast.getChildren();
@@ -283,7 +286,7 @@ public class SymbolTableBuilder {
         range_int_type(this.ast);
         fun_in_fun(this.ast);
         not_twice_the_same_identifier(this.ast);
-        //minus_multiply_divide_only_with_int(this.ast);
+        minus_multiply_divide_only_with_int(this.ast);
         list_index(this.ast);
         List_int_type(this.ast);
         Nonexistent_declaration(this.ast);
