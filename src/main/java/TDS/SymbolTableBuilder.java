@@ -216,12 +216,12 @@ public class SymbolTableBuilder {
     public void type_operation_aux(AST ast, ASTNodeType type) {
         ASTNodeType node_type = ast.getRoot().getType();
         if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
-            if (!(ast.getChildren().getFirst().getRoot().getType().equals(type))) {
+            if (!(ast.getChildren().getFirst().getRoot().getType().equals(type)) && !node_type.equals(ASTNodeType.Identifier)) {
                 this.semantic_errors.add("Semantic error : type mismatch");
             }
             type_operation_aux(ast.getChildren().getLast(), type);
         } else {
-            if (!(node_type.equals(type))) {
+            if (!(node_type.equals(type)) && !node_type.equals(ASTNodeType.Identifier)) {
                 this.semantic_errors.add("Semantic error : type mismatch");
             }
         }
