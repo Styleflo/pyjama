@@ -7,7 +7,6 @@ import TDS.FunctionSymbolTable;
 import TDS.Symbol;
 import TDS.SymbolTableBuilder;
 import TDS.Symbols.FunctionSymbol;
-import TDS.Symbols.IntegerSymbol;
 import TDS.Symbols.SymbolType;
 
 import java.util.ArrayList;
@@ -39,6 +38,31 @@ public class LLVMGenerator {
         this.tempCounter = 0;
         this.labelCounter = 0;
         this.stringLiteralCounter = 0;
+    }
+
+    private static String getTargetTriple(String osName, String osArch) {
+        String targetTriple;
+
+        if (osName.contains("mac") || osName.contains("darwin")) {
+            targetTriple = "x86_64-apple-darwin";
+        } else if (osName.contains("win")) {
+            targetTriple = "x86_64-pc-windows-msvc";
+        } else {
+            // Default to Linux
+            targetTriple = "x86_64-unknown-linux-gnu";
+        }
+
+        // For ARM architectures
+        if (osArch.contains("aarch64") || osArch.contains("arm64")) {
+            if (osName.contains("mac")) {
+                targetTriple = "arm64-apple-darwin";
+            } else if (osName.contains("win")) {
+                targetTriple = "aarch64-pc-windows-msvc";
+            } else {
+                targetTriple = "aarch64-unknown-linux-gnu";
+            }
+        }
+        return targetTriple;
     }
 
     private String newTemp() {
@@ -97,14 +121,12 @@ public class LLVMGenerator {
     }
 
     private String getLLVMType(ASTNodeType type) {
-        switch (type) {
-            case Integer:
-                return "i32";
-            case Boolean: // If ASTNodeType.Boolean represents a type
-                return "i1";
-            default:
-                return "i32"; // Fallback
-        }
+        return switch (type) {
+            case Integer -> "i32";
+            case Boolean -> // If ASTNodeType.Boolean represents a type
+                    "i1";
+            default -> "i32"; // Fallback
+        };
     }
 
     public String generate() {
@@ -174,31 +196,6 @@ public class LLVMGenerator {
         return moduleAttributes.toString() + llvmIr.toString();
     }
 
-    private static String getTargetTriple(String osName, String osArch) {
-        String targetTriple;
-
-        if (osName.contains("mac") || osName.contains("darwin")) {
-            targetTriple = "x86_64-apple-darwin";
-        } else if (osName.contains("win")) {
-            targetTriple = "x86_64-pc-windows-msvc";
-        } else {
-            // Default to Linux
-            targetTriple = "x86_64-unknown-linux-gnu";
-        }
-
-        // For ARM architectures
-        if (osArch.contains("aarch64") || osArch.contains("arm64")) {
-            if (osName.contains("mac")) {
-                targetTriple = "arm64-apple-darwin";
-            } else if (osName.contains("win")) {
-                targetTriple = "aarch64-pc-windows-msvc";
-            } else {
-                targetTriple = "aarch64-unknown-linux-gnu";
-            }
-        }
-        return targetTriple;
-    }
-
     private void generateFunction(AST funcDeclAst) {
         String funcName = funcDeclAst.getChildren().getFirst().getRoot().getValue(); //
         FunctionSymbol funcSymbol = (FunctionSymbol) symbolTableBuilder.main_table.lookup(funcName);
@@ -262,7 +259,6 @@ public class LLVMGenerator {
                 // For simplicity, let's assume the AST guarantees a return for non-void functions.
             }
         }
-
 
         llvmIr.append("}\n");
     }
@@ -443,29 +439,26 @@ public class LLVMGenerator {
         AST argsContainerNode = callAst.getChildren().get(1); // FunctionCallArguments
         List<String> llvmArgsValues = new ArrayList<>();
 
-        FunctionSymbol funcSymbol = null;
-        if (!funcName.equals("print")) { // "print" is a special case
-            try {
-                Symbol sym = symbolTableBuilder.main_table.lookup(funcName);
-                if (sym instanceof FunctionSymbol) {
-                    funcSymbol = (FunctionSymbol) sym;
-                } else {
-                    llvmIr.append("  ; Error: '").append(funcName).append("' is not a function.\n");
-                    return "0"; // Error value
-                }
-            } catch (IllegalArgumentException e) {
-                llvmIr.append("  ; Error: Function '").append(funcName).append("' not found.\n");
+        FunctionSymbol funcSymbol;
+        try {
+            Symbol sym = symbolTableBuilder.main_table.lookup(funcName);
+            if (sym instanceof FunctionSymbol) {
+                funcSymbol = (FunctionSymbol) sym;
+            } else {
+                llvmIr.append("  ; Error: '").append(funcName).append("' is not a function.\n");
                 return "0"; // Error value
             }
+        } catch (IllegalArgumentException e) {
+            llvmIr.append("  ; Error: Function '").append(funcName).append("' not found.\n");
+            return "0"; // Error value
         }
-
 
         List<String> argTypesForCall = new ArrayList<>();
         int argIdx = 0;
         for (AST argAst : argsContainerNode.getChildren()) {
             String argVal = generateExpression(argAst, localTable, isMainContext);
             llvmArgsValues.add(argVal);
-            if (funcSymbol != null && argIdx < funcSymbol.getParameters().size()) {
+            if (argIdx < funcSymbol.getParameters().size()) {
                 argTypesForCall.add(getLLVMType(funcSymbol.getParameters().get(argIdx).getType()) + " " + argVal);
             } else if (funcName.equals("print")) { // Special handling for printf types
                 // Infer type for printf. For now, assume integer for %d
@@ -478,42 +471,17 @@ public class LLVMGenerator {
         String callTemp = newTemp();
         String funcLlvmReturnType;
 
-        if (funcName.equals("print")) {
-            // Assuming one integer argument for print("%d\n", arg)
-            if (llvmArgsValues.size() != 1) {
-                llvmIr.append("  ; Error: print expects 1 argument for now.\n");
-                return "0";
-            }
-            String formatStrLabel = getGlobalStringLabel("%d\\0A"); // Use predefined or get specific label
-            String formatStrPtr = newTemp();
+        funcLlvmReturnType = getLLVMType(funcSymbol.getReturnType());
 
-            // Get pointer to the format string
-            // Example: %t_ptr = getelementptr inbounds [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-            // Length needs to be correct. For "%d\0A\00" it's 4.
-            int formatStrLen = "%d\\0A".getBytes().length + 1;
-            llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
-                    .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
-                    .append(formatStrLabel).append(", i64 0, i64 0\n");
-
-            llvmIr.append("  ").append(callTemp).append(" = call i32 (i8*, ...) @printf(i8* ")
-                    .append(formatStrPtr).append(", i32 ").append(llvmArgsValues.get(0)).append(")\n");
-            funcLlvmReturnType = "i32"; // printf returns i32
-        } else if (funcSymbol != null) {
-            funcLlvmReturnType = getLLVMType(funcSymbol.getReturnType());
-            if (funcLlvmReturnType.equals("void")) {
-                llvmIr.append("  call void @").append(funcName).append("(")
-                        .append(String.join(", ", argTypesForCall)).append(")\n");
-                return ""; // No return value for void call if used as statement
-            } else {
-                llvmIr.append("  ").append(callTemp).append(" = call ").append(funcLlvmReturnType).append(" @").append(funcName).append("(")
-                        .append(String.join(", ", argTypesForCall)).append(")\n");
-            }
+        if (funcLlvmReturnType.equals("void")) {
+            llvmIr.append("  call void @").append(funcName).append("(")
+                    .append(String.join(", ", argTypesForCall)).append(")\n");
+            return ""; // No return value for void call if used as statement
         } else {
-            llvmIr.append("  ; Error: Could not resolve function call to '").append(funcName).append("'.\n");
-            return "0";
+            llvmIr.append("  ").append(callTemp).append(" = call ").append(funcLlvmReturnType).append(" @").append(funcName).append("(")
+                    .append(String.join(", ", argTypesForCall)).append(")\n");
         }
 
-        if (funcLlvmReturnType.equals("void")) return ""; // No value to return from this expression
         return callTemp;
     }
 
