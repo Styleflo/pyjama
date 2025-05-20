@@ -26,7 +26,7 @@ public class TDSVisualizer {
                     html.append("<h4>Local Symbol Table for function: ").append(symbol.getName()).append("</h4>");
 
                     html.append("<table class=\"symbol-table-view nested\">");
-                    html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Offset</th><th>Value</th></tr></thead>");
+                    html.append("<thead><tr><th>Name</th><th>Type</th><th>Offset</th><th>Value</th></tr></thead>");
                     html.append("<tbody>");
 
                     // Add parameters
@@ -66,10 +66,7 @@ public class TDSVisualizer {
         // Type
         row.append("<td>").append(symbol.getType() != null ? symbol.getType() : "N/A").append("</td>");
 
-        // Line
-        row.append("<td>").append(symbol.getLine()).append("</td>");
-
-        // Address
+        // Offset
         row.append("<td>").append(symbol.offset).append("</td>");
 
         // Value (based on symbol type)
@@ -88,7 +85,7 @@ public class TDSVisualizer {
                 case FUNCTION:
                     FunctionSymbol funcSymbol = (FunctionSymbol) symbol;
 
-                    row.append("Return: ").append(funcSymbol.getReturnType() != null ? funcSymbol.getReturnType() : "void");
+                    row.append("Return: ").append(funcSymbol.getReturnType() != null ? funcSymbol.getReturnType() : "N/A");
 
                     if (funcSymbol.getParameters() != null && !funcSymbol.getParameters().isEmpty()) {
                         row.append(", Params: ").append(funcSymbol.getParameters().size());
