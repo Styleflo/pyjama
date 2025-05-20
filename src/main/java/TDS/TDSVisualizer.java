@@ -34,7 +34,7 @@ public class TDSVisualizer {
                             html.append(generateSymbolRow(param));
                         }
 
-                        for (Map.Entry<String, Symbol> localEntry : functionSymbol.getLocalSymbolTable().localSymbols.entrySet()) {
+                        for (Map.Entry<String, Symbol> localEntry : functionSymbol.getLocalSymbolTable().getLocalSymbols().entrySet()) {
                             html.append(generateSymbolRow(localEntry.getValue()));
                         }
                     }

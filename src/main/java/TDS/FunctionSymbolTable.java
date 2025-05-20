@@ -86,4 +86,8 @@ public class FunctionSymbolTable {
         System.out.println(indent + "• " + entry.getKey() + " -> " + entry.getValue());
     }
 
+    public LinkedHashMap<String, Symbol> getLocalSymbols() {
+        return localSymbols;
+    }
+
 }
