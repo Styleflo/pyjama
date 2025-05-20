@@ -193,7 +193,7 @@ public class LLVMGenerator {
         // This part is simplified; ideally, string defs are collected and prepended once.
         // The current getGlobalStringLabel prepends them one by one.
 
-        return moduleAttributes.toString() + llvmIr.toString();
+        return moduleAttributes.toString() + llvmIr;
     }
 
     private void generateFunction(AST funcDeclAst) {
@@ -313,7 +313,6 @@ public class LLVMGenerator {
         }
 
         String llvmType = getLLVMType(symbol.getType());
-
 
         if (localTable != null && localTable.getLocalSymbols().containsKey(varName)) { // It's a local variable
             varAddr = localAllocaMap.get(varName);
@@ -436,8 +435,8 @@ public class LLVMGenerator {
     }
 
     private String generateFunctionCall(AST callAst, FunctionSymbolTable localTable, boolean isMainContext) {
-        String funcName = callAst.getChildren().get(0).getRoot().getValue(); //
-        AST argsContainerNode = callAst.getChildren().get(1); // FunctionCallArguments
+        String funcName = callAst.getChildren().getFirst().getRoot().getValue(); //
+        AST argsContainerNode = callAst.getChildren().getFirst(); // FunctionCallArguments
         List<String> llvmArgsValues = new ArrayList<>();
 
         FunctionSymbol funcSymbol;
@@ -674,18 +673,17 @@ public class LLVMGenerator {
     private void generateForLoop(AST forAst, FunctionSymbolTable localTable, boolean isMainContext) {
         // AST: For -> ForIterator -> Identifier ; ForIterable -> Range -> Args -> Integer ; Statements
         // Simplified for `for i in range(N)` where N is an integer literal
-        AST iteratorNode = forAst.getChildren().get(0).getChildren().get(0);
+        AST iteratorNode = forAst.getChildren().getFirst().getChildren().getFirst();
         String iteratorName = iteratorNode.getRoot().getValue();
 
-        AST iterableNode = forAst.getChildren().get(1).getChildren().get(0); // Range node
+        AST iterableNode = forAst.getChildren().get(1).getChildren().getFirst(); // Range node
         if (iterableNode.getRoot().getType() != ASTNodeType.Range || iterableNode.getChildren().isEmpty() ||
-                iterableNode.getChildren().get(0).getChildren().isEmpty() ||
-                iterableNode.getChildren().get(0).getChildren().get(0).getRoot().getType() != ASTNodeType.Integer) {
+                iterableNode.getChildren().getFirst().getChildren().isEmpty() ||
+                iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getType() != ASTNodeType.Integer) {
             llvmIr.append("  ; Error: For loop currently only supports range(INTEGER_LITERAL).\n");
             return;
         }
-        String rangeLimitStr = iterableNode.getChildren().get(0).getChildren().get(0).getRoot().getValue();
-        // int rangeLimit = Integer.parseInt(rangeLimitStr); // This is LLVM value, not Java int
+        String rangeLimitStr = iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getValue();
 
         String loopHeaderLabel = newLabel("for.header");
         String loopBodyLabel = newLabel("for.body");

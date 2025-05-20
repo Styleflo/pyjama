@@ -61,7 +61,7 @@ public class SymbolTableBuilder {
                 List<Symbol> parameters = new ArrayList<>();
                 for (int i = 0; i < parameters_nodes.size(); i++) {
                     String parameter_type = (parameters_nodes.get(i).getRoot().getType().toString());
-                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue().toString());
+                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue());
                     Symbol symbol = new Symbol(parameter_name, SymbolType.IDENTIFIER);
                     parameters.add(symbol);
                 }
@@ -127,7 +127,7 @@ public class SymbolTableBuilder {
             } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
                 LocalSymbolTable.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
             } else {
-            this.main_table.addSymbol(variable_name, SymbolType.IDENTIFIER, 0);
+                this.main_table.addSymbol(variable_name, SymbolType.IDENTIFIER, 0);
             }
         }
         List<AST> children = ast.getChildren();
@@ -188,7 +188,8 @@ public class SymbolTableBuilder {
                         this.semantic_errors.add("Semantic error : argument count mismatch");
                     }
                 }
-            } catch (IllegalArgumentException ignored) { }
+            } catch (IllegalArgumentException ignored) {
+            }
         } else {
             for (AST child : children) {
                 args_fun(child);

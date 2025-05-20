@@ -13,7 +13,6 @@ public class IdentifierSymbol extends Symbol {
     }
 
 
-
     @Override
     public String toString() {
         return "{ name : " + getName() + ", type : " + getType() + ", line : " + getLine() + ", address : " + getOffset() + "}";
