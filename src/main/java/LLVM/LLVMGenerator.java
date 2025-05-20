@@ -17,6 +17,7 @@ import java.util.Map;
 
 public class LLVMGenerator {
     private final SymbolTableBuilder symbolTableBuilder;
+    private final StringBuilder moduleAttributes;
     private final StringBuilder llvmIr;
     // Maps string literal content to its global LLVM variable name (e.g., @.str.1)
     private final Map<String, String> globalStringLiterals;
@@ -31,6 +32,7 @@ public class LLVMGenerator {
 
     public LLVMGenerator(SymbolTableBuilder symbolTableBuilder) {
         this.symbolTableBuilder = symbolTableBuilder;
+        this.moduleAttributes = new StringBuilder();
         this.llvmIr = new StringBuilder();
         this.localAllocaMap = new HashMap<>();
         this.globalStringLiterals = new HashMap<>();
@@ -60,8 +62,16 @@ public class LLVMGenerator {
         StringBuilder strDef = new StringBuilder();
         // LLVM strings are null-terminated. Escape sequences need handling.
         String escapedContent = strContent.replace("\n", "\\0A"); // Basic example for newline
-        int len = escapedContent.getBytes().length + 1; // +1 for null terminator
-
+        // For a format string like "%d\0A\00", LLVM needs the exact byte count
+        // Count literal characters and add 1 for each escape sequence
+        int len = 0;
+        for (int i = 0; i < escapedContent.length(); i++) {
+            if (escapedContent.charAt(i) == '\\' && i + 1 < escapedContent.length()) {
+                i++; // Skip the next character as it's part of the escape sequence
+            }
+            len++;
+        }
+        // len += 1;
         strDef.append(label).append(" = private unnamed_addr constant [").append(len)
                 .append(" x i8] c\"").append(escapedContent).append("\\00\", align 1\n");
 
@@ -69,23 +79,21 @@ public class LLVMGenerator {
         // We will insert this definition at a specific place (e.g., beginning) later.
         // For now, we store it and will manually add it to the top section of IR.
         // A better approach would be to have a separate StringBuilder for string constants.
-        llvmIr.insert(0, strDef.toString()); // Simplified: prepending; can be inefficient.
+        llvmIr.insert(0, strDef); // Simplified: prepending; can be inefficient.
 
         return label;
     }
 
     private String getLLVMType(SymbolType type) {
         if (type == null) return "void"; // For functions that don't return a value
-        switch (type) {
-            case INTEGER:
-                return "i32";
-            case BOOLEAN:
-                return "i1";
+        return switch (type) {
+            case INTEGER -> "i32";
+            case BOOLEAN -> "i1";
             // Add other type mappings as needed, e.g., STRING -> i8*
-            default:
+            default ->
                 // For now, unhandled types might default or throw error
-                return "i32"; // Defaulting, but should be more specific
-        }
+                    "i32"; // Defaulting, but should be more specific
+        };
     }
 
     private String getLLVMType(ASTNodeType type) {
@@ -104,9 +112,15 @@ public class LLVMGenerator {
         globalStringLiterals.clear();
         stringLiteralCounter = 0;
 
-        // Standard LLVM boilerplate
-        llvmIr.append("target triple = \"x86_64-unknown-linux-gnu\"\n"); // Example triple
-        llvmIr.append("target datalayout = \"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128\"\n\n");
+        // Get target triple based on current system or configuration
+        String osName = System.getProperty("os.name").toLowerCase();
+        String osArch = System.getProperty("os.arch").toLowerCase();
+        String targetTriple = getTargetTriple(osName, osArch);
+
+        moduleAttributes.append("target triple = \"").append(targetTriple).append("\"\n");
+        // Data layout should match the target triple
+        // For simplicity, using a common layout that works for most 64-bit systems
+        moduleAttributes.append("target datalayout = \"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128\"\n\n");
 
         // Declare external functions like printf
         // Check if print is actually used before declaring it to be more optimal
@@ -117,12 +131,8 @@ public class LLVMGenerator {
 
         // Pass 1: Global variable declarations from the main symbol table
         for (Symbol symbol : symbolTableBuilder.main_table.globalSymbols.values()) {
-            if (symbol.getType() == SymbolType.INTEGER) { // As per requirement: vars are only integers
-                int initialValue = 0;
-                if (symbol instanceof IntegerSymbol) {
-                    initialValue = ((IntegerSymbol) symbol).getValue(); // IntegerSymbol stores its value
-                }
-                llvmIr.append("@").append(symbol.getName()).append(" = common global i32 ").append(initialValue).append(", align 4\n");
+            if (symbol.getType() == SymbolType.INTEGER || symbol.getType() == SymbolType.IDENTIFIER) { // As per requirement: vars are only integers
+                llvmIr.append("@").append(symbol.getName()).append(" = common global i32 0, align 4\n");
             }
             // Handle other global types if necessary in the future
         }
@@ -161,11 +171,36 @@ public class LLVMGenerator {
         // This part is simplified; ideally, string defs are collected and prepended once.
         // The current getGlobalStringLabel prepends them one by one.
 
-        return llvmIr.toString();
+        return moduleAttributes.toString() + llvmIr.toString();
+    }
+
+    private static String getTargetTriple(String osName, String osArch) {
+        String targetTriple;
+
+        if (osName.contains("mac") || osName.contains("darwin")) {
+            targetTriple = "x86_64-apple-darwin";
+        } else if (osName.contains("win")) {
+            targetTriple = "x86_64-pc-windows-msvc";
+        } else {
+            // Default to Linux
+            targetTriple = "x86_64-unknown-linux-gnu";
+        }
+
+        // For ARM architectures
+        if (osArch.contains("aarch64") || osArch.contains("arm64")) {
+            if (osName.contains("mac")) {
+                targetTriple = "arm64-apple-darwin";
+            } else if (osName.contains("win")) {
+                targetTriple = "aarch64-pc-windows-msvc";
+            } else {
+                targetTriple = "aarch64-unknown-linux-gnu";
+            }
+        }
+        return targetTriple;
     }
 
     private void generateFunction(AST funcDeclAst) {
-        String funcName = funcDeclAst.getChildren().get(0).getRoot().getValue(); //
+        String funcName = funcDeclAst.getChildren().getFirst().getRoot().getValue(); //
         FunctionSymbol funcSymbol = (FunctionSymbol) symbolTableBuilder.main_table.lookup(funcName);
 
         this.currentFunctionName = funcName;
