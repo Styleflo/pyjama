@@ -158,6 +158,7 @@ public class SymbolTableBuilder {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
             if(!symbolType_left.equals(symbolType_right)) {
+                System.out.println("4 "+symbolType_left + " " + symbolType_right);
                 this.semantic_errors.add("symbol type mismatch");
             }
             return symbolType_left;
@@ -172,6 +173,7 @@ public class SymbolTableBuilder {
             }
             SymbolType symbolType_right=find_symbol_in_expr_aux(children.getLast(),symbolType_left);
             if(!symbolType_right.equals(symbolType_left)) {
+                System.out.println("3 " +symbolType_left + " " + symbolType_right);
                 this.semantic_errors.add("symbol type mismatch");
             }
             return symbolType_right;
@@ -182,10 +184,11 @@ public class SymbolTableBuilder {
                 Symbol symbol = this.main_table.lookup(children.getLast().getRoot().getValue());
                 symbolType_right = symbol.getType();
             }else{
-                symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
+                symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
             SymbolType symbolType_left=find_symbol_in_expr_aux(children.getFirst(),symbolType_right);
             if(!symbolType_left.equals(symbolType_right)) {
+                System.out.println("2 "+symbolType_left + " " + symbolType_right);
                 this.semantic_errors.add("symbol type mismatch");
             }
             return symbolType_left;
@@ -194,6 +197,7 @@ public class SymbolTableBuilder {
             SymbolType symbolType_left=find_symbol_in_expr(children.getFirst());
             SymbolType symbolType_right=find_symbol_in_expr(children.getLast());
             if(!symbolType_left.equals(symbolType_right)) {
+                System.out.println("1 "+ symbolType_left + " " + symbolType_right);
                 this.semantic_errors.add("symbol type mismatch");
             }
             return symbolType_left;
@@ -307,7 +311,7 @@ public class SymbolTableBuilder {
                 Symbol symbol = LocalSymbolTable.lookup(children.getLast().getRoot().getValue());
                 symbolType_right = symbol.getType();
             }else{
-                symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
+                symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
             SymbolType symbolType_left=find_symbol_in_expr_aux_local(children.getFirst(),symbolType_right,LocalSymbolTable);
             if(!symbolType_left.equals(symbolType_right)) {
@@ -402,7 +406,7 @@ public class SymbolTableBuilder {
         range_int_type(this.ast);
         fun_in_fun(this.ast);
         not_twice_the_same_identifier(this.ast);
-        minus_multiply_divide_only_with_int(this.ast);
+        //minus_multiply_divide_only_with_int(this.ast); FIXME , terminer ca
         list_index(this.ast);
         List_int_type(this.ast);
         Nonexistent_declaration(this.ast);
@@ -525,6 +529,7 @@ public class SymbolTableBuilder {
 
             }
             if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))&&symbolType_left!=SymbolType.INTEGER) {
+                System.out.println(symbolType_left);
                 this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
             } else {
                 must_be_integer(ast.getChildren().getLast());
@@ -547,6 +552,7 @@ public class SymbolTableBuilder {
 
         }
         if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus))&&symbolType_left!=SymbolType.INTEGER) {
+            System.out.println("souci ici ");
             this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
         }
         List<AST> children = ast.getChildren();
