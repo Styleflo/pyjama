@@ -173,21 +173,21 @@ public class SymbolTableBuilder {
 
 
     public void args_fun(AST ast) {//verifie si le nombre d'arguments de la fonction est le nombre d'arguments qu'il y'a dans l'appel
+        List<AST> children = ast.getChildren();
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionCall)) {
-
-            List<AST> children = ast.getChildren();
-            String fun_name = children.get(0).toString();
+            String fun_name = children.get(0).getRoot().getValue();
             int number_of_args = children.get(1).getChildren().size();
-            Symbol function_symbol = main_table.lookup(fun_name);
-            if (function_symbol.getType() == SymbolType.FUNCTION) {
-                FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
-                int number_of_args_declared = functionSymbol.getParameters().size();
-                if (number_of_args != number_of_args_declared) {
-                    this.semantic_errors.add("Semantic error : argument count mismatch");
+            try {
+                Symbol function_symbol = main_table.lookup(fun_name);
+                if (function_symbol.getType() == SymbolType.FUNCTION) {
+                    FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
+                    int number_of_args_declared = functionSymbol.getParameters().size();
+                    if (number_of_args != number_of_args_declared) {
+                        this.semantic_errors.add("Semantic error : argument count mismatch");
+                    }
                 }
-            }
+            } catch (IllegalArgumentException ignored) { }
         } else {
-            List<AST> children = ast.getChildren();
             for (AST child : children) {
                 args_fun(child);
             }
