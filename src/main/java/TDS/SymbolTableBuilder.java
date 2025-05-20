@@ -400,17 +400,43 @@ public class SymbolTableBuilder {
     // ======= Controles sémantiques =========
 
     public void semantic_control() {
-        divided_by_zero(this.ast);
-        args_fun(this.ast);
-        //type_operation(this.ast);
-        range_int_type(this.ast);
-        fun_in_fun(this.ast);
-        not_twice_the_same_identifier(this.ast);
-        //minus_multiply_divide_only_with_int(this.ast); FIXME , terminer ca
-        list_index(this.ast);
-        List_int_type(this.ast);
-        Nonexistent_declaration(this.ast);
+        exist(this.ast);
+        if (this.semantic_errors.isEmpty()) {
+            divided_by_zero(this.ast);
+            args_fun(this.ast);
+            type_operation(this.ast);
+            range_int_type(this.ast);
+            fun_in_fun(this.ast);
+            not_twice_the_same_identifier(this.ast);
+            minus_multiply_divide_only_with_int(this.ast);
+            list_index(this.ast);
+            List_int_type(this.ast);
+            Nonexistent_declaration(this.ast);
+        }
     }
+
+    public void exist(AST ast) {
+        switch (ast.getRoot().getType()) {
+            case Identifier:
+                try {
+                    main_table.lookup(ast.getRoot().getValue(), true);
+                    List<AST> children = ast.getChildren();
+                    for (AST child : children) {
+                        exist(child);
+                    }
+                } catch (Exception e) {
+                    this.semantic_errors.add("Semantic error : call to a indentifier or a function that doesn't exist");
+                }
+                break;
+            default:
+                List<AST> children = ast.getChildren();
+                for (AST child : children) {
+                    exist(child);
+                }
+                break;
+        }
+    }
+
 
     public void divided_by_zero(AST ast) {
         //verifie les divisions par zero

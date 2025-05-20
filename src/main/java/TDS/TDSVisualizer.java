@@ -30,10 +30,6 @@ public class TDSVisualizer {
                     html.append("<tbody>");
 
                     if (functionSymbol.getParameters() != null) {
-                        for (Symbol param : functionSymbol.getParameters()) {
-                            html.append(generateSymbolRow(param));
-                        }
-
                         for (Map.Entry<String, Symbol> localEntry : functionSymbol.getLocalSymbolTable().getLocalSymbols().entrySet()) {
                             html.append(generateSymbolRow(localEntry.getValue()));
                         }
