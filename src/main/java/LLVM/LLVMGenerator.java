@@ -20,13 +20,13 @@ public class LLVMGenerator {
     private final StringBuilder llvmIr;
     // Maps string literal content to its global LLVM variable name (e.g., @.str.1)
     private final Map<String, String> globalStringLiterals;
+    // Maps local variable name to its LLVM pointer register (e.g., %var.addr)
+    private final Map<String, String> localAllocaMap;
     private int tempCounter;
     private int labelCounter;
     private int stringLiteralCounter;
     private String currentFunctionName;
     private SymbolType currentFunctionReturnType;
-    // Maps local variable name to its LLVM pointer register (e.g., %var.addr)
-    private final Map<String, String> localAllocaMap;
 
 
     public LLVMGenerator(SymbolTableBuilder symbolTableBuilder) {
@@ -74,7 +74,6 @@ public class LLVMGenerator {
         return label;
     }
 
-
     private String getLLVMType(SymbolType type) {
         if (type == null) return "void"; // For functions that don't return a value
         switch (type) {
@@ -99,7 +98,6 @@ public class LLVMGenerator {
                 return "i32"; // Fallback
         }
     }
-
 
     public String generate() {
         llvmIr.setLength(0); // Clear previous content
@@ -244,7 +242,8 @@ public class LLVMGenerator {
             case Return: //
                 generateReturn(stmtAst, localTable, isMainContext);
                 break;
-            case FunctionCall: //
+            case FunctionCall:
+            case Print:
                 // A function call can be a statement (e.g. `foo();` or `print(x);`)
                 generateExpression(stmtAst, localTable, isMainContext); // Generate and discard result if it's a statement
                 break;
@@ -376,8 +375,10 @@ public class LLVMGenerator {
             case GreaterThanOrEqual: //
                 return generateComparisonOperation(exprAst, localTable, isMainContext, type);
 
-            case FunctionCall: //
+            case FunctionCall:
                 return generateFunctionCall(exprAst, localTable, isMainContext);
+            case Print:
+                return generatePrint(exprAst, localTable, isMainContext);
 
             case True:
                 return "true";
@@ -385,7 +386,7 @@ public class LLVMGenerator {
                 return "false";
 
             case Not: // Logical not
-                AST operandNot = exprAst.getChildren().get(0);
+                AST operandNot = exprAst.getChildren().getFirst();
                 String valNot = generateExpression(operandNot, localTable, isMainContext);
                 String tempNot = newTemp();
                 // Assuming valNot is i1: %tempNot = xor i1 %valNot, true
@@ -480,6 +481,58 @@ public class LLVMGenerator {
         if (funcLlvmReturnType.equals("void")) return ""; // No value to return from this expression
         return callTemp;
     }
+
+    private String generatePrint(AST printAst, FunctionSymbolTable localTable, boolean isMainContext) {
+        // The Print ASTNode should have one child: FunctionCallArguments
+        if (printAst.getChildren().isEmpty()) {
+            llvmIr.append("  ; Error: Print node has no arguments child.\n");
+            return "0"; // Error value
+        }
+        AST argumentsNode = printAst.getChildren().getFirst(); // This is FunctionCallArguments
+
+        if (argumentsNode.getRoot().getType() != ASTNodeType.FunctionCallArguments) {
+            llvmIr.append("  ; Error: Expected FunctionCallArguments as child of Print node.\n");
+            return "0";
+        }
+
+        // We assume print takes exactly one argument for now (the integer to print)
+        if (argumentsNode.getChildren().isEmpty()) {
+            llvmIr.append("  ; Error: Print arguments node is empty.\n");
+            return "0";
+        }
+        if (argumentsNode.getChildren().size() > 1) {
+            llvmIr.append("  ; Warning: Print currently supports only one argument. Printing the first one.\n");
+        }
+
+        AST argToPrintAst = argumentsNode.getChildren().getFirst(); // The actual expression to print
+
+        // Generate LLVM for the argument to be printed
+        // Assuming it's an integer, as per the "vars are only integers" constraint
+        String llvmArgValue = generateExpression(argToPrintAst, localTable, isMainContext);
+
+        // 1. Get the global label for the format string "%d\n"
+        String formatStrLabel = getGlobalStringLabel("%d\\0A"); // "\\0A" is newline
+
+        // 2. Get a pointer to the first element of the format string global.
+        String formatStrPtr = newTemp(); // e.g., %t_ptr
+
+        // The length of "%d\0A\00" (including the C null terminator) is 4 bytes.
+        int formatStrLen = 4;
+
+        llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
+                .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
+                .append(formatStrLabel).append(", i64 0, i64 0\n");
+
+        // 3. Call @printf
+        // printf returns the number of characters printed (i32).
+        String callResultTemp = newTemp();
+        llvmIr.append("  ").append(callResultTemp)
+                .append(" = call i32 (i8*, ...) @printf(i8* ")
+                .append(formatStrPtr).append(", i32 ").append(llvmArgValue).append(")\n");
+
+        return callResultTemp; // Return the register holding the result of printf
+    }
+
 
     private String generateBinaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
         AST lhsAst = exprAst.getChildren().get(0);

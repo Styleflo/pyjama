@@ -47,7 +47,7 @@ public class CompilerResponse {
             // TSD
             SymbolTableBuilder tdsBuilder = new SymbolTableBuilder(ast);
             tdsBuilder.BuildSymbolTables();
-            tdsBuilder.semantic_control();
+            //tdsBuilder.semantic_control();
             SymbolTable tds = tdsBuilder.main_table;
             this.symbol_table = TDSVisualizer.generateHtml(tds);
 
