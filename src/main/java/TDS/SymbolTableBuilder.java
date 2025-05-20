@@ -517,7 +517,14 @@ public class SymbolTableBuilder {
     public void minus_multiply_divide_only_with_int(AST ast) { // le nom de la fonction parle pour lui meme
         ASTNodeType type = ast.getRoot().getType();
         if (type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
-            if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))) {
+            ASTNodeType type_child = ast.getChildren().getFirst().getRoot().getType();
+            SymbolType symbolType_left=null;
+            if(type_child.equals(ASTNodeType.Identifier)){
+                Symbol symbol = this.main_table.lookup(ast.getChildren().getFirst().getRoot().getValue());
+                symbolType_left = symbol.getType();
+
+            }
+            if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))&&symbolType_left!=SymbolType.INTEGER) {
                 this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
             } else {
                 must_be_integer(ast.getChildren().getLast());
@@ -533,7 +540,13 @@ public class SymbolTableBuilder {
 
     public void must_be_integer(AST ast) { // fonction auxilliaire de minus_divide_multiply_only_with_int
         ASTNodeType type = ast.getRoot().getType();
-        if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus))) {
+        SymbolType symbolType_left = null;
+        if(type.equals(ASTNodeType.Identifier)){
+            Symbol symbol = this.main_table.lookup(ast.getRoot().getValue());
+            symbolType_left = symbol.getType();
+
+        }
+        if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus))&&symbolType_left!=SymbolType.INTEGER) {
             this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
         }
         List<AST> children = ast.getChildren();
