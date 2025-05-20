@@ -80,30 +80,89 @@ public class SymbolTableBuilder {
             }
 
         } else if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
-            AST variable_identifier = ast.getChildren().get(0);
-            String variable_name = variable_identifier.getRoot().getValue();
-            AST variable = ast.getChildren().get(1);
+            assign_variable(ast);
 
-            String variable_value = variable.getRoot().getValue();
-            if (variable.getRoot().getType().equals(ASTNodeType.Integer)) {
-                int variable_int = Integer.parseInt(variable_value);
-                this.main_table.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
-            } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
-                this.main_table.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
-            } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
-                this.main_table.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
-            } else {
-                this.main_table.addSymbol(variable_name, SymbolType.IDENTIFIER, 0);
-            }
-            List<AST> children = ast.getChildren();
-            for (AST child : children) {
-                BuildAux(imbrication_number, child);
-            }
         } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 BuildAux(imbrication_number, child);
             }
+        }
+    }
+
+    public void assign_variable(AST ast) {
+        String variable_name = ast.getChildren().getFirst().getRoot().getValue();
+        AST assigned_to = ast.getChildren().getLast();
+        SymbolType symbolType;
+        if(assigned_to.getChildren().isEmpty()) {
+
+            if(assigned_to.getRoot().getType().equals(ASTNodeType.Identifier)) {
+                Symbol symbol = this.main_table.lookup(assigned_to.getRoot().getValue());
+                symbolType = symbol.getType();
+            }
+            else{
+                symbolType=from_AST_NODE_TYPE_TO_SYMBOL_TYPE(assigned_to.getRoot().getType());
+            }
+        }
+        else{
+            symbolType=find_symbol_in_expr(assigned_to);
+        }
+        System.out.println(symbolType);
+        if(symbolType.equals(SymbolType.INTEGER)) {
+            this.main_table.addSymbol(variable_name,symbolType,0,0);
+        }
+        else {
+            this.main_table.addSymbol(variable_name, symbolType, 0, assigned_to.getRoot().getValue());
+        }
+    }
+
+    public SymbolType find_symbol_in_expr(AST ast) {
+        List<AST> children = ast.getChildren();
+        SymbolType symbolType;
+        if(!is_calc_symbol(children.getFirst())&&!is_calc_symbol(children.getLast())) {
+            SymbolType symbolType_left;
+            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+                Symbol symbol = this.main_table.lookup(children.getFirst().getRoot().getValue());
+                symbolType_left = symbol.getType();
+            }else{
+                symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
+            }
+            SymbolType symbolType_right;
+            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+                Symbol symbol = this.main_table.lookup(children.getLast().getRoot().getValue());
+                symbolType_right = symbol.getType();
+            }
+            else{
+                symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
+            }
+            if(symbolType_left.equals(symbolType_right)) {
+                return symbolType_left;
+            }
+
+        }
+        return SymbolType.INTEGER;
+    }
+
+    public Boolean is_calc_symbol(AST ast) {
+        if(ast.getRoot().getType().equals(ASTNodeType.Plus)||ast.getRoot().getType().equals(ASTNodeType.Minus)||ast.getRoot().getType().equals(ASTNodeType.Multiply)||ast.getRoot().getType().equals(ASTNodeType.Divide)) {
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    public SymbolType from_AST_NODE_TYPE_TO_SYMBOL_TYPE(ASTNodeType astNodeType) {
+        if (astNodeType.equals(ASTNodeType.String)) {
+            return SymbolType.STRING;
+        }
+        else if (astNodeType.equals(ASTNodeType.Integer)) {
+            return SymbolType.INTEGER;
+        }
+        else if (astNodeType.equals(ASTNodeType.Boolean)) {
+            return SymbolType.BOOLEAN;
+        }else{
+            return SymbolType.IDENTIFIER; //au cas ou
         }
     }
 
@@ -149,7 +208,7 @@ public class SymbolTableBuilder {
     public void semantic_control() {
         divided_by_zero(this.ast);
         args_fun(this.ast);
-        type_operation(this.ast);
+        //type_operation(this.ast);
         range_int_type(this.ast);
         fun_in_fun(this.ast);
         not_twice_the_same_identifier(this.ast);
