@@ -1,16 +1,13 @@
 package TDS;
-import java.util.ArrayList;
 
 import AST.AST;
-
 import AST.ASTNode;
 import AST.ASTNodeType;
-
-import java.util.LinkedList;
-import java.util.List;
-
 import TDS.Symbols.FunctionSymbol;
 import TDS.Symbols.SymbolType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 // ======= Parcours de l'AST ========
 
@@ -22,7 +19,7 @@ public class SymbolTableBuilder {
     public List<String> semantic_errors;
 
     public SymbolTableBuilder(AST as) {
-        ast=as;
+        ast = as;
         line = 0;
         main_table = new SymbolTable();
         block_number = 0;
@@ -43,73 +40,66 @@ public class SymbolTableBuilder {
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
             imbrication_number++;
             block_number++;
-            String fun_name=ast.getChildren().get(0).getRoot().toString();
-            AST Function_parameter_node=ast.getChildren().get(1);
+            String fun_name = ast.getChildren().get(0).getRoot().toString();
+            AST Function_parameter_node = ast.getChildren().get(1);
             List<AST> parameters_nodes = Function_parameter_node.getChildren();
-            SymbolType return_symbol=null;
-            if (ast.getChildren().getLast().getChildren().getLast().getRoot().getType().equals(ASTNodeType.Return)){
+            SymbolType return_symbol = null;
+            if (ast.getChildren().getLast().getChildren().getLast().getRoot().getType().equals(ASTNodeType.Return)) {
                 AST return_node = ast.getChildren().getLast().getChildren().getLast().getChildren().get(0);
-                if(return_node.getRoot().getType().equals(ASTNodeType.Integer)){
-                    return_symbol=SymbolType.INTEGER;
-                }
-                else if(return_node.getRoot().getType().equals(ASTNodeType.String)){
-                    return_symbol=SymbolType.STRING;
-                }
-                else if(return_node.getRoot().getType().equals(ASTNodeType.Boolean)){
-                    return_symbol=SymbolType.BOOLEAN;
+                if (return_node.getRoot().getType().equals(ASTNodeType.Integer)) {
+                    return_symbol = SymbolType.INTEGER;
+                } else if (return_node.getRoot().getType().equals(ASTNodeType.String)) {
+                    return_symbol = SymbolType.STRING;
+                } else if (return_node.getRoot().getType().equals(ASTNodeType.Boolean)) {
+                    return_symbol = SymbolType.BOOLEAN;
                 }
             }
             //gestion des parametres
-            if(parameters_nodes.isEmpty()) {
-                main_table.addFunctionSymbol(fun_name,0);
-            }
-            else{
+            if (parameters_nodes.isEmpty()) {
+                main_table.addFunctionSymbol(fun_name, 0);
+            } else {
                 List<Symbol> parameters = new ArrayList<>();
-                for(int i=0; i<parameters_nodes.size(); i++) {
-                    String parameter_type =(parameters_nodes.get(i).getRoot().getType().toString());
-                    String parameter_name =(parameters_nodes.get(i).getRoot().getValue().toString());
-                    Symbol symbol= new Symbol(parameter_name,SymbolType.STRING);
+                for (int i = 0; i < parameters_nodes.size(); i++) {
+                    String parameter_type = (parameters_nodes.get(i).getRoot().getType().toString());
+                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue().toString());
+                    Symbol symbol = new Symbol(parameter_name, SymbolType.IDENTIFIER);
                     parameters.add(symbol);
                 }
-                if(return_symbol!=null){
-                    main_table.addFunctionSymbol(fun_name,return_symbol,0,parameters);
-                }
-                else{
-                    main_table.addFunctionSymbol(fun_name,0,parameters);
+                if (return_symbol != null) {
+                    main_table.addFunctionSymbol(fun_name, return_symbol, 0, parameters);
+                } else {
+                    main_table.addFunctionSymbol(fun_name, 0, parameters);
                 }
                 Symbol function_symbol = main_table.lookup(fun_name);
-                if(function_symbol.getType()==SymbolType.FUNCTION){
+                if (function_symbol.getType() == SymbolType.FUNCTION) {
                     FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
                     FunctionSymbolTable LocalSymbolTable = functionSymbol.getLocalSymbolTable();
-                    BuildLocalSymbolTable(LocalSymbolTable,ast);
+                    BuildLocalSymbolTable(LocalSymbolTable, ast);
                 }
 
             }
 
-        } else if(ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
+        } else if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             AST variable_identifier = ast.getChildren().get(0);
             String variable_name = variable_identifier.getRoot().getValue();
             AST variable = ast.getChildren().get(1);
 
             String variable_value = variable.getRoot().getValue();
-            if(variable.getRoot().getType().equals(ASTNodeType.Integer)){
+            if (variable.getRoot().getType().equals(ASTNodeType.Integer)) {
                 int variable_int = Integer.parseInt(variable_value);
-                this.main_table.addSymbol(variable_name,SymbolType.INTEGER,0,variable_int);
-            }
-            else if(variable.getRoot().getType().equals(ASTNodeType.String)){
-                this.main_table.addSymbol(variable_name,SymbolType.STRING,0,variable_value);
-            }
-            else if(variable.getRoot().getType().equals(ASTNodeType.Boolean)){
-                this.main_table.addSymbol(variable_name,SymbolType.BOOLEAN,0,variable_value);
-            }
-            else{
-                this.main_table.addSymbol(variable_name,SymbolType.IDENTIFIER,0);
+                this.main_table.addSymbol(variable_name, SymbolType.INTEGER, 0, variable_int);
+            } else if (variable.getRoot().getType().equals(ASTNodeType.String)) {
+                this.main_table.addSymbol(variable_name, SymbolType.STRING, 0, variable_value);
+            } else if (variable.getRoot().getType().equals(ASTNodeType.Boolean)) {
+                this.main_table.addSymbol(variable_name, SymbolType.BOOLEAN, 0, variable_value);
+            } else {
+                this.main_table.addSymbol(variable_name, SymbolType.IDENTIFIER, 0);
             }
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 BuildAux(imbrication_number, child);
             }
-        }else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 BuildAux(imbrication_number, child);
@@ -121,7 +111,7 @@ public class SymbolTableBuilder {
         ASTNode node = ast.getRoot();
         String node_string = node.toString();
         System.out.println(node_string + "   local");
-        if(ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
+        if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             AST variable_identifier = ast.getChildren().get(0);
             String variable_name = variable_identifier.getRoot().getValue();
             AST variable = ast.getChildren().get(1);
@@ -167,13 +157,13 @@ public class SymbolTableBuilder {
         Nonexistent_declaration(this.ast);
     }
 
-    public void divided_by_zero(AST ast) {//verifie les divisions par zero
+    public void divided_by_zero(AST ast) {
+        //verifie les divisions par zero
         if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
-            if(ast.getChildren().get(1).getRoot().getValue().equals("0")){
+            if (ast.getChildren().get(1).getRoot().getValue().equals("0")) {
                 this.semantic_errors.add("Semantic error : division by zero");
             }
-        }
-        else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 divided_by_zero(child);
@@ -187,12 +177,12 @@ public class SymbolTableBuilder {
 
             List<AST> children = ast.getChildren();
             String fun_name = children.get(0).toString();
-            int number_of_args=children.get(1).getChildren().size();
+            int number_of_args = children.get(1).getChildren().size();
             Symbol function_symbol = main_table.lookup(fun_name);
-            if(function_symbol.getType()==SymbolType.FUNCTION){
+            if (function_symbol.getType() == SymbolType.FUNCTION) {
                 FunctionSymbol functionSymbol = (FunctionSymbol) function_symbol;
-                int number_of_args_declared=functionSymbol.getParameters().size();
-                if(number_of_args!=number_of_args_declared){
+                int number_of_args_declared = functionSymbol.getParameters().size();
+                if (number_of_args != number_of_args_declared) {
                     this.semantic_errors.add("Semantic error : argument count mismatch");
                 }
             }
@@ -203,49 +193,49 @@ public class SymbolTableBuilder {
             }
         }
     }
+
     public void fun_in_fun(AST ast) { // vérifie qu'une fonction n'est pas donné en argument d'une autre fonction
 
     }
+
     public void type_operation(AST ast) { // Vérifie que les opérations sont bien faites avec les memes types a chaque fois
         ASTNodeType type = ast.getRoot().getType();
-        if(type.equals(ASTNodeType.Plus)||type.equals(ASTNodeType.Minus)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)) {
-            ASTNodeType first_type=ast.getChildren().getFirst().getRoot().getType();
-            type_operation_aux(ast.getChildren().getLast(),first_type);
-        }
-        else{
+        if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
+            ASTNodeType first_type = ast.getChildren().getFirst().getRoot().getType();
+            type_operation_aux(ast.getChildren().getLast(), first_type);
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 type_operation(child);
             }
         }
     }
-    public void type_operation_aux(AST ast,ASTNodeType type) {
+
+    public void type_operation_aux(AST ast, ASTNodeType type) {
         ASTNodeType node_type = ast.getRoot().getType();
         if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
-            if(!(ast.getChildren().getFirst().getRoot().getType().equals(type))){
+            if (!(ast.getChildren().getFirst().getRoot().getType().equals(type))) {
                 this.semantic_errors.add("Semantic error : type mismatch");
             }
-            type_operation_aux(ast.getChildren().getLast(),type);
-        }
-        else{
-            if(!(node_type.equals(type))){
+            type_operation_aux(ast.getChildren().getLast(), type);
+        } else {
+            if (!(node_type.equals(type))) {
                 this.semantic_errors.add("Semantic error : type mismatch");
             }
         }
     }
+
     public void range_int_type(AST ast) { // verifie que pour un for i in range i soit bien un int
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionCall)) {
-            if(ast.getChildren().getFirst().getRoot().getValue().equals("range")){
-                if(ast.getChildren().getLast().getChildren().size()!=1){
+            if (ast.getChildren().getFirst().getRoot().getValue().equals("range")) {
+                if (ast.getChildren().getLast().getChildren().size() != 1) {
                     this.semantic_errors.add("Semantic error : incorrect use of range function");
-                }
-                else if(!(ast.getChildren().getLast().getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))){
+                } else if (!(ast.getChildren().getLast().getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))) {
                     this.semantic_errors.add("Semantic error : incorrect use of range function");
                 }
             }
 
-        }
-        else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 range_int_type(child);
@@ -255,36 +245,33 @@ public class SymbolTableBuilder {
 
     public void not_twice_the_same_identifier(AST ast) { // vérifie que pour une déclaration de fonction il n'y a pas deux fois le meme identifier
         if (ast.getRoot().getType().equals(ASTNodeType.FunctionDeclaration)) {
-            AST function_parameters=ast.getChildren().get(1);
-            ArrayList<String> parameters_names=new ArrayList<>();
+            AST function_parameters = ast.getChildren().get(1);
+            ArrayList<String> parameters_names = new ArrayList<>();
             List<AST> children = function_parameters.getChildren();
             for (AST child : children) {
-                if(parameters_names.contains(child.getRoot().getValue())){
+                if (parameters_names.contains(child.getRoot().getValue())) {
                     this.semantic_errors.add("Semantic error : duplicate identifier found");
-                }
-                else {
+                } else {
                     parameters_names.add(child.getRoot().getValue());
                 }
             }
-        }
-        else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 not_twice_the_same_identifier(child);
             }
         }
     }
+
     public void minus_multiply_divide_only_with_int(AST ast) { // le nom de la fonction parle pour lui meme
         ASTNodeType type = ast.getRoot().getType();
-        if(type.equals(ASTNodeType.Minus)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)) {
-            if(!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))){
+        if (type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
+            if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))) {
                 this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
-            }
-            else{
+            } else {
                 must_be_integer(ast.getChildren().getLast());
             }
-        }
-        else{
+        } else {
             List<AST> children = ast.getChildren();
             for (AST child : children) {
                 minus_multiply_divide_only_with_int(child);
@@ -292,9 +279,10 @@ public class SymbolTableBuilder {
         }
 
     }
+
     public void must_be_integer(AST ast) { // fonction auxilliaire de minus_divide_multiply_only_with_int
         ASTNodeType type = ast.getRoot().getType();
-        if(!(type.equals(ASTNodeType.Integer)||type.equals(ASTNodeType.Multiply)||type.equals(ASTNodeType.Divide)||type.equals(ASTNodeType.Minus))){
+        if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus))) {
             this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
         }
         List<AST> children = ast.getChildren();
@@ -306,9 +294,11 @@ public class SymbolTableBuilder {
     public void list_index(AST ast) { // pour L[i] , verifier que 0<=i<len(L)
 
     }
+
     public void List_int_type(AST ast) {// meme principe que range int type
 
     }
+
     public void Nonexistent_declaration(AST ast) { // verifie qu'un symbole est bien déclaré avant utilisation
 
     }

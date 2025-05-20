@@ -11,11 +11,14 @@ import TDS.SymbolTableBuilder;
 import TDS.TDSVisualizer;
 import parser.ParserResult;
 
+import java.util.List;
+
 public class CompilerResponse {
     public final String concrete_tree;
     public final String pruned_concrete_tree;
     public final String abstract_tree;
     public final String assembly_code;
+    public final List<String> semantic_errors;
     public final String symbol_table;
 
     public CompilerResponse(ParserResult parserResult) {
@@ -26,6 +29,7 @@ public class CompilerResponse {
             this.abstract_tree = errorHtml;
             this.assembly_code = errorHtml;
             this.symbol_table = errorHtml;
+            this.semantic_errors = null;
         } else {
             // CST
             AS as = parserResult.getAS();
@@ -43,12 +47,22 @@ public class CompilerResponse {
             // TSD
             SymbolTableBuilder tdsBuilder = new SymbolTableBuilder(ast);
             tdsBuilder.BuildSymbolTables();
+            tdsBuilder.semantic_control();
             SymbolTable tds = tdsBuilder.main_table;
             this.symbol_table = TDSVisualizer.generateHtml(tds);
-            // ASM
-            ASMGenerator asmGenerator = new ASMGenerator(ast, tds);
-            String asm = asmGenerator.generate();
-            this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
+
+            if (tdsBuilder.semantic_errors.isEmpty()) {
+                // ASM
+                ASMGenerator asmGenerator = new ASMGenerator(ast, tds);
+                String asm = asmGenerator.generate();
+                this.assembly_code = "<pre class=\"code-block\">" + asm + "</pre>";
+                this.semantic_errors = null;
+            } else {
+                // Erreurs sémantiques
+                this.semantic_errors = tdsBuilder.semantic_errors;
+                this.assembly_code = "";
+            }
+
         }
     }
 }

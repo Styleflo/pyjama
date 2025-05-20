@@ -10,7 +10,7 @@ public class TDSVisualizer {
         html.append("<div class=\"symbol-table-container\">");
         html.append("<h3>Global Symbol Table</h3>");
         html.append("<table class=\"symbol-table-view\">");
-        html.append("<thead><tr><th>Name</th><th>Type</th><th>Line</th><th>Offset</th><th>Value</th></tr></thead>");
+        html.append("<thead><tr><th>Name</th><th>Type</th><th>Offset</th><th>Value</th></tr></thead>");
         html.append("<tbody>");
 
         // Add all symbols from the global table
@@ -85,15 +85,15 @@ public class TDSVisualizer {
                 case BOOLEAN:
                     row.append(((BooleanSymbol) symbol).getValue());
                     break;
-                case IDENTIFIER:
-                    row.append(((IdentifierSymbol) symbol));
-                    break;
                 case FUNCTION:
                     FunctionSymbol funcSymbol = (FunctionSymbol) symbol;
+
                     row.append("Return: ").append(funcSymbol.getReturnType() != null ? funcSymbol.getReturnType() : "void");
+
                     if (funcSymbol.getParameters() != null && !funcSymbol.getParameters().isEmpty()) {
                         row.append(", Params: ").append(funcSymbol.getParameters().size());
                     }
+
                     break;
                 default:
                     row.append("N/A");

@@ -83,7 +83,6 @@ public class Symbol {
     public int getLine() {
         return line;
     }
-
 }
 
 
