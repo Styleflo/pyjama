@@ -1,7 +1,6 @@
 package TDS;
 
-import TDS.Symbols.FunctionSymbol;
-import TDS.Symbols.SymbolType;
+import TDS.Symbols.*;
 
 import java.util.Map;
 
@@ -37,9 +36,6 @@ public class TDSVisualizer {
                         }
                     }
 
-                    // Add local variables
-                    // This would need access to the local symbols in FunctionSymbolTable
-
                     html.append("</tbody></table>");
                     html.append("</td></tr>");
                 }
@@ -49,7 +45,6 @@ public class TDSVisualizer {
         html.append("</tbody></table>");
         html.append("</div>");
 
-        // Add some CSS for nicer display
         html.append("<style>");
         html.append(".symbol-table-container { margin-bottom: 20px; }");
         html.append(".symbol-table-view { width: 100%; border-collapse: collapse; }");
@@ -82,13 +77,16 @@ public class TDSVisualizer {
         if (symbol.getType() != null) {
             switch (symbol.getType()) {
                 case INTEGER:
-                    row.append("Integer Value"); // You'll need to access the actual value
+                    row.append(((IntegerSymbol) symbol).getValue());
                     break;
                 case STRING:
-                    row.append("String Value"); // You'll need to access the actual value
+                    row.append(((StringSymbol) symbol).getValue());
                     break;
                 case BOOLEAN:
-                    row.append("Boolean Value"); // You'll need to access the actual value
+                    row.append(((BooleanSymbol) symbol).getValue());
+                    break;
+                case IDENTIFIER:
+                    row.append(((IdentifierSymbol) symbol).getValue());
                     break;
                 case FUNCTION:
                     FunctionSymbol funcSymbol = (FunctionSymbol) symbol;

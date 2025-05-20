@@ -14,7 +14,6 @@ public class SymbolTable {
     public int block_number;
     public LinkedHashMap<String, Symbol> globalSymbols;
 
-
     public SymbolTable() {
         globalSymbols = new LinkedHashMap<>();
     }
@@ -145,11 +144,6 @@ public class SymbolTable {
                 printEntry(entry, 0);
             }
         }
-    }
-
-    public ArrayList<SymbolTable> build_symbol_table(AS tree) {
-        ArrayList<SymbolTable> tables = new ArrayList<>();
-        return tables;
     }
 
     public void printSymbolTable(boolean detailed) {
