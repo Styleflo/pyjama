@@ -4,6 +4,7 @@ import AST.AST;
 import AST.ASTNode;
 import AST.ASTNodeType;
 import TDS.Symbols.FunctionSymbol;
+import TDS.Symbols.IdentifierSymbol;
 import TDS.Symbols.SymbolType;
 
 import java.util.ArrayList;
@@ -84,9 +85,9 @@ public class SymbolTableBuilder {
 
         } else if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
             assign_variable(ast);
-        }else if(ast.getRoot().getType().equals(ASTNodeType.ForIterator)){
+        } else if (ast.getRoot().getType().equals(ASTNodeType.ForIterator)) {
             String iterator_name = ast.getChildren().getFirst().getRoot().getValue();
-            this.main_table.addSymbol(iterator_name,SymbolType.INTEGER,0,0);
+            this.main_table.addSymbol(iterator_name, SymbolType.INTEGER, 0, 0);
 
         } else {
             List<AST> children = ast.getChildren();
@@ -101,10 +102,10 @@ public class SymbolTableBuilder {
         String node_string = node.toString();
         System.out.println(node_string + "   local");
         if (ast.getRoot().getType().equals(ASTNodeType.VariableAssignment)) {
-            assign_variable_local(ast,LocalSymbolTable);
-        }else if(ast.getRoot().getType().equals(ASTNodeType.ForIterator)){
+            assign_variable_local(ast, LocalSymbolTable);
+        } else if (ast.getRoot().getType().equals(ASTNodeType.ForIterator)) {
             String iterator_name = ast.getChildren().getFirst().getRoot().getValue();
-            LocalSymbolTable.addSymbol(iterator_name,SymbolType.INTEGER,0,0);
+            LocalSymbolTable.addSymbol(iterator_name, SymbolType.INTEGER, 0, 0);
 
         }
         List<AST> children = ast.getChildren();
@@ -119,278 +120,295 @@ public class SymbolTableBuilder {
         String variable_name = ast.getChildren().getFirst().getRoot().getValue();
         AST assigned_to = ast.getChildren().getLast();
         SymbolType symbolType = null;
-        if(assigned_to.getChildren().isEmpty()) {
+        if (assigned_to.getChildren().isEmpty()) {
 
-            if(assigned_to.getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (assigned_to.getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(assigned_to.getRoot().getValue());
                     symbolType = symbol.getType();
-                } catch (Exception ignored) { }
+                } catch (Exception ignored) {
+                }
+            } else {
+                symbolType = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(assigned_to.getRoot().getType());
             }
-            else{
-                symbolType=from_AST_NODE_TYPE_TO_SYMBOL_TYPE(assigned_to.getRoot().getType());
-            }
+        } else {
+            symbolType = find_symbol_in_expr(assigned_to);
         }
-        else{
-            symbolType=find_symbol_in_expr(assigned_to);
-        }
-        if(symbolType!= null && symbolType.equals(SymbolType.INTEGER)) {
-            this.main_table.addSymbol(variable_name,symbolType,0,0);
-        }
-        else {
+        if (symbolType != null && symbolType.equals(SymbolType.INTEGER)) {
+            this.main_table.addSymbol(variable_name, symbolType, 0, 0);
+        } else {
             this.main_table.addSymbol(variable_name, symbolType, 0, assigned_to.getRoot().getValue());
         }
     }
 
     public SymbolType find_symbol_in_expr(AST ast) {
         List<AST> children = ast.getChildren();
-        SymbolType symbolType;
-        if(!is_calc_symbol(children.getFirst())&&!is_calc_symbol(children.getLast())) {
+        if (!is_calc_symbol(children.getFirst()) && !is_calc_symbol(children.getLast())) {
             SymbolType symbolType_left = null;
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }else{
+                    if (symbolType_left.equals(SymbolType.FUNCTION)) {
+                        FunctionSymbol functionSymbol = (FunctionSymbol) main_table.lookup(children.getFirst().getRoot().getValue());
+                        symbolType_left = functionSymbol.getReturnType();
+                    }
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
+                if (symbolType_left.equals(SymbolType.FUNCTION)) {
+                    FunctionSymbol functionSymbol = (FunctionSymbol) main_table.lookup(children.getFirst().getRoot().getValue());
+                    symbolType_left = functionSymbol.getReturnType();
+                }
             }
             SymbolType symbolType_right = null;
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getLast().getRoot().getValue());
                     symbolType_right = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                    if (symbolType_right.equals(SymbolType.FUNCTION)) {
+                        FunctionSymbol functionSymbol = (FunctionSymbol) main_table.lookup(children.getFirst().getRoot().getValue());
+                        symbolType_right = functionSymbol.getReturnType();
+                    }
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
+                if (symbolType_right.equals(SymbolType.FUNCTION)) {
+                    FunctionSymbol functionSymbol = (FunctionSymbol) main_table.lookup(children.getFirst().getRoot().getValue());
+                    symbolType_right = functionSymbol.getReturnType();
+                }
             }
-            if(!symbolType_left.equals(symbolType_right)) {
-                System.out.println("4 "+symbolType_left + " " + symbolType_right);
-                this.semantic_errors.add("symbol type mismatch");
-            }
+//            if (!symbolType_left.equals(symbolType_right)) {
+//                System.out.println("4 " + symbolType_left + " " + symbolType_right);
+//                this.semantic_errors.add("symbol type mismatch 4");
+//            }
             return symbolType_left;
-        }
-        else if(!is_calc_symbol(children.getFirst())&&is_calc_symbol(children.getLast())) {
+        } else if (!is_calc_symbol(children.getFirst()) && is_calc_symbol(children.getLast())) {
             SymbolType symbolType_left = null;
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
             }
-            SymbolType symbolType_right=find_symbol_in_expr_aux(children.getLast(),symbolType_left);
-            if(symbolType_right!=null && !symbolType_right.equals(symbolType_left)) {
-                System.out.println("3 " +symbolType_left + " " + symbolType_right);
-                this.semantic_errors.add("symbol type mismatch");
+            SymbolType symbolType_right = find_symbol_in_expr_aux(children.getLast(), symbolType_left);
+            if (symbolType_right != null && !symbolType_right.equals(symbolType_left)) {
+                System.out.println("3 " + symbolType_left + " " + symbolType_right);
+                this.semantic_errors.add("symbol type mismatch 3");
             }
             return symbolType_right;
-        }
-        else if(!is_calc_symbol(children.getLast())&&is_calc_symbol(children.getFirst())) {
+        } else if (!is_calc_symbol(children.getLast()) && is_calc_symbol(children.getFirst())) {
             SymbolType symbolType_right = null;
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getLast().getRoot().getValue());
                     symbolType_right = symbol.getType();
-                } catch (Exception e) {}
+                } catch (Exception e) {
+                }
 
-            }else{
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
-            SymbolType symbolType_left=find_symbol_in_expr_aux(children.getFirst(),symbolType_right);
-            if(symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
-                System.out.println("2 "+symbolType_left + " " + symbolType_right);
-                this.semantic_errors.add("symbol type mismatch");
+            SymbolType symbolType_left = find_symbol_in_expr_aux(children.getFirst(), symbolType_right);
+            if (symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
+                System.out.println("2 " + symbolType_left + " " + symbolType_right);
+                this.semantic_errors.add("symbol type mismatch 2");
             }
             return symbolType_left;
-        }
-        else{
-            SymbolType symbolType_left=find_symbol_in_expr(children.getFirst());
-            SymbolType symbolType_right=find_symbol_in_expr(children.getLast());
-            if(!symbolType_left.equals(symbolType_right)) {
-                System.out.println("1 "+ symbolType_left + " " + symbolType_right);
-                this.semantic_errors.add("symbol type mismatch");
+        } else {
+            SymbolType symbolType_left = find_symbol_in_expr(children.getFirst());
+            SymbolType symbolType_right = find_symbol_in_expr(children.getLast());
+            if (!symbolType_left.equals(symbolType_right)) {
+                System.out.println("1 " + symbolType_left + " " + symbolType_right);
+                this.semantic_errors.add("symbol type mismatch 1");
             }
             return symbolType_left;
         }
 
     }
 
-    public SymbolType find_symbol_in_expr_aux(AST ast,SymbolType symbolType) {
+    public SymbolType find_symbol_in_expr_aux(AST ast, SymbolType symbolType) {
         List<AST> children = ast.getChildren();
         SymbolType symbolType_left = null;
         SymbolType symbolType_right = null;
-        if(is_calc_symbol(children.getFirst())){
-            symbolType_left=find_symbol_in_expr_aux(children.getFirst(),symbolType);
-        }
-        else{
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+        if (is_calc_symbol(children.getFirst())) {
+            symbolType_left = find_symbol_in_expr_aux(children.getFirst(), symbolType);
+        } else {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
             }
         }
-        if(is_calc_symbol(children.getLast())){
-            symbolType_right=find_symbol_in_expr_aux(children.getLast(),symbolType);
-        }
-        else {
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+        if (is_calc_symbol(children.getLast())) {
+            symbolType_right = find_symbol_in_expr_aux(children.getLast(), symbolType);
+        } else {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(children.getLast().getRoot().getValue());
                     symbolType_right = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
         }
-        if(symbolType_left!=null && !symbolType_left.equals(symbolType_right)) {
-            this.semantic_errors.add("mauvais signe ");
+        if (symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
+            this.semantic_errors.add("mauvais signe");
         }
 
         return symbolType_left;
     }
 
     //==========================================
-    public void assign_variable_local(AST ast,FunctionSymbolTable LocalSymbolTable) {
+    public void assign_variable_local(AST ast, FunctionSymbolTable LocalSymbolTable) {
         String variable_name = ast.getChildren().getFirst().getRoot().getValue();
         AST assigned_to = ast.getChildren().getLast();
         SymbolType symbolType = null;
-        if(assigned_to.getChildren().isEmpty()) {
-
-            if(assigned_to.getRoot().getType().equals(ASTNodeType.Identifier)) {
+        if (assigned_to.getChildren().isEmpty()) {
+            if (assigned_to.getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(assigned_to.getRoot().getValue());
+                    System.out.println(1);
                     symbolType = symbol.getType();
-                } catch (Exception e) {}
+                } catch (Exception e) {
+                }
+            } else {
+                System.out.println(2);
+                symbolType = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(assigned_to.getRoot().getType());
             }
-            else{
-                symbolType=from_AST_NODE_TYPE_TO_SYMBOL_TYPE(assigned_to.getRoot().getType());
-            }
-        }
-        else{
-            symbolType=find_symbol_in_expr_local(assigned_to,LocalSymbolTable);
+        } else {
+            System.out.println(3);
+            symbolType = find_symbol_in_expr_local(assigned_to, LocalSymbolTable);
         }
         System.out.println(symbolType);
-        if(symbolType!=null && symbolType.equals(SymbolType.INTEGER)) {
-            LocalSymbolTable.addSymbol(variable_name,symbolType,0,0);
-        }
-        else {
+        System.out.println(variable_name);
+        if (symbolType != null && symbolType.equals(SymbolType.INTEGER)) {
+            LocalSymbolTable.addSymbol(variable_name, symbolType, 0, 0);
+        } else {
             LocalSymbolTable.addSymbol(variable_name, symbolType, 0, assigned_to.getRoot().getValue());
         }
     }
 
-    public SymbolType find_symbol_in_expr_local(AST ast,FunctionSymbolTable LocalSymbolTable) {
+    public SymbolType find_symbol_in_expr_local(AST ast, FunctionSymbolTable LocalSymbolTable) {
         List<AST> children = ast.getChildren();
-        SymbolType symbolType = null;
-        if(!is_calc_symbol(children.getFirst())&&!is_calc_symbol(children.getLast())) {
+        if (!is_calc_symbol(children.getFirst()) && !is_calc_symbol(children.getLast())) {
             SymbolType symbolType_left = null;
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getFirst().getRoot().getValue());
-                    symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }else{
+                    if (symbol.getType().equals(SymbolType.FUNCTION)) {
+                        symbolType_left = ((FunctionSymbol) symbol).getReturnType();
+                    } else {
+                        symbolType_left = symbol.getType();
+                    }
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
             }
             SymbolType symbolType_right = null;
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getLast().getRoot().getValue());
-                    symbolType_right = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                    if (symbol.getType().equals(SymbolType.FUNCTION)) {
+                        symbolType_right = ((FunctionSymbol) symbol).getReturnType();
+                    } else {
+                        symbolType_right = symbol.getType();
+                    }
+                } catch (Exception ignored) {
+                }
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
-            if(symbolType_left!= null && !symbolType_left.equals(symbolType_right)) {
-                this.semantic_errors.add("symbol type mismatch");
-            }
+//            if (symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
+//                this.semantic_errors.add("symbol type mismatch 5");
+//            }
             return symbolType_left;
-        }
-        else if(!is_calc_symbol(children.getFirst())&&is_calc_symbol(children.getLast())) {
+        } else if (!is_calc_symbol(children.getFirst()) && is_calc_symbol(children.getLast())) {
             SymbolType symbolType_left = null;
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
             }
-            SymbolType symbolType_right=find_symbol_in_expr_aux_local(children.getLast(),symbolType_left,LocalSymbolTable);
-            if(symbolType_right!=null && !symbolType_right.equals(symbolType_left)) {
-                this.semantic_errors.add("symbol type mismatch");
+            SymbolType symbolType_right = find_symbol_in_expr_aux_local(children.getLast(), symbolType_left, LocalSymbolTable);
+            if (symbolType_right != null && !symbolType_right.equals(symbolType_left)) {
+                this.semantic_errors.add("symbol type mismatch 6");
             }
             return symbolType_right;
-        }
-        else if(!is_calc_symbol(children.getLast())&&is_calc_symbol(children.getFirst())) {
+        } else if (!is_calc_symbol(children.getLast()) && is_calc_symbol(children.getFirst())) {
             SymbolType symbolType_right = null;
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getLast().getRoot().getValue());
                     symbolType_right = symbol.getType();
-                } catch (Exception e) {}
-            }else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
-            SymbolType symbolType_left=find_symbol_in_expr_aux_local(children.getFirst(),symbolType_right,LocalSymbolTable);
-            if(symbolType_left!= null && !symbolType_left.equals(symbolType_right)) {
-                this.semantic_errors.add("symbol type mismatch");
+            SymbolType symbolType_left = find_symbol_in_expr_aux_local(children.getFirst(), symbolType_right, LocalSymbolTable);
+            if (symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
+                this.semantic_errors.add("symbol type mismatch 7");
             }
             return symbolType_left;
-        }
-        else{
-            SymbolType symbolType_left=find_symbol_in_expr_local(children.getFirst(),LocalSymbolTable);
-            SymbolType symbolType_right=find_symbol_in_expr_local(children.getLast(),LocalSymbolTable);
-            if(!symbolType_left.equals(symbolType_right)) {
-                this.semantic_errors.add("symbol type mismatch");
+        } else {
+            SymbolType symbolType_left = find_symbol_in_expr_local(children.getFirst(), LocalSymbolTable);
+            SymbolType symbolType_right = find_symbol_in_expr_local(children.getLast(), LocalSymbolTable);
+            if (!symbolType_left.equals(symbolType_right)) {
+                this.semantic_errors.add("symbol type mismatch 8");
             }
             return symbolType_left;
         }
 
     }
 
-    public SymbolType find_symbol_in_expr_aux_local(AST ast,SymbolType symbolType,FunctionSymbolTable LocalSymbolTable) {
+    public SymbolType find_symbol_in_expr_aux_local(AST ast, SymbolType symbolType, FunctionSymbolTable LocalSymbolTable) {
         List<AST> children = ast.getChildren();
         SymbolType symbolType_left = null;
         SymbolType symbolType_right = null;
-        if(is_calc_symbol(children.getFirst())){
-            symbolType_left=find_symbol_in_expr_aux_local(children.getFirst(),symbolType,LocalSymbolTable);
-        }
-        else{
-            if(children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
+        if (is_calc_symbol(children.getFirst())) {
+            symbolType_left = find_symbol_in_expr_aux_local(children.getFirst(), symbolType, LocalSymbolTable);
+        } else {
+            if (children.getFirst().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_left = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getFirst().getRoot().getType());
             }
         }
-        if(is_calc_symbol(children.getLast())){
-            symbolType_right=find_symbol_in_expr_aux_local(children.getLast(),symbolType,LocalSymbolTable);
-        }
-        else {
-            if(children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
+        if (is_calc_symbol(children.getLast())) {
+            symbolType_right = find_symbol_in_expr_aux_local(children.getLast(), symbolType, LocalSymbolTable);
+        } else {
+            if (children.getLast().getRoot().getType().equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = LocalSymbolTable.lookup(children.getLast().getRoot().getValue());
                     symbolType_right = symbol.getType();
-                } catch (Exception e) {}
-            }
-            else{
+                } catch (Exception e) {
+                }
+            } else {
                 symbolType_right = from_AST_NODE_TYPE_TO_SYMBOL_TYPE(children.getLast().getRoot().getType());
             }
         }
-        if(symbolType_left!=null && !symbolType_left.equals(symbolType_right)) {
-            this.semantic_errors.add("mauvais signe ");
+        if (symbolType_left != null && !symbolType_left.equals(symbolType_right)) {
+            this.semantic_errors.add("mauvais signe");
         }
 
         return symbolType_left;
@@ -398,10 +416,9 @@ public class SymbolTableBuilder {
 
     //=========================================
     public Boolean is_calc_symbol(AST ast) {
-        if(ast.getRoot().getType().equals(ASTNodeType.Plus)||ast.getRoot().getType().equals(ASTNodeType.Minus)||ast.getRoot().getType().equals(ASTNodeType.Multiply)||ast.getRoot().getType().equals(ASTNodeType.Divide)) {
+        if (ast.getRoot().getType().equals(ASTNodeType.Plus) || ast.getRoot().getType().equals(ASTNodeType.Minus) || ast.getRoot().getType().equals(ASTNodeType.Multiply) || ast.getRoot().getType().equals(ASTNodeType.Divide)) {
             return true;
-        }
-        else{
+        } else {
             return false;
         }
     }
@@ -409,18 +426,14 @@ public class SymbolTableBuilder {
     public SymbolType from_AST_NODE_TYPE_TO_SYMBOL_TYPE(ASTNodeType astNodeType) {
         if (astNodeType.equals(ASTNodeType.String)) {
             return SymbolType.STRING;
-        }
-        else if (astNodeType.equals(ASTNodeType.Integer)) {
+        } else if (astNodeType.equals(ASTNodeType.Integer)) {
             return SymbolType.INTEGER;
-        }
-        else if (astNodeType.equals(ASTNodeType.Boolean)) {
+        } else if (astNodeType.equals(ASTNodeType.Boolean)) {
             return SymbolType.BOOLEAN;
-        }else{
+        } else {
             return SymbolType.IDENTIFIER; //au cas ou
         }
     }
-
-
 
 
     public String[] split_colon(String mot) {
@@ -435,11 +448,10 @@ public class SymbolTableBuilder {
         if (this.semantic_errors.isEmpty()) {
             divided_by_zero(this.ast);
             args_fun(this.ast);
-            type_operation(this.ast);
             range_int_type(this.ast);
             fun_in_fun(this.ast);
             not_twice_the_same_identifier(this.ast);
-            minus_multiply_divide_only_with_int(this.ast);
+            // minus_multiply_divide_only_with_int(this.ast);
             list_index(this.ast);
             List_int_type(this.ast);
             Nonexistent_declaration(this.ast);
@@ -472,7 +484,8 @@ public class SymbolTableBuilder {
     public void divided_by_zero(AST ast) {
         //verifie les divisions par zero
         if (ast.getRoot().getType().equals(ASTNodeType.Divide)) {
-            if (ast.getChildren().get(1).getRoot().getValue().equals("0")) {
+            ASTNode rightRoot = ast.getChildren().get(1).getRoot();
+            if (rightRoot.getType().equals(ASTNodeType.Integer) && rightRoot.getValue().equals("0")) {
                 this.semantic_errors.add("Semantic error : division by zero");
             }
         } else {
@@ -498,7 +511,8 @@ public class SymbolTableBuilder {
                         this.semantic_errors.add("Semantic error : argument count mismatch");
                     }
                 }
-            } catch (IllegalArgumentException ignored) { }
+            } catch (IllegalArgumentException ignored) {
+            }
         } else {
             for (AST child : children) {
                 args_fun(child);
@@ -508,34 +522,6 @@ public class SymbolTableBuilder {
 
     public void fun_in_fun(AST ast) { // vérifie qu'une fonction n'est pas donné en argument d'une autre fonction
 
-    }
-
-    public void type_operation(AST ast) { // Vérifie que les opérations sont bien faites avec les memes types a chaque fois
-        ASTNodeType type = ast.getRoot().getType();
-        System.out.println("je passe dans type_operation");
-        if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
-            ASTNodeType first_type = ast.getChildren().getFirst().getRoot().getType();
-            type_operation_aux(ast.getChildren().getLast(), first_type);
-        } else {
-            List<AST> children = ast.getChildren();
-            for (AST child : children) {
-                type_operation(child);
-            }
-        }
-    }
-
-    public void type_operation_aux(AST ast, ASTNodeType type) {
-        ASTNodeType node_type = ast.getRoot().getType();
-        if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
-            if (!(ast.getChildren().getFirst().getRoot().getType().equals(type)) && !node_type.equals(ASTNodeType.Identifier)) {
-                this.semantic_errors.add("Semantic error : type mismatch");
-            }
-            type_operation_aux(ast.getChildren().getLast(), type);
-        } else {
-            if (!(node_type.equals(type)) && !node_type.equals(ASTNodeType.Identifier)) {
-                this.semantic_errors.add("Semantic error : type mismatch");
-            }
-        }
     }
 
     public void range_int_type(AST ast) { // verifie que pour un for i in range i soit bien un int
@@ -580,14 +566,15 @@ public class SymbolTableBuilder {
         ASTNodeType type = ast.getRoot().getType();
         if (type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
             ASTNodeType type_child = ast.getChildren().getFirst().getRoot().getType();
-            SymbolType symbolType_left= null;
-            if(type_child.equals(ASTNodeType.Identifier)){
+            SymbolType symbolType_left = null;
+            if (type_child.equals(ASTNodeType.Identifier)) {
                 try {
                     Symbol symbol = this.main_table.lookup(ast.getChildren().getFirst().getRoot().getValue());
                     symbolType_left = symbol.getType();
-                } catch (Exception e) {}
+                } catch (Exception e) {
+                }
             }
-            if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer))&&symbolType_left!=SymbolType.INTEGER) {
+            if (!ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer) && symbolType_left != SymbolType.INTEGER) {
                 System.out.println(symbolType_left);
                 this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
             } else {
@@ -605,13 +592,14 @@ public class SymbolTableBuilder {
     public void must_be_integer(AST ast) { // fonction auxilliaire de minus_divide_multiply_only_with_int
         ASTNodeType type = ast.getRoot().getType();
         SymbolType symbolType_left = null;
-        if(type.equals(ASTNodeType.Identifier)){
+        if (type.equals(ASTNodeType.Identifier)) {
             try {
                 Symbol symbol = this.main_table.lookup(ast.getRoot().getValue());
                 symbolType_left = symbol.getType();
-            } catch (Exception e) {}
+            } catch (Exception e) {
+            }
         }
-        if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus))&&symbolType_left!=SymbolType.INTEGER) {
+        if (!(type.equals(ASTNodeType.Integer) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide) || type.equals(ASTNodeType.Minus)) && symbolType_left != SymbolType.INTEGER) {
             System.out.println("souci ici ");
             this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
         }
