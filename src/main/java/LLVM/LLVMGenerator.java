@@ -152,7 +152,7 @@ public class LLVMGenerator {
         for (Symbol symbol : symbolTableBuilder.main_table.globalSymbols.values()) {
             if (symbol.getType() == SymbolType.INTEGER || symbol.getType() == SymbolType.IDENTIFIER) { // As per requirement: vars are only integers
                 llvmIr.append("@").append(symbol.getName()).append(" = common global i32 0, align 4\n");
-            }
+            }//HERE
             // Handle other global types if necessary in the future
         }
         llvmIr.append("\n");
@@ -338,7 +338,7 @@ public class LLVMGenerator {
         } else { // Global variable
             varAddr = "@" + varName;
         }
-
+        //HERE
         llvmIr.append("  store ").append(llvmType).append(" ").append(rhsLlvmValue)
                 .append(", ").append(llvmType).append("* ").append(varAddr).append(", align 4\n");
     }
