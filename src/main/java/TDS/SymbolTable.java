@@ -1,7 +1,6 @@
 package TDS;
 
 
-import AS.AS;
 import TDS.Symbols.*;
 
 import java.util.ArrayList;
@@ -80,13 +79,15 @@ public class SymbolTable {
             throw new IllegalArgumentException("Invalid type for boolean value");
         }
     }
-    public void addSymbol(String name, SymbolType type,int line) throws IllegalArgumentException {
+
+    public void addSymbol(String name, SymbolType type, int line) throws IllegalArgumentException {
         if (type.equals(SymbolType.IDENTIFIER)) {
             globalSymbols.put(name, new IdentifierSymbol(name, line));
         } else {
             throw new IllegalArgumentException("Invalid type for indentifier value");
         }
     }
+
     public void addSymbol(String name, SymbolType type, int line, int offset, boolean value) throws IllegalArgumentException {
         if (type.equals(SymbolType.BOOLEAN)) {
             globalSymbols.put(name, new BooleanSymbol(name, line, offset, value));

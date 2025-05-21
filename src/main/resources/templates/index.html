@@ -86,6 +86,10 @@
             border: 1px solid var(--border-color);
         }
 
+        .visualization-container {
+            max-width: 100%;
+        }
+
         .section-title {
             font-size: 1.2rem;
             color: var(--text-color);
@@ -220,6 +224,61 @@
             background: #52bd7e;
             color: #ffffff;
         }
+
+        #run-button {
+            position: absolute;
+            top: 10px;
+            right: 50px; /* Position it to the left of the copy button */
+            z-index: 10;
+            padding: 5px 10px;
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        #run-button:hover {
+            background: var(--border-color);
+        }
+
+        #run-button.running {
+            background: #5294bd;
+            color: #ffffff;
+        }
+
+        .exec-block {
+            background: var(--container-bg);
+            color: var(--text-color);
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            line-height: 1.5;
+            max-height: 600px;
+            overflow-y: auto;
+            text-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        /* Scrollbar styling for exec blocks */
+        .exec-block::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .exec-block::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+
+        .exec-block::-webkit-scrollbar-thumb:hover, .symbol-table::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
     </style>
 </head>
 <body>
@@ -245,6 +304,7 @@
             </div>
             <div class="data-container">
                 <button id="copy-button" title="Copier">📋</button>
+                <button id="run-button" title="Exécuter">▶️</button>
                 <div class="mermaid" data-processed="true" id="data">
             <pre class="code-block">Bienvenue sur le compilateur <script>
               const emojis = ["❤️", "🧡", "💛", "💚", "💙", "💜", "🫶", "✨", "🌟", "🌈", "😊", "🥰", "🤗", "🌸", "🌺"];
@@ -393,6 +453,54 @@
                 copyButton.textContent = '📋';
             }, 1000);
         });
+    });
+
+    document.getElementById('run-button').addEventListener('click', function () {
+        if (currentTab !== 'assembly' || document.querySelector('.semantic-errors')) {
+            alert("Impossible d'exécuter le code: corrigez d'abord les erreurs.");
+            return;
+        }
+
+        const llvmCode = document.querySelector('.code-block').innerText;
+        const runButton = this;
+
+        // Show running state
+        runButton.textContent = '⏳';
+        runButton.classList.add('running');
+
+        fetch('api/execute-llvm', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({llvm_code: llvmCode})
+        })
+            .then(response => response.json())
+            .then(data => {
+                // Create or get output display element
+                let outputElement = document.getElementById('execution-output');
+
+                if (!outputElement) {
+                    outputElement = document.createElement('div');
+                    outputElement.id = 'execution-output';
+                    outputElement.className = 'exec-block';
+                    document.querySelector('.data-container').appendChild(outputElement);
+                }
+
+                // Display output
+                if (data.success === "true") {
+                    outputElement.innerText = data.output || "Programme exécuté avec succès (aucune sortie)";
+                } else {
+                    outputElement.innerText = "Erreur d'exécution:\n" + data.errors;
+                }
+
+                // Reset button
+                runButton.textContent = '▶️';
+                runButton.classList.remove('running');
+            })
+            .catch(error => {
+                alert("Erreur lors de l'exécution: " + error);
+                runButton.textContent = '▶️';
+                runButton.classList.remove('running');
+            });
     });
 
     function debounce(func, wait) {

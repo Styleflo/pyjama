@@ -7,36 +7,59 @@ import TDS.FunctionSymbolTable;
 import TDS.Symbol;
 import TDS.SymbolTableBuilder;
 import TDS.Symbols.FunctionSymbol;
-import TDS.Symbols.IntegerSymbol;
 import TDS.Symbols.SymbolType;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class LLVMGenerator {
     private final SymbolTableBuilder symbolTableBuilder;
+    private final StringBuilder moduleAttributes;
     private final StringBuilder llvmIr;
     // Maps string literal content to its global LLVM variable name (e.g., @.str.1)
     private final Map<String, String> globalStringLiterals;
+    // Maps local variable name to its LLVM pointer register (e.g., %var.addr)
+    private final Map<String, String> localAllocaMap;
     private int tempCounter;
     private int labelCounter;
     private int stringLiteralCounter;
     private String currentFunctionName;
     private SymbolType currentFunctionReturnType;
-    // Maps local variable name to its LLVM pointer register (e.g., %var.addr)
-    private final Map<String, String> localAllocaMap;
 
 
     public LLVMGenerator(SymbolTableBuilder symbolTableBuilder) {
         this.symbolTableBuilder = symbolTableBuilder;
+        this.moduleAttributes = new StringBuilder();
         this.llvmIr = new StringBuilder();
         this.localAllocaMap = new HashMap<>();
         this.globalStringLiterals = new HashMap<>();
         this.tempCounter = 0;
         this.labelCounter = 0;
         this.stringLiteralCounter = 0;
+    }
+
+    private static String getTargetTriple(String osName, String osArch) {
+        String targetTriple;
+
+        if (osName.contains("mac") || osName.contains("darwin")) {
+            targetTriple = "x86_64-apple-darwin";
+        } else if (osName.contains("win")) {
+            targetTriple = "x86_64-pc-windows-msvc";
+        } else {
+            // Default to Linux
+            targetTriple = "x86_64-unknown-linux-gnu";
+        }
+
+        // For ARM architectures
+        if (osArch.contains("aarch64") || osArch.contains("arm64")) {
+            if (osName.contains("mac")) {
+                targetTriple = "arm64-apple-darwin";
+            } else if (osName.contains("win")) {
+                targetTriple = "aarch64-pc-windows-msvc";
+            } else {
+                targetTriple = "aarch64-unknown-linux-gnu";
+            }
+        }
+        return targetTriple;
     }
 
     private String newTemp() {
@@ -60,8 +83,16 @@ public class LLVMGenerator {
         StringBuilder strDef = new StringBuilder();
         // LLVM strings are null-terminated. Escape sequences need handling.
         String escapedContent = strContent.replace("\n", "\\0A"); // Basic example for newline
-        int len = escapedContent.getBytes().length + 1; // +1 for null terminator
-
+        // For a format string like "%d\0A\00", LLVM needs the exact byte count
+        // Count literal characters and add 1 for each escape sequence
+        int len = 0;
+        for (int i = 0; i < escapedContent.length(); i++) {
+            if (escapedContent.charAt(i) == '\\' && i + 1 < escapedContent.length()) {
+                i++; // Skip the next character as it's part of the escape sequence
+            }
+            len++;
+        }
+        // len += 1;
         strDef.append(label).append(" = private unnamed_addr constant [").append(len)
                 .append(" x i8] c\"").append(escapedContent).append("\\00\", align 1\n");
 
@@ -69,46 +100,46 @@ public class LLVMGenerator {
         // We will insert this definition at a specific place (e.g., beginning) later.
         // For now, we store it and will manually add it to the top section of IR.
         // A better approach would be to have a separate StringBuilder for string constants.
-        llvmIr.insert(0, strDef.toString()); // Simplified: prepending; can be inefficient.
+        llvmIr.insert(0, strDef); // Simplified: prepending; can be inefficient.
 
         return label;
     }
 
-
     private String getLLVMType(SymbolType type) {
         if (type == null) return "void"; // For functions that don't return a value
-        switch (type) {
-            case INTEGER:
-                return "i32";
-            case BOOLEAN:
-                return "i1";
+        return switch (type) {
+            case INTEGER -> "i32";
+            case BOOLEAN -> "i1";
             // Add other type mappings as needed, e.g., STRING -> i8*
-            default:
+            default ->
                 // For now, unhandled types might default or throw error
-                return "i32"; // Defaulting, but should be more specific
-        }
+                    "i32"; // Defaulting, but should be more specific
+        };
     }
 
     private String getLLVMType(ASTNodeType type) {
-        switch (type) {
-            case Integer:
-                return "i32";
-            case Boolean: // If ASTNodeType.Boolean represents a type
-                return "i1";
-            default:
-                return "i32"; // Fallback
-        }
+        return switch (type) {
+            case Integer -> "i32";
+            case Boolean -> // If ASTNodeType.Boolean represents a type
+                    "i1";
+            default -> "i32"; // Fallback
+        };
     }
-
 
     public String generate() {
         llvmIr.setLength(0); // Clear previous content
         globalStringLiterals.clear();
         stringLiteralCounter = 0;
 
-        // Standard LLVM boilerplate
-        llvmIr.append("target triple = \"x86_64-unknown-linux-gnu\"\n"); // Example triple
-        llvmIr.append("target datalayout = \"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128\"\n\n");
+        // Get target triple based on current system or configuration
+        String osName = System.getProperty("os.name").toLowerCase();
+        String osArch = System.getProperty("os.arch").toLowerCase();
+        String targetTriple = getTargetTriple(osName, osArch);
+
+        moduleAttributes.append("target triple = \"").append(targetTriple).append("\"\n");
+        // Data layout should match the target triple
+        // For simplicity, using a common layout that works for most 64-bit systems
+        moduleAttributes.append("target datalayout = \"e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-f80:128-n8:16:32:64-S128\"\n\n");
 
         // Declare external functions like printf
         // Check if print is actually used before declaring it to be more optimal
@@ -119,12 +150,8 @@ public class LLVMGenerator {
 
         // Pass 1: Global variable declarations from the main symbol table
         for (Symbol symbol : symbolTableBuilder.main_table.globalSymbols.values()) {
-            if (symbol.getType() == SymbolType.INTEGER) { // As per requirement: vars are only integers
-                int initialValue = 0;
-                if (symbol instanceof IntegerSymbol) {
-                    initialValue = ((IntegerSymbol) symbol).getValue(); // IntegerSymbol stores its value
-                }
-                llvmIr.append("@").append(symbol.getName()).append(" = common global i32 ").append(initialValue).append(", align 4\n");
+            if (symbol.getType() == SymbolType.INTEGER || symbol.getType() == SymbolType.IDENTIFIER) { // As per requirement: vars are only integers
+                llvmIr.append("@").append(symbol.getName()).append(" = common global i32 0, align 4\n");
             }
             // Handle other global types if necessary in the future
         }
@@ -163,11 +190,11 @@ public class LLVMGenerator {
         // This part is simplified; ideally, string defs are collected and prepended once.
         // The current getGlobalStringLabel prepends them one by one.
 
-        return llvmIr.toString();
+        return moduleAttributes.toString() + llvmIr;
     }
 
     private void generateFunction(AST funcDeclAst) {
-        String funcName = funcDeclAst.getChildren().get(0).getRoot().getValue(); //
+        String funcName = funcDeclAst.getChildren().getFirst().getRoot().getValue(); //
         FunctionSymbol funcSymbol = (FunctionSymbol) symbolTableBuilder.main_table.lookup(funcName);
 
         this.currentFunctionName = funcName;
@@ -230,7 +257,6 @@ public class LLVMGenerator {
             }
         }
 
-
         llvmIr.append("}\n");
     }
 
@@ -244,7 +270,8 @@ public class LLVMGenerator {
             case Return: //
                 generateReturn(stmtAst, localTable, isMainContext);
                 break;
-            case FunctionCall: //
+            case FunctionCall:
+            case Print:
                 // A function call can be a statement (e.g. `foo();` or `print(x);`)
                 generateExpression(stmtAst, localTable, isMainContext); // Generate and discard result if it's a statement
                 break;
@@ -256,7 +283,7 @@ public class LLVMGenerator {
                 break;
             // Other statements (Print is handled as a FunctionCall)
             default:
-                // llvmIr.append("  ; Unhandled statement type: ").append(type).append("\n");
+                llvmIr.append("  ; Unhandled statement type: ").append(type).append("\n");
                 break;
         }
     }
@@ -283,7 +310,6 @@ public class LLVMGenerator {
         }
 
         String llvmType = getLLVMType(symbol.getType());
-
 
         if (localTable != null && localTable.getLocalSymbols().containsKey(varName)) { // It's a local variable
             varAddr = localAllocaMap.get(varName);
@@ -334,24 +360,26 @@ public class LLVMGenerator {
         switch (type) {
             case Integer: //
                 return rootNode.getValue(); // Integer literal
-            case Identifier: //
+            case Identifier:
                 String varName = rootNode.getValue();
                 String varAddr;
                 Symbol symbol = null;
 
-                if (!isMainContext && localTable != null && localTable.getLocalSymbols().containsKey(varName)) {
+                // First check if this is a local variable we've allocated
+                if (!isMainContext && localAllocaMap.containsKey(varName)) {
+                    varAddr = localAllocaMap.get(varName);
+                    symbol = localTable != null ? localTable.lookup(varName) : null;
+                    if (symbol == null) {
+                        // For loop iterators might not be in symbol table
+                        symbol = symbolTableBuilder.main_table.lookup(varName);
+                    }
+                } else if (!isMainContext && localTable != null && localTable.getLocalSymbols().containsKey(varName)) {
+                    // Regular local variable
                     symbol = localTable.lookup(varName);
                     varAddr = localAllocaMap.get(varName);
-                    if (varAddr == null) { // Should have been alloca'd
-                        llvmIr.append("  ; Error: Local variable '").append(varName).append("' used before alloca.\n");
-                        return "0"; // Error value
-                    }
                 } else {
+                    // Global variable
                     symbol = symbolTableBuilder.main_table.lookup(varName);
-                    if (symbol == null) {
-                        llvmIr.append("  ; Error: Undefined variable '").append(varName).append("' in expression.\n");
-                        return "0"; // Error value
-                    }
                     varAddr = "@" + varName;
                 }
 
@@ -362,12 +390,13 @@ public class LLVMGenerator {
                 return tempLoad;
 
             case Plus:
-            case Minus:
+
             case Multiply:
             case Divide: //
             case Modulo:
                 return generateBinaryOperation(exprAst, localTable, isMainContext, type);
-
+            case Minus:
+                return generateUnaryOperation(exprAst, localTable, isMainContext, type);
             case Equals:
             case NotEquals:
             case LessThan:
@@ -376,8 +405,10 @@ public class LLVMGenerator {
             case GreaterThanOrEqual: //
                 return generateComparisonOperation(exprAst, localTable, isMainContext, type);
 
-            case FunctionCall: //
+            case FunctionCall:
                 return generateFunctionCall(exprAst, localTable, isMainContext);
+            case Print:
+                return generatePrint(exprAst, localTable, isMainContext);
 
             case True:
                 return "true";
@@ -385,7 +416,7 @@ public class LLVMGenerator {
                 return "false";
 
             case Not: // Logical not
-                AST operandNot = exprAst.getChildren().get(0);
+                AST operandNot = exprAst.getChildren().getFirst();
                 String valNot = generateExpression(operandNot, localTable, isMainContext);
                 String tempNot = newTemp();
                 // Assuming valNot is i1: %tempNot = xor i1 %valNot, true
@@ -403,38 +434,31 @@ public class LLVMGenerator {
     }
 
     private String generateFunctionCall(AST callAst, FunctionSymbolTable localTable, boolean isMainContext) {
-        String funcName = callAst.getChildren().get(0).getRoot().getValue(); //
-        AST argsContainerNode = callAst.getChildren().get(1); // FunctionCallArguments
-        List<String> llvmArgsValues = new ArrayList<>();
+        String funcName = callAst.getChildren().getFirst().getRoot().getValue(); //
+        AST argsContainerNode = callAst.getChildren().getLast(); // FunctionCallArguments
 
-        FunctionSymbol funcSymbol = null;
-        if (!funcName.equals("print")) { // "print" is a special case
-            try {
-                Symbol sym = symbolTableBuilder.main_table.lookup(funcName);
-                if (sym instanceof FunctionSymbol) {
-                    funcSymbol = (FunctionSymbol) sym;
-                } else {
-                    llvmIr.append("  ; Error: '").append(funcName).append("' is not a function.\n");
-                    return "0"; // Error value
-                }
-            } catch (IllegalArgumentException e) {
-                llvmIr.append("  ; Error: Function '").append(funcName).append("' not found.\n");
+        FunctionSymbol funcSymbol;
+
+        try {
+            Symbol sym = symbolTableBuilder.main_table.lookup(funcName);
+            if (sym instanceof FunctionSymbol) {
+                funcSymbol = (FunctionSymbol) sym;
+            } else {
+                llvmIr.append("  ; Error: '").append(funcName).append("' is not a function.\n");
                 return "0"; // Error value
             }
+        } catch (IllegalArgumentException e) {
+            llvmIr.append("  ; Error: Function '").append(funcName).append("' not found.\n");
+            return "0"; // Error value
         }
-
 
         List<String> argTypesForCall = new ArrayList<>();
         int argIdx = 0;
         for (AST argAst : argsContainerNode.getChildren()) {
             String argVal = generateExpression(argAst, localTable, isMainContext);
-            llvmArgsValues.add(argVal);
-            if (funcSymbol != null && argIdx < funcSymbol.getParameters().size()) {
-                argTypesForCall.add(getLLVMType(funcSymbol.getParameters().get(argIdx).getType()) + " " + argVal);
-            } else if (funcName.equals("print")) { // Special handling for printf types
-                // Infer type for printf. For now, assume integer for %d
-                // A more robust way is to check argAst's type if available
-                argTypesForCall.add("i32 " + argVal); // Assuming print takes i32 for %d
+            if (argIdx < funcSymbol.getParameters().size()) {
+                String llvmType = getLLVMType(funcSymbol.getParameters().get(argIdx).getType());
+                argTypesForCall.add(llvmType + " " + argVal);
             }
             argIdx++;
         }
@@ -442,43 +466,69 @@ public class LLVMGenerator {
         String callTemp = newTemp();
         String funcLlvmReturnType;
 
-        if (funcName.equals("print")) {
-            // Assuming one integer argument for print("%d\n", arg)
-            if (llvmArgsValues.size() != 1) {
-                llvmIr.append("  ; Error: print expects 1 argument for now.\n");
-                return "0";
-            }
-            String formatStrLabel = getGlobalStringLabel("%d\\0A"); // Use predefined or get specific label
-            String formatStrPtr = newTemp();
+        funcLlvmReturnType = getLLVMType(funcSymbol.getReturnType());
 
-            // Get pointer to the format string
-            // Example: %t_ptr = getelementptr inbounds [4 x i8], [4 x i8]* @.str.0, i64 0, i64 0
-            // Length needs to be correct. For "%d\0A\00" it's 4.
-            int formatStrLen = "%d\\0A".getBytes().length + 1;
-            llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
-                    .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
-                    .append(formatStrLabel).append(", i64 0, i64 0\n");
-
-            llvmIr.append("  ").append(callTemp).append(" = call i32 (i8*, ...) @printf(i8* ")
-                    .append(formatStrPtr).append(", i32 ").append(llvmArgsValues.get(0)).append(")\n");
-            funcLlvmReturnType = "i32"; // printf returns i32
-        } else if (funcSymbol != null) {
-            funcLlvmReturnType = getLLVMType(funcSymbol.getReturnType());
-            if (funcLlvmReturnType.equals("void")) {
-                llvmIr.append("  call void @").append(funcName).append("(")
-                        .append(String.join(", ", argTypesForCall)).append(")\n");
-                return ""; // No return value for void call if used as statement
-            } else {
-                llvmIr.append("  ").append(callTemp).append(" = call ").append(funcLlvmReturnType).append(" @").append(funcName).append("(")
-                        .append(String.join(", ", argTypesForCall)).append(")\n");
-            }
+        if (funcLlvmReturnType.equals("void")) {
+            llvmIr.append("  call void @").append(funcName).append("(")
+                    .append(String.join(", ", argTypesForCall)).append(")\n");
+            return ""; // No return value for void call if used as statement
         } else {
-            llvmIr.append("  ; Error: Could not resolve function call to '").append(funcName).append("'.\n");
+            llvmIr.append("  ").append(callTemp).append(" = call ").append(funcLlvmReturnType).append(" @").append(funcName).append("(")
+                    .append(String.join(", ", argTypesForCall)).append(")\n");
+        }
+
+        return callTemp;
+    }
+
+    private String generatePrint(AST printAst, FunctionSymbolTable localTable, boolean isMainContext) {
+        // The Print ASTNode should have one child: FunctionCallArguments
+        if (printAst.getChildren().isEmpty()) {
+            llvmIr.append("  ; Error: Print node has no arguments child.\n");
+            return "0"; // Error value
+        }
+        AST argumentsNode = printAst.getChildren().getFirst(); // This is FunctionCallArguments
+
+        if (argumentsNode.getRoot().getType() != ASTNodeType.FunctionCallArguments) {
+            llvmIr.append("  ; Error: Expected FunctionCallArguments as child of Print node.\n");
             return "0";
         }
 
-        if (funcLlvmReturnType.equals("void")) return ""; // No value to return from this expression
-        return callTemp;
+        // We assume print takes exactly one argument for now (the integer to print)
+        if (argumentsNode.getChildren().isEmpty()) {
+            llvmIr.append("  ; Error: Print arguments node is empty.\n");
+            return "0";
+        }
+        if (argumentsNode.getChildren().size() > 1) {
+            llvmIr.append("  ; Warning: Print currently supports only one argument. Printing the first one.\n");
+        }
+
+        AST argToPrintAst = argumentsNode.getChildren().getFirst(); // The actual expression to print
+
+        // Generate LLVM for the argument to be printed
+        // Assuming it's an integer, as per the "vars are only integers" constraint
+        String llvmArgValue = generateExpression(argToPrintAst, localTable, isMainContext);
+
+        // 1. Get the global label for the format string "%d\n"
+        String formatStrLabel = getGlobalStringLabel("%d\\0A"); // "\\0A" is newline
+
+        // 2. Get a pointer to the first element of the format string global.
+        String formatStrPtr = newTemp(); // e.g., %t_ptr
+
+        // The length of "%d\0A\00" (including the C null terminator) is 4 bytes.
+        int formatStrLen = 4;
+
+        llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
+                .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
+                .append(formatStrLabel).append(", i64 0, i64 0\n");
+
+        // 3. Call @printf
+        // printf returns the number of characters printed (i32).
+        String callResultTemp = newTemp();
+        llvmIr.append("  ").append(callResultTemp)
+                .append(" = call i32 (i8*, ...) @printf(i8* ")
+                .append(formatStrPtr).append(", i32 ").append(llvmArgValue).append(")\n");
+
+        return callResultTemp; // Return the register holding the result of printf
     }
 
     private String generateBinaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
@@ -515,6 +565,23 @@ public class LLVMGenerator {
         }
         llvmIr.append("  ").append(resultTemp).append(" = ").append(llvmOp).append(" ")
                 .append(opIrType).append(" ").append(lhsVal).append(", ").append(rhsVal).append("\n");
+        return resultTemp;
+    }
+
+    private String generateUnaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
+        AST operandAst = exprAst.getChildren().getFirst();
+        String operandVal = generateExpression(operandAst, localTable, isMainContext);
+
+        String resultTemp = newTemp();
+        String llvmOp = "";
+
+        if (Objects.requireNonNull(opType) == ASTNodeType.Minus) {
+            llvmOp = "sub nsw"; // Unary minus
+        } else {
+            llvmIr.append("  ; Unsupported unary operator: ").append(opType).append("\n");
+            return "0";
+        }
+        llvmIr.append("  ").append(resultTemp).append(" = ").append(llvmOp).append(" i32 0, ").append(operandVal).append("\n");
         return resultTemp;
     }
 
@@ -560,7 +627,7 @@ public class LLVMGenerator {
 
     private void generateIfStatement(AST ifAst, FunctionSymbolTable localTable, boolean isMainContext) {
         // AST: If -> IfCondition -> Expr ; ThenStatements ; ElseStatements (optional)
-        AST conditionAst = ifAst.getChildren().get(0).getChildren().get(0);
+        AST conditionAst = ifAst.getChildren().getFirst().getChildren().getFirst();
         String condValue = generateExpression(conditionAst, localTable, isMainContext); // Should be i1
 
         String thenLabel = newLabel("if.then");
@@ -598,18 +665,18 @@ public class LLVMGenerator {
     private void generateForLoop(AST forAst, FunctionSymbolTable localTable, boolean isMainContext) {
         // AST: For -> ForIterator -> Identifier ; ForIterable -> Range -> Args -> Integer ; Statements
         // Simplified for `for i in range(N)` where N is an integer literal
-        AST iteratorNode = forAst.getChildren().get(0).getChildren().get(0);
+        AST iteratorNode = forAst.getChildren().getFirst().getChildren().getFirst();
         String iteratorName = iteratorNode.getRoot().getValue();
 
-        AST iterableNode = forAst.getChildren().get(1).getChildren().get(0); // Range node
+        AST iterableNode = forAst.getChildren().get(1).getChildren().getFirst(); // Range node
+
         if (iterableNode.getRoot().getType() != ASTNodeType.Range || iterableNode.getChildren().isEmpty() ||
-                iterableNode.getChildren().get(0).getChildren().isEmpty() ||
-                iterableNode.getChildren().get(0).getChildren().get(0).getRoot().getType() != ASTNodeType.Integer) {
+                iterableNode.getChildren().getFirst().getChildren().isEmpty() ||
+                iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getType() != ASTNodeType.Integer) {
             llvmIr.append("  ; Error: For loop currently only supports range(INTEGER_LITERAL).\n");
             return;
         }
-        String rangeLimitStr = iterableNode.getChildren().get(0).getChildren().get(0).getRoot().getValue();
-        // int rangeLimit = Integer.parseInt(rangeLimitStr); // This is LLVM value, not Java int
+        String rangeLimitStr = iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getValue();
 
         String loopHeaderLabel = newLabel("for.header");
         String loopBodyLabel = newLabel("for.body");
@@ -617,19 +684,10 @@ public class LLVMGenerator {
 
         // Allocate iterator variable
         String iteratorAddr = "%" + iteratorName + ".addr";
-        if (localTable != null && !localAllocaMap.containsKey(iteratorName)) { // Declare iterator if not already
-            // This insertion is tricky. Ideally, all allocas are at the top of 'entry'.
-            // For simplicity, assume for now it's handled or we are in a simple block.
-            // A better way: collect all needed allocas for a function first.
-            llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
-                    "  " + iteratorAddr + " = alloca i32, align 4\n");
-            localAllocaMap.put(iteratorName, iteratorAddr);
-        } else if (localTable == null) { // main context - iterator would be global which is unusual for loop var
-            llvmIr.append("  ; Error: For loop iterator '").append(iteratorName).append("' in global scope not yet supported well.\n");
-            // Potentially treat as a temporary global or disallow. For now, error out.
-            return;
-        }
 
+        llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
+                "  " + iteratorAddr + " = alloca i32, align 4\n");
+        localAllocaMap.put(iteratorName, iteratorAddr);
 
         // Initialize iterator to 0
         llvmIr.append("  store i32 0, i32* ").append(iteratorAddr).append(", align 4\n");
