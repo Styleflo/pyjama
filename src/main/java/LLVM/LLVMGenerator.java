@@ -731,7 +731,9 @@ public class LLVMGenerator {
         // For now, let's assume we create a list of integers.
 
         String listName = newTemp(); // e.g., %list
-        llvmIr.append("  ").append(listName).append(" = alloca [10 x i32], align 4\n"); // Example: fixed size of 10
+        int sizelist = listAst.getChildren().size(); // Number of elements in the list
+        String sizeList = String.valueOf(sizelist); // Convert to string for LLVM IR
+        llvmIr.append("  ").append(listName).append(" = alloca [").append(sizeList).append(" x i32], align 4\n"); // Example: fixed size of 10
 
         for(AST as : listAst.getChildren()){
             // Assuming each child is an integer literal
