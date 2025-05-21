@@ -13,9 +13,9 @@ def print_primes(n):
     for i in range(n):
         print(i)
         if (is_prime(i)) == 0:
-            print("n'est pas premier :(")
+            print(" n'est pas premier :(\n")
         else:
-            print("est premier :D")
+            print(" est premier :D\n")
     return 0
 
 print_primes(100)
