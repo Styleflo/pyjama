@@ -62,6 +62,25 @@ public class LLVMGenerator {
         return targetTriple;
     }
 
+    private static int getLen(String escapedContent) {
+        int len = 0;
+
+        for (int i = 0; i < escapedContent.length(); i++) {
+            if (escapedContent.charAt(i) == '\\'
+                    && i + 1 < escapedContent.length()) {
+                i++;
+            }
+            if (escapedContent.charAt(i) == '0'
+                    && i + 1 < escapedContent.length()) {
+                i++;
+            }
+
+            len++;
+        }
+
+        return len + 1; // +1 for null terminator
+    }
+
     private String newTemp() {
         return "%t" + tempCounter++;
     }
@@ -82,7 +101,8 @@ public class LLVMGenerator {
         // A more robust way is to collect all string literals first or have a dedicated section in llvmIr.
         StringBuilder strDef = new StringBuilder();
         // LLVM strings are null-terminated. Handle escape sequences properly.
-        String escapedContent = strContent.replace("\n", "\\0A"); // Basic example for newline
+        String escapedContent = strContent.replace("\\n", "\\0A");
+        escapedContent = escapedContent.replace("\n", "\\0A");
 
         // Calculate the true byte length of the string, considering escape sequences
         int len = getLen(escapedContent);
@@ -97,27 +117,6 @@ public class LLVMGenerator {
         llvmIr.insert(0, strDef); // Simplified: prepending; can be inefficient.
 
         return label;
-    }
-
-    private static int getLen(String escapedContent) {
-        int len = 0;
-        for (int i = 0; i < escapedContent.length(); i++) {
-            if (escapedContent.charAt(i) == '\\' && i + 1 < escapedContent.length()) {
-                char nextChar = escapedContent.charAt(i + 1);
-                if (nextChar == '0' && i + 2 < escapedContent.length() &&
-                        (escapedContent.charAt(i + 2) == '0' || escapedContent.charAt(i + 2) == 'A')) {
-                    // Handle \00 (null) or \0A (newline) as single byte
-                    i += 2; // Skip the next two characters as they're part of this escape sequence
-                } else {
-                    i++; // Skip the next character for regular escape sequences
-                }
-                len++;
-            } else {
-                len++;
-            }
-        }
-        len += 1;
-        return len;
     }
 
     private String getLLVMType(SymbolType type) {
@@ -160,7 +159,7 @@ public class LLVMGenerator {
         // Check if print is actually used before declaring it to be more optimal
         llvmIr.append("declare i32 @printf(i8* nocapture readonly, ...)\n\n");
         // Pre-define common format strings
-        getGlobalStringLabel("%d\\0A"); // For printing integers followed by a newline
+        getGlobalStringLabel("%d"); // For printing integers without a newline
 
 
         // Pass 1: Global variable declarations from the main symbol table
@@ -524,11 +523,11 @@ public class LLVMGenerator {
         if (argToPrintAst.getRoot().getType() == ASTNodeType.String) {
             return generatePrintStringLiteral(argToPrintAst.getRoot().getValue());
         } else {
-            // Existing integer printing logic
             String llvmArgValue = generateExpression(argToPrintAst, localTable, isMainContext);
-            String formatStrLabel = getGlobalStringLabel("%d\\0A");
+            // Use "%d" without newline
+            String formatStrLabel = getGlobalStringLabel("%d");
             String formatStrPtr = newTemp();
-            int formatStrLen = 4; // "%d\n\0"
+            int formatStrLen = 3; // "%d\0"
 
             llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
                     .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
@@ -547,17 +546,17 @@ public class LLVMGenerator {
         // Create global constant for the string literal
         String strLabel = getGlobalStringLabel(stringLiteral);
 
-        // Create format string for "%s\n"
-        String formatStrLabel = getGlobalStringLabel("%s\\0A");
+        // Create format string for "%s" (no newline)
+        String formatStrLabel = getGlobalStringLabel("%s");
 
         // Get pointers to both strings
         String formatStrPtr = newTemp();
         llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
-                .append(4).append(" x i8], [4 x i8]* ")  // "%s\n\0" is 4 chars
+                .append(3).append(" x i8], [3 x i8]* ")  // "%s\0" is 3 chars
                 .append(formatStrLabel).append(", i64 0, i64 0\n");
 
         String strLiteralPtr = newTemp();
-        int strLen = stringLiteral.length() + 1; // +1 for null terminator
+        int strLen = getLen(stringLiteral);
         llvmIr.append("  ").append(strLiteralPtr).append(" = getelementptr inbounds [")
                 .append(strLen).append(" x i8], [").append(strLen).append(" x i8]* ")
                 .append(strLabel).append(", i64 0, i64 0\n");

@@ -6,11 +6,11 @@ def fibonacci(n):
     f_n_2 = fibonacci(n-2)
     return f_n_1 + f_n_2
 
-print("Suite de Fibonacci")
-print("------------------")
+print("Suite de Fibonacci\n")
+print("------------------\n")
 
 limit = 20
-print("20 premiers nombres de Fibonacci :")
+print("20 premiers nombres de Fibonacci :\n")
 
 for i in range(limit):
     fib_value = fibonacci(i)
@@ -18,4 +18,4 @@ for i in range(limit):
     print(i)
     print(") = ")
     print(fib_value)
-    print("")
+    print("\n")
