@@ -5,6 +5,7 @@ import AST.ASTNode;
 import AST.ASTNodeType;
 import TDS.Symbols.FunctionSymbol;
 import TDS.Symbols.IdentifierSymbol;
+import TDS.Symbols.IntegerSymbol;
 import TDS.Symbols.SymbolType;
 
 import java.util.ArrayList;
@@ -62,8 +63,8 @@ public class SymbolTableBuilder {
                 List<Symbol> parameters = new ArrayList<>();
                 for (int i = 0; i < parameters_nodes.size(); i++) {
                     String parameter_type = (parameters_nodes.get(i).getRoot().getType().toString());
-                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue().toString());
-                    Symbol symbol = new Symbol(parameter_name, SymbolType.IDENTIFIER);
+                    String parameter_name = (parameters_nodes.get(i).getRoot().getValue());
+                    Symbol symbol = new IntegerSymbol(parameter_name, -1, 0);
                     parameters.add(symbol);
                 }
                 if (return_symbol != null) {
