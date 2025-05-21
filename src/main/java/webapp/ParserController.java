@@ -56,4 +56,42 @@ public class ParserController {
 
         return response;
     }
+
+    @PostMapping("/compile-llvm")
+    public Map<String, String> compileLLVM(@RequestBody Map<String, String> request) {
+        String llvmCode = request.get("llvm_code");
+        Map<String, String> response = new HashMap<>();
+
+        try {
+            // Save LLVM code to temporary file
+            Path tempLlvmFile = Files.createTempFile("program", ".ll");
+            Path tempAsmFile = Files.createTempFile("program", ".s");
+            Files.writeString(tempLlvmFile, llvmCode);
+
+            // Execute llc to compile LLVM IR to assembly
+            ProcessBuilder pb = new ProcessBuilder("llc", "-o", tempAsmFile.toString(), tempLlvmFile.toString());
+            Process process = pb.start();
+
+            int exitCode = process.waitFor();
+            if (exitCode == 0) {
+                // Read the assembly code
+                String assemblyCode = Files.readString(tempAsmFile);
+                response.put("assembly", assemblyCode);
+                response.put("success", "true");
+            } else {
+                String errors = new String(process.getErrorStream().readAllBytes());
+                response.put("success", "false");
+                response.put("errors", errors);
+            }
+
+            // Clean up
+            Files.delete(tempLlvmFile);
+            Files.delete(tempAsmFile);
+        } catch (Exception e) {
+            response.put("success", "false");
+            response.put("errors", e.getMessage());
+        }
+
+        return response;
+    }
 }

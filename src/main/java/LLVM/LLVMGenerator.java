@@ -81,18 +81,12 @@ public class LLVMGenerator {
         // For simplicity, let's assume a section where these are added.
         // A more robust way is to collect all string literals first or have a dedicated section in llvmIr.
         StringBuilder strDef = new StringBuilder();
-        // LLVM strings are null-terminated. Escape sequences need handling.
+        // LLVM strings are null-terminated. Handle escape sequences properly.
         String escapedContent = strContent.replace("\n", "\\0A"); // Basic example for newline
-        // For a format string like "%d\0A\00", LLVM needs the exact byte count
-        // Count literal characters and add 1 for each escape sequence
-        int len = 0;
-        for (int i = 0; i < escapedContent.length(); i++) {
-            if (escapedContent.charAt(i) == '\\' && i + 1 < escapedContent.length()) {
-                i++; // Skip the next character as it's part of the escape sequence
-            }
-            len++;
-        }
-        // len += 1;
+
+        // Calculate the true byte length of the string, considering escape sequences
+        int len = getLen(escapedContent);
+
         strDef.append(label).append(" = private unnamed_addr constant [").append(len)
                 .append(" x i8] c\"").append(escapedContent).append("\\00\", align 1\n");
 
@@ -103,6 +97,27 @@ public class LLVMGenerator {
         llvmIr.insert(0, strDef); // Simplified: prepending; can be inefficient.
 
         return label;
+    }
+
+    private static int getLen(String escapedContent) {
+        int len = 0;
+        for (int i = 0; i < escapedContent.length(); i++) {
+            if (escapedContent.charAt(i) == '\\' && i + 1 < escapedContent.length()) {
+                char nextChar = escapedContent.charAt(i + 1);
+                if (nextChar == '0' && i + 2 < escapedContent.length() &&
+                        (escapedContent.charAt(i + 2) == '0' || escapedContent.charAt(i + 2) == 'A')) {
+                    // Handle \00 (null) or \0A (newline) as single byte
+                    i += 2; // Skip the next two characters as they're part of this escape sequence
+                } else {
+                    i++; // Skip the next character for regular escape sequences
+                }
+                len++;
+            } else {
+                len++;
+            }
+        }
+        len += 1;
+        return len;
     }
 
     private String getLLVMType(SymbolType type) {
@@ -486,54 +501,74 @@ public class LLVMGenerator {
     }
 
     private String generatePrint(AST printAst, FunctionSymbolTable localTable, boolean isMainContext) {
-        // The Print ASTNode should have one child: FunctionCallArguments
+        // Existing code to get arguments
         if (printAst.getChildren().isEmpty()) {
             llvmIr.append("  ; Error: Print node has no arguments child.\n");
             return "0"; // Error value
         }
-        AST argumentsNode = printAst.getChildren().getFirst(); // This is FunctionCallArguments
+        AST argumentsNode = printAst.getChildren().getFirst();
 
         if (argumentsNode.getRoot().getType() != ASTNodeType.FunctionCallArguments) {
             llvmIr.append("  ; Error: Expected FunctionCallArguments as child of Print node.\n");
             return "0";
         }
 
-        // We assume print takes exactly one argument for now (the integer to print)
         if (argumentsNode.getChildren().isEmpty()) {
             llvmIr.append("  ; Error: Print arguments node is empty.\n");
             return "0";
         }
-        if (argumentsNode.getChildren().size() > 1) {
-            llvmIr.append("  ; Warning: Print currently supports only one argument. Printing the first one.\n");
+
+        AST argToPrintAst = argumentsNode.getChildren().getFirst();
+
+        // Check if we're printing a string literal
+        if (argToPrintAst.getRoot().getType() == ASTNodeType.String) {
+            return generatePrintStringLiteral(argToPrintAst.getRoot().getValue());
+        } else {
+            // Existing integer printing logic
+            String llvmArgValue = generateExpression(argToPrintAst, localTable, isMainContext);
+            String formatStrLabel = getGlobalStringLabel("%d\\0A");
+            String formatStrPtr = newTemp();
+            int formatStrLen = 4; // "%d\n\0"
+
+            llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
+                    .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
+                    .append(formatStrLabel).append(", i64 0, i64 0\n");
+
+            String callResultTemp = newTemp();
+            llvmIr.append("  ").append(callResultTemp)
+                    .append(" = call i32 (i8*, ...) @printf(i8* ")
+                    .append(formatStrPtr).append(", i32 ").append(llvmArgValue).append(")\n");
+
+            return callResultTemp;
         }
+    }
 
-        AST argToPrintAst = argumentsNode.getChildren().getFirst(); // The actual expression to print
+    private String generatePrintStringLiteral(String stringLiteral) {
+        // Create global constant for the string literal
+        String strLabel = getGlobalStringLabel(stringLiteral);
 
-        // Generate LLVM for the argument to be printed
-        // Assuming it's an integer, as per the "vars are only integers" constraint
-        String llvmArgValue = generateExpression(argToPrintAst, localTable, isMainContext);
+        // Create format string for "%s\n"
+        String formatStrLabel = getGlobalStringLabel("%s\\0A");
 
-        // 1. Get the global label for the format string "%d\n"
-        String formatStrLabel = getGlobalStringLabel("%d\\0A"); // "\\0A" is newline
-
-        // 2. Get a pointer to the first element of the format string global.
-        String formatStrPtr = newTemp(); // e.g., %t_ptr
-
-        // The length of "%d\0A\00" (including the C null terminator) is 4 bytes.
-        int formatStrLen = 4;
-
+        // Get pointers to both strings
+        String formatStrPtr = newTemp();
         llvmIr.append("  ").append(formatStrPtr).append(" = getelementptr inbounds [")
-                .append(formatStrLen).append(" x i8], [").append(formatStrLen).append(" x i8]* ")
+                .append(4).append(" x i8], [4 x i8]* ")  // "%s\n\0" is 4 chars
                 .append(formatStrLabel).append(", i64 0, i64 0\n");
 
-        // 3. Call @printf
-        // printf returns the number of characters printed (i32).
+        String strLiteralPtr = newTemp();
+        int strLen = stringLiteral.length() + 1; // +1 for null terminator
+        llvmIr.append("  ").append(strLiteralPtr).append(" = getelementptr inbounds [")
+                .append(strLen).append(" x i8], [").append(strLen).append(" x i8]* ")
+                .append(strLabel).append(", i64 0, i64 0\n");
+
+        // Call printf with string format and string literal
         String callResultTemp = newTemp();
         llvmIr.append("  ").append(callResultTemp)
                 .append(" = call i32 (i8*, ...) @printf(i8* ")
-                .append(formatStrPtr).append(", i32 ").append(llvmArgValue).append(")\n");
+                .append(formatStrPtr).append(", i8* ").append(strLiteralPtr).append(")\n");
 
-        return callResultTemp; // Return the register holding the result of printf
+        return callResultTemp;
     }
 
     private String generateBinaryOperation(AST exprAst, FunctionSymbolTable localTable, boolean isMainContext, ASTNodeType opType) {
@@ -677,7 +712,7 @@ public class LLVMGenerator {
 
         if (iterableNode.getRoot().getType() != ASTNodeType.Range || iterableNode.getChildren().isEmpty() ||
                 iterableNode.getChildren().getFirst().getChildren().isEmpty()) {
-            llvmIr.append("  ; Error: For loop currently only supports range(INTEGER_LITERAL) or range(IDENTIFIER).\n");
+            llvmIr.append("  ; Pour l'instant, on a que range(INTEGER_LITERAL) ou range(IDENTIFIER).\n");
             return;
         }
 
@@ -691,7 +726,7 @@ public class LLVMGenerator {
             iteratorAddr = "@" + iteratorName;
         } else {
             iteratorAddr = "%" + iteratorName + ".addr";
-            llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
+            llvmIr.insert(llvmIr.lastIndexOf("entry:\n") + "entry:\n".length(),
                     "  " + iteratorAddr + " = alloca i32, align 4\n");
         }
         localAllocaMap.put(iteratorName, iteratorAddr);

@@ -87,7 +87,7 @@
         }
 
         .visualization-container {
-            max-width: 100%;
+            max-width: 850px;
         }
 
         .section-title {
@@ -296,7 +296,8 @@
 
         <div class="visualization-container">
             <div class="tree-controls">
-                <button class="tree-button active" data-tree="assembly">Code assembleur</button>
+                <button class="tree-button" data-tree="native-assembly">Code assembleur</button>
+                <button class="tree-button active" data-tree="assembly">Code LLVM IR</button>
                 <button class="tree-button" data-tree="symboltable">Table des symboles</button>
                 <button class="tree-button" data-tree="abstract">Arbre abstrait</button>
                 <button class="tree-button" data-tree="pruned">Arbre élagué</button>
@@ -391,10 +392,47 @@
                     }
                 } else {
                     // No errors, restore original tab name
-                    assemblyButton.textContent = "Code assembleur";
+                    assemblyButton.textContent = "Code LLVM IR";
 
                     if (currentTab === 'assembly') {
                         dataDiv.innerHTML = data.assembly_code;
+                    }
+
+                    if (currentTab === 'native-assembly') {
+                        // Only compile to assembly if we have valid LLVM code and are on the native-assembly tab
+                        if (!data.semantic_errors || data.semantic_errors.length === 0) {
+                            const llvmCode = data.assembly_code.replace(/<\/?[^>]+(>|$)/g, "");
+
+                            fetch('/api/compile-llvm', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({llvm_code: llvmCode})
+                            })
+                                .then(response => response.json())
+                                .then(asmData => {
+                                    if (asmData.success === "true") {
+                                        let assemblyHTML = '<pre class="code-block">' + asmData.assembly + '</pre>';
+                                        dataDiv.innerHTML = assemblyHTML;
+                                    } else {
+                                        let errorHTML = '<div class="semantic-errors">Erreur de compilation: '
+                                            + (asmData.errors || "Échec de compilation") + '</div>';
+                                        dataDiv.innerHTML = errorHTML;
+                                    }
+                                })
+                                .catch(error => {
+                                    dataDiv.innerHTML = '<div class="semantic-errors">Erreur: ' + error + '</div>';
+                                });
+                        } else {
+                            // Show semantic errors if any
+                            let errorHTML = '<div class="semantic-errors">';
+                            data.semantic_errors.forEach(error => {
+                                errorHTML += error + '\n';
+                            });
+                            errorHTML += '</div>';
+                            dataDiv.innerHTML = errorHTML;
+                        }
                     }
                 }
 

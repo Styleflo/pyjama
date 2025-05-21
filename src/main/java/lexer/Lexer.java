@@ -62,6 +62,9 @@ public class Lexer {
                 int difference = this.n - m;
                 for (int i = 0; i < difference; i++) {
                     this.tokens.add(new ASNode(END, line_number, char_number));
+                    if (i < difference - 1) {
+                        this.tokens.add(new ASNode(NEWLINE, line_number, char_number));
+                    }
                     this.n--;
                 }
             }
