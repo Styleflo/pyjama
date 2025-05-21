@@ -44,6 +44,7 @@ public class SymbolTable {
         if (type.equals(SymbolType.STRING)) {
             globalSymbols.put(name, new StringSymbol(name, line, value));
         } else {
+            System.out.println(name);
             throw new IllegalArgumentException("Invalid type for String value");
         }
     }
