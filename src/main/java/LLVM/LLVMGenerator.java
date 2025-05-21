@@ -668,20 +668,18 @@ public class LLVMGenerator {
     }
 
     private void generateForLoop(AST forAst, FunctionSymbolTable localTable, boolean isMainContext) {
-        // AST: For -> ForIterator -> Identifier ; ForIterable -> Range -> Args -> Integer ; Statements
-        // Simplified for `for i in range(N)` where N is an integer literal
+        // AST: For -> ForIterator -> Identifier ; ForIterable -> Range -> Args -> Integer/Identifier ; Statements
         AST iteratorNode = forAst.getChildren().getFirst().getChildren().getFirst();
         String iteratorName = iteratorNode.getRoot().getValue();
 
         AST iterableNode = forAst.getChildren().get(1).getChildren().getFirst(); // Range node
+        AST rangeArgNode = iterableNode.getChildren().getFirst().getChildren().getFirst();
 
         if (iterableNode.getRoot().getType() != ASTNodeType.Range || iterableNode.getChildren().isEmpty() ||
-                iterableNode.getChildren().getFirst().getChildren().isEmpty() ||
-                iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getType() != ASTNodeType.Integer) {
-            llvmIr.append("  ; Error: For loop currently only supports range(INTEGER_LITERAL).\n");
+                iterableNode.getChildren().getFirst().getChildren().isEmpty()) {
+            llvmIr.append("  ; Error: For loop currently only supports range(INTEGER_LITERAL) or range(IDENTIFIER).\n");
             return;
         }
-        String rangeLimitStr = iterableNode.getChildren().getFirst().getChildren().getFirst().getRoot().getValue();
 
         String loopHeaderLabel = newLabel("for.header");
         String loopBodyLabel = newLabel("for.body");
@@ -689,7 +687,6 @@ public class LLVMGenerator {
 
         // Allocate iterator variable
         String iteratorAddr;
-
         if (isMainContext) {
             iteratorAddr = "@" + iteratorName;
         } else {
@@ -697,26 +694,36 @@ public class LLVMGenerator {
             llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
                     "  " + iteratorAddr + " = alloca i32, align 4\n");
         }
-
         localAllocaMap.put(iteratorName, iteratorAddr);
 
         // Initialize iterator to 0
         llvmIr.append("  store i32 0, i32* ").append(iteratorAddr).append(", align 4\n");
-        llvmIr.append("  br label %").append(loopHeaderLabel).append("\n");
+
+        // Get range limit value based on the type of range argument
+        String rangeLimitValue;
+        if (rangeArgNode.getRoot().getType() == ASTNodeType.Integer) {
+            // If range argument is an integer literal
+            rangeLimitValue = rangeArgNode.getRoot().getValue();
+            llvmIr.append("  br label %").append(loopHeaderLabel).append("\n");
+        } else if (rangeArgNode.getRoot().getType() == ASTNodeType.Identifier) {
+            // If range argument is an identifier
+            rangeLimitValue = generateExpression(rangeArgNode, localTable, isMainContext);
+            llvmIr.append("  br label %").append(loopHeaderLabel).append("\n");
+        } else {
+            llvmIr.append("  ; Error: Range argument must be an integer literal or identifier.\n");
+            return;
+        }
 
         // Loop Header
         llvmIr.append(loopHeaderLabel).append(":\n");
         String currentIterVal = newTemp();
         llvmIr.append("  ").append(currentIterVal).append(" = load i32, i32* ").append(iteratorAddr).append(", align 4\n");
         String condTemp = newTemp();
-        llvmIr.append("  ").append(condTemp).append(" = icmp slt i32 ").append(currentIterVal).append(", ").append(rangeLimitStr).append("\n");
+        llvmIr.append("  ").append(condTemp).append(" = icmp slt i32 ").append(currentIterVal).append(", ").append(rangeLimitValue).append("\n");
         llvmIr.append("  br i1 ").append(condTemp).append(", label %").append(loopBodyLabel).append(", label %").append(loopExitLabel).append("\n");
 
         // Loop Body
         llvmIr.append(loopBodyLabel).append(":\n");
-        // The current value of the iterator is in currentIterVal.
-        // If code inside the loop uses `iteratorName`, it should load from `iteratorAddr`.
-        // The generateExpression for Identifier already does this.
         AST bodyStatementsNode = forAst.getChildren().get(2); // Statements node
         for (AST stmt : bodyStatementsNode.getChildren()) {
             generateStatement(stmt, localTable, isMainContext);
@@ -731,6 +738,7 @@ public class LLVMGenerator {
         // Loop Exit
         llvmIr.append(loopExitLabel).append(":\n");
     }
+
 
     private String generateList(AST listAst, FunctionSymbolTable localTable, boolean isMainContext) {
         int size = listAst.getChildren().size();
