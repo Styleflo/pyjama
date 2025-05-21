@@ -4,6 +4,7 @@ import AST.AST;
 import AST.ASTNode;
 import AST.ASTNodeType;
 import TDS.Symbols.FunctionSymbol;
+import TDS.Symbols.IdentifierSymbol;
 import TDS.Symbols.SymbolType;
 
 import java.util.ArrayList;
@@ -450,7 +451,7 @@ public class SymbolTableBuilder {
             range_int_type(this.ast);
             fun_in_fun(this.ast);
             not_twice_the_same_identifier(this.ast);
-            minus_multiply_divide_only_with_int(this.ast);
+            // minus_multiply_divide_only_with_int(this.ast);
             list_index(this.ast);
             List_int_type(this.ast);
             Nonexistent_declaration(this.ast);
@@ -573,7 +574,7 @@ public class SymbolTableBuilder {
                 } catch (Exception e) {
                 }
             }
-            if (!(ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer)) && symbolType_left != SymbolType.INTEGER) {
+            if (!ast.getChildren().getFirst().getRoot().getType().equals(ASTNodeType.Integer) && symbolType_left != SymbolType.INTEGER) {
                 System.out.println(symbolType_left);
                 this.semantic_errors.add("Semantic error : incorrect use of minus or multiply or divide");
             } else {
