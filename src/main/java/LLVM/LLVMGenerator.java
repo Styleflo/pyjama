@@ -725,31 +725,35 @@ public class LLVMGenerator {
         // Loop Exit
         llvmIr.append(loopExitLabel).append(":\n");
     }
-    private String generateList(AST listAst, FunctionSymbolTable localTable, boolean isMainContext){
-        // Assuming listAst is a ListCreation node
-        // This is a simplified version. The actual implementation would depend on the language's list semantics.
-        // For now, let's assume we create a list of integers.
+    private String generateList(AST listAst, FunctionSymbolTable localTable, boolean isMainContext) {
+        int size = listAst.getChildren().size();
+        String sizeStr = String.valueOf(size);
 
-        String listName = newTemp(); // e.g., %list
-        int sizelist = listAst.getChildren().size(); // Number of elements in the list
-        String sizeList = String.valueOf(sizelist); // Convert to string for LLVM IR
-        llvmIr.append("  ").append(listName).append(" = alloca [").append(sizeList).append(" x i32], align 4\n"); // Example: fixed size of 10
+        // Alloue un tableau local sur la pile
+        String listPtr = newTemp();
+        llvmIr.append("  ").append(listPtr).append(" = alloca [")
+                .append(sizeStr).append(" x i32], align 4\n");
 
-        for(AST as : listAst.getChildren()){
-            // Assuming each child is an integer literal
-            String value = generateExpression(as, localTable, isMainContext);
-            llvmIr.append("  store i32 ").append(value).append(", i32* ").append(listName).append(", align 4\n");
+        // Remplit chaque case du tableau
+        List<String> elemPtrs = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            AST elemAst = listAst.getChildren().get(i);
+            String value = generateExpression(elemAst, localTable, isMainContext);
+
+            String elemPtr = newTemp();
+            elemPtrs.add(elemPtr);
+            llvmIr.append("  ").append(elemPtr)
+                    .append(" = getelementptr inbounds [").append(sizeStr).append(" x i32], [")
+                    .append(sizeStr).append(" x i32]* ").append(listPtr)
+                    .append(", i32 0, i32 ").append(i).append("\n");
+            llvmIr.append("  store i32 ").append(value)
+                    .append(", i32* ").append(elemPtr).append(", align 4\n");
         }
-        // Assuming we have a way to fill the list with values
-        // This part is not implemented here. You would need to iterate over the list elements
-        // and store them in the allocated space.
-        // For example, if the list is [1, 2, 3], you would store them in the allocated space.
-        //llvmIr.append("  store i32 1, i32* ").append(listName).append(", align 4\n");
-        //llvmIr.append("  store i32 2, i32* ").append(listName).append(", align 4\n");
-        //llvmIr.append("  store i32 3, i32* ").append(listName).append(", align 4\n");
-        // This part would depend on the specific language semantics for list creation
 
-        return listName; // Return the LLVM representation of the list
+        // Si la liste est affectée à une variable globale, il faut copier chaque élément
+        // Cette logique doit être appelée dans generateVariableAssignment, pas ici directement.
+        // Ici, on retourne juste le pointeur du tableau local.
+        return listPtr;
     }
 
 
