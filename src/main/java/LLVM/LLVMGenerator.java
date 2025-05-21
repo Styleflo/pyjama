@@ -733,7 +733,18 @@ public class LLVMGenerator {
         String listName = newTemp(); // e.g., %list
         llvmIr.append("  ").append(listName).append(" = alloca [10 x i32], align 4\n"); // Example: fixed size of 10
 
+        for(AST as : listAst.getChildren()){
+            // Assuming each child is an integer literal
+            String value = generateExpression(as, localTable, isMainContext);
+            llvmIr.append("  store i32 ").append(value).append(", i32* ").append(listName).append(", align 4\n");
+        }
         // Assuming we have a way to fill the list with values
+        // This part is not implemented here. You would need to iterate over the list elements
+        // and store them in the allocated space.
+        // For example, if the list is [1, 2, 3], you would store them in the allocated space.
+        //llvmIr.append("  store i32 1, i32* ").append(listName).append(", align 4\n");
+        //llvmIr.append("  store i32 2, i32* ").append(listName).append(", align 4\n");
+        //llvmIr.append("  store i32 3, i32* ").append(listName).append(", align 4\n");
         // This part would depend on the specific language semantics for list creation
 
         return listName; // Return the LLVM representation of the list
