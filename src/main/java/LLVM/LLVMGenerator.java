@@ -414,7 +414,12 @@ public class LLVMGenerator {
                 return "true";
             case False:
                 return "false";
-
+            case ListCreation:
+                return generateList(exprAst, localTable, isMainContext);
+            case ListAccess:
+                return generateListAccess(exprAst, localTable, isMainContext);
+            case ListAccessIndex:
+                return generateListAccessIndex(exprAst, localTable, isMainContext);
             case Not: // Logical not
                 AST operandNot = exprAst.getChildren().getFirst();
                 String valNot = generateExpression(operandNot, localTable, isMainContext);
@@ -720,4 +725,38 @@ public class LLVMGenerator {
         // Loop Exit
         llvmIr.append(loopExitLabel).append(":\n");
     }
+    private String generateList(AST listAst, FunctionSymbolTable localTable, boolean isMainContext){
+        // Assuming listAst is a ListCreation node
+        // This is a simplified version. The actual implementation would depend on the language's list semantics.
+        // For now, let's assume we create a list of integers.
+
+        String listName = newTemp(); // e.g., %list
+        llvmIr.append("  ").append(listName).append(" = alloca [10 x i32], align 4\n"); // Example: fixed size of 10
+
+        // Assuming we have a way to fill the list with values
+        // This part would depend on the specific language semantics for list creation
+
+        return listName; // Return the LLVM representation of the list
+    }
+
+
+    private String generateListAccess(AST listAccessAst, FunctionSymbolTable localTable, boolean isMainContext){
+        // Assuming listAccessAst is a ListAccess node
+        // This is a simplified version. The actual implementation would depend on the language's list semantics.
+        // For now, let's assume we access an integer list.
+
+        String listName = listAccessAst.getChildren().get(0).getRoot().getValue(); // e.g., %list
+        String indexValue = generateExpression(listAccessAst.getChildren().get(1), localTable, isMainContext); // e.g., %index
+
+        String resultTemp = newTemp();
+        llvmIr.append("  ").append(resultTemp).append(" = getelementptr inbounds [10 x i32], [10 x i32]* ").append(listName).append(", i32 0, i32 ").append(indexValue).append("\n");
+        llvmIr.append("  ").append(resultTemp).append(" = load i32, i32* ").append(resultTemp).append(", align 4\n");
+
+        return resultTemp; // Return the LLVM representation of the accessed element
+    }
+    private String generateListAccessIndex(AST listAccessIndexAst, FunctionSymbolTable localTable, boolean isMainContext){
+
+        return ""; // Placeholder for list access by index
+    }
+
 }
