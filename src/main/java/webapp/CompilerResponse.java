@@ -60,6 +60,7 @@ public class CompilerResponse {
                         try {
                             tdsBuilder = new SymbolTableBuilder(ast);
                             tdsBuilder.BuildSymbolTables();
+                            tdsBuilder.semantic_control();
                             tds = tdsBuilder.main_table;
                             this.symbol_table = TDSVisualizer.generateHtml(tds);
 

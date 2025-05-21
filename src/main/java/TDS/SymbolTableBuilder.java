@@ -512,6 +512,7 @@ public class SymbolTableBuilder {
 
     public void type_operation(AST ast) { // Vérifie que les opérations sont bien faites avec les memes types a chaque fois
         ASTNodeType type = ast.getRoot().getType();
+        System.out.println("je passe dans type_operation");
         if (type.equals(ASTNodeType.Plus) || type.equals(ASTNodeType.Minus) || type.equals(ASTNodeType.Multiply) || type.equals(ASTNodeType.Divide)) {
             ASTNodeType first_type = ast.getChildren().getFirst().getRoot().getType();
             type_operation_aux(ast.getChildren().getLast(), first_type);
