@@ -688,10 +688,16 @@ public class LLVMGenerator {
         String loopExitLabel = newLabel("for.exit");
 
         // Allocate iterator variable
-        String iteratorAddr = "%" + iteratorName + ".addr";
+        String iteratorAddr;
 
-        llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
-                "  " + iteratorAddr + " = alloca i32, align 4\n");
+        if (isMainContext) {
+            iteratorAddr = "@" + iteratorName;
+        } else {
+            iteratorAddr = "%" + iteratorName + ".addr";
+            llvmIr.insert(llvmIr.indexOf("entry:\n") + "entry:\n".length(),
+                    "  " + iteratorAddr + " = alloca i32, align 4\n");
+        }
+
         localAllocaMap.put(iteratorName, iteratorAddr);
 
         // Initialize iterator to 0
@@ -725,6 +731,7 @@ public class LLVMGenerator {
         // Loop Exit
         llvmIr.append(loopExitLabel).append(":\n");
     }
+
     private String generateList(AST listAst, FunctionSymbolTable localTable, boolean isMainContext) {
         int size = listAst.getChildren().size();
         String sizeStr = String.valueOf(size);
@@ -757,7 +764,7 @@ public class LLVMGenerator {
     }
 
 
-    private String generateListAccess(AST listAccessAst, FunctionSymbolTable localTable, boolean isMainContext){
+    private String generateListAccess(AST listAccessAst, FunctionSymbolTable localTable, boolean isMainContext) {
         // Assuming listAccessAst is a ListAccess node
         // This is a simplified version. The actual implementation would depend on the language's list semantics.
         // For now, let's assume we access an integer list.
@@ -771,7 +778,8 @@ public class LLVMGenerator {
 
         return resultTemp; // Return the LLVM representation of the accessed element
     }
-    private String generateListAccessIndex(AST listAccessIndexAst, FunctionSymbolTable localTable, boolean isMainContext){
+
+    private String generateListAccessIndex(AST listAccessIndexAst, FunctionSymbolTable localTable, boolean isMainContext) {
 
         return ""; // Placeholder for list access by index
     }
