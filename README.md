@@ -1,144 +1,142 @@
-# nOcaml Compiler
+# Pyjama
 
-    How to Use the Template:
+<p align="center">
+  <img src="src/main/resources/static/logo_light.svg" alt="Pyjama logo" width="200"/>
+</p>
 
-    1. Fill in placeholders like [language], [tool version], and other details specific to your project.
-    1. You can expand on the sections, such AS providing detailed usage instructions or more examples.
+**Pyjama** est un compilateur écrit en Java pour un sous-langage de Python (MiniPython). Il transforme du code source MiniPython en LLVM IR, qui peut ensuite être interprété ou compilé en assembleur natif. Le projet inclut également une interface web interactive.
 
-    Feel free to modify this based on your project's requirements!
-
-## Table of Contents
+## Table des matières
 
 1. [Introduction](#introduction)
-1. [Team](#team)
-1. [Features](#features)
-1. [Installation](#installation)
-1. [Usage](#usage)
-1. [Examples](#examples)
-1. [Testing](#testing)
-1. [Acknowledgements](#acknowledgements)
+2. [Équipe](#équipe)
+3. [Fonctionnalités](#fonctionnalités)
+4. [Prérequis](#prérequis)
+5. [Installation](#installation)
+6. [Utilisation](#utilisation)
+7. [Exemples](#exemples)
+8. [Tests](#tests)
 
 ---
 
 ## Introduction
 
-The nOcaml Compiler** is a Java compiler designed to [brief description of the compiler's purpose]. It translates Python
-source code into Assembly and includes optimizations for [specific features or targets].
+Pyjama prend en charge un sous-ensemble de Python incluant :
 
-### Team
+- Les **fonctions** (`def`, `return`)
+- Les **structures de contrôle** (`if`/`else`, `for ... in range(...)`)
+- Les **opérations arithmétiques et comparaisons** (`+`, `-`, `*`, `//`, `%`, `==`, `!=`, `<`, `<=`, `>`, `>=`)
+- L'affichage avec `print`
+- Les types **entiers**, **chaînes de caractères** et **booléens**
+
+La chaîne de compilation se déroule en plusieurs étapes :
+
+```
+Source MiniPython → Lexer → Parser (LL1) → AST → Table des symboles (TDS) → LLVM IR → Assembleur
+```
+
+## Équipe
 
 - Zoé Le Gleut
 - Hippolyte Cosserat
 - Ely Martouret
 - Florian Touraine
 
-### Why use [Project Name]?
+## Fonctionnalités
 
-- Fast and efficient compilation
-- Support for [languages or standards]
-- [Any unique features or goals]
+- **Analyse lexicale** : tokenisation du code source MiniPython
+- **Analyse syntaxique LL1** : vérification de la grammaire et construction de l'AST
+- **Table des symboles** : gestion de la portée des variables et des fonctions
+- **Génération LLVM IR** : production de code intermédiaire LLVM
+- **Interface web** : éditeur en ligne avec coloration syntaxique, visualisation de l'AST et exécution du code compilé
 
-## Features
+## Prérequis
 
-- **Cross-platform:** Runs on [list of supported platforms]
-- **Optimization:** Implements advanced optimizations
-  like [list of optimizations: e.g., constant folding, dead code elimination]
-- **Error Reporting:** Detailed syntax and semantic error messages
-- **[Other features]**
+- **Java 21** ou supérieur
+- **Gradle** (le wrapper `gradlew` est inclus dans le projet)
+- **LLVM** (`lli` et `llc`) pour l'exécution et la compilation du code généré
 
 ## Installation
 
-### Prerequisites
-
-- **[Language/Tool Version(s)]:** Ensure you have [required language/tools] installed.
-
-#### Example:
+Cloner le dépôt et construire le projet :
 
 ```bash
-$ sudo apt-get install [required-dependencies]
+git clone https://github.com/hcosserat/pyjama.git
+cd pyjama
+./gradlew build
 ```
 
-### Installing the Compiler
+## Utilisation
 
-Clone the repository and install any required dependencies:
+### Lancer l'interface web
 
 ```bash
-$ git clone https://gibson.telecomnancy.univ-lorraine.fr/projets/2425/compil/[project-name].git
-$ cd [project-name]
-$ ./configure
-$ make
-$ sudo make install
+./gradlew bootRun
 ```
 
-## Usage
+L'interface est ensuite accessible à l'adresse [http://localhost:8080](http://localhost:8080).
 
-### Basic Command
+Elle permet de :
+- Saisir du code MiniPython dans un éditeur avec coloration syntaxique
+- Visualiser l'AST généré
+- Obtenir le code LLVM IR correspondant
+- Exécuter le programme directement depuis le navigateur
 
-To compile a [language] source file:
+### API REST
+
+Le compilateur expose également une API REST :
+
+| Endpoint | Méthode | Description |
+|---|---|---|
+| `/api/parse` | `POST` | Analyse le code source et retourne l'AST et le LLVM IR |
+| `/api/execute-llvm` | `POST` | Exécute du code LLVM IR avec `lli` |
+| `/api/compile-llvm` | `POST` | Compile du code LLVM IR en assembleur avec `llc` |
+
+## Exemples
+
+Les exemples se trouvent dans le répertoire `examples/`.
+
+### Suite de Fibonacci
+
+```python
+def fibonacci(n):
+    if n <= 1:
+        return n
+
+    f_n_1 = fibonacci(n-1)
+    f_n_2 = fibonacci(n-2)
+    return f_n_1 + f_n_2
+
+limit = 20
+for i in range(limit):
+    fib_value = fibonacci(i)
+    print(fib_value)
+```
+
+### Factorielle et coefficients binomiaux
+
+```python
+def fact(x):
+    if x == 0:
+        return 1
+    fact_x_1 = fact(x-1)
+    return fact_x_1 * x
+
+def bino(k, n):
+    fact_n = fact(n)
+    fact_k = fact(k)
+    fact_n_k = fact(n-k)
+    return fact_n // (fact_n_k * fact_k)
+
+a = bino(4, 10)
+print(a)
+```
+
+## Tests
+
+Pour lancer les tests :
 
 ```bash
-$ [project-name] [options] [source-file]
+./gradlew test
 ```
-
-### Command-line Options
-
-- `-o [file]`: Specify output file name
-- `-O`: Enable optimizations
-- `--debug`: Enable debug mode
-- `--help`: Show help message
-
-### Examples
-
-#### Compiling a simple program:
-
-```bash
-$ [project-name] -o output.exe example.lang
-```
-
-#### Running in debug mode:
-
-```bash
-$ [project-name] --debug example.lang
-```
-
-## Examples
-
-Here are some sample programs you can compile using [Project Name]:
-
-1. **Hello World:**
-
-```language
-// Example code for Hello World in [language]
-```
-
-2. **Fibonacci Sequence:**
-
-```language
-// Example code for Fibonacci in [language]
-```
-
-For more examples, refer to the `examples/` directory.
-
-## Testing
-
-To run tests, make sure you have [testing framework] installed:
-
-```bash
-$ make test
-```
-
-You can also add specific test cases in the `tests/` folder and run them with:
-
-```bash
-$ ./run_tests.sh
-```
-
-### Reporting Issues
-
-If you encounter any issues or have feature requests, please open an issue on the GitHub repository.
-
-## Acknowledgements
-
-- [Tool/Libraries] used in this project
-- Special thanks to [contributors, advisors, etc.]
 
